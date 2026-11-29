@@ -1,0 +1,39 @@
+name: Übungen zählen
+
+on:
+  push:
+    paths:
+      - 'daf/interdaf/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uebungen-zaehlen
+  cancel-in-progress: false
+
+jobs:
+  zaehlen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Übungsseiten zählen
+        run: |
+          ANZAHL=$(find daf/interdaf -type f -name '*.html' ! -iname 'index.html' | wc -l | tr -d ' ')
+          echo "{\"anzahl\": $ANZAHL, \"stand\": \"$(date -u +%Y-%m-%d)\"}" > daf/uebungen-anzahl.json
+          cat daf/uebungen-anzahl.json
+
+      - name: Ergebnis speichern
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add daf/uebungen-anzahl.json
+          if git diff --cached --quiet; then
+            echo "Zahl unverändert."
+          else
+            git commit -m "Anzahl der Übungsseiten aktualisiert"
+            git pull --rebase
+            git push
+          fi
