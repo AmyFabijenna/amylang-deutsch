@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script src="/daf/interdaf/passwort.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bildergeschichte – Schularbeitstraining</title>
@@ -141,6 +140,43 @@ nav{position:static}
 .pn{margin:0;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e3dccf}
 .pn svg{display:block;width:100%;height:auto}
 .pn figcaption{text-align:center;font-size:.88rem;color:var(--muted);padding:.25rem;font-weight:500}
+
+/* Ergänzungen: Ablauf wie Präfix-Werkstatt */
+.neu{display:inline-block;font-size:.68rem;background:var(--lilac-soft);color:var(--lilac);border-radius:999px;padding:0 .45rem;font-weight:600;margin-left:.3rem;vertical-align:.1em;letter-spacing:.02em}
+.tab.active .neu{background:rgba(255,255,255,.2);color:#fff}
+#modebar{max-width:960px;margin:0 auto;padding:0 .8rem .55rem}
+.modeseg{display:inline-flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.modeseg button{font:inherit;font-size:.85rem;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.2rem .8rem;cursor:pointer}
+.modeseg button.on{background:var(--berry);border-color:var(--berry);color:#fff}
+.stepbar{display:flex;align-items:center;gap:.8rem;margin:.1rem 0 .6rem}
+.stepbar .mini{flex:1;height:6px;background:#e9e3d9;border-radius:99px;overflow:hidden}
+.stepbar .mini i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--berry));transition:width .3s}
+.stepbody .q{font-size:1.04rem}
+.opt.wrong.off{text-decoration:line-through;text-decoration-color:rgba(163,67,58,.5);opacity:.85}
+.exrow{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.3rem}
+.errlist .fb{margin:.5rem 0}
+.mw{border:none;background:transparent;font:inherit;font-size:inherit;padding:.05rem .2rem;border-radius:7px;cursor:pointer;color:var(--ink)}
+.mw:hover:not(:disabled){background:var(--berry-soft)}
+.mw.on{background:var(--lilac-soft);color:var(--lilac);font-weight:600;outline:2px solid var(--lilac)}
+.mw.good{background:var(--petrol-soft);color:var(--petrol);font-weight:600}
+.mw.miss{outline:2px dashed var(--rose);background:var(--rose-soft)}
+.mw.extra{background:var(--rose-soft);color:var(--rose);text-decoration:line-through}
+.mw:disabled{cursor:default}
+select.bsel{font:inherit;font-size:.98rem;border:1.5px solid #c9d1e1;border-radius:10px;padding:.1rem .4rem;margin:0 .15rem;background:#fff;color:var(--ink)}
+select.bsel.good{border-color:var(--petrol);background:var(--petrol-soft)}
+select.bsel.bad{border-color:var(--rose);background:var(--rose-soft)}
+.versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem;margin-top:.5rem}
+.version{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;font-size:.95rem}
+.version h4{margin:0 0 .3rem;font-weight:600;color:var(--blue)}
+.version mark{background:#efe3c2;padding:0 .15rem;border-radius:4px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin-top:.6rem}
+.tool{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;font-size:.95rem}
+.tool b{color:var(--lilac);font-weight:600;display:block}
+.tool i{display:block;margin-top:.3rem}
+.tool.no b{color:var(--rose)}
+table.crit{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem;margin-top:.6rem;background:#fff;border-radius:12px;overflow:hidden}
+table.crit th{background:var(--blue);color:#fff;text-align:left;padding:.45rem .7rem;font-weight:500}
+table.crit td{padding:.45rem .7rem;border-top:1px solid var(--line);vertical-align:top}
 </style>
 </head>
 <body>
@@ -152,7 +188,7 @@ nav{position:static}
     <div class="total"><span id="totalPts">Gesamtpunkte: 0 / 0</span><span id="totalPct">0 % erledigt</span></div>
   </div>
 </header>
-<nav><div class="wrap" id="tabs"></div></nav>
+<nav><div class="wrap" id="tabs"></div><div id="modebar"></div></nav>
 <main id="main"></main>
 <footer>Alle Übungstexte, Fälle, Figuren und Beispielsätze dieser Seite wurden eigens für dieses Training verfasst. Alle Illustrationen wurden eigens für diese Seite gezeichnet.</footer>
 
@@ -757,6 +793,668 @@ function renderModelA(){
   return card;
 }
 
+/* Zeichnungen aus der Spannungs-Datei (eigener Namensraum) */
+const SPN = (function(){
+const L='#4a3f3a',SKIN='#f0cfb3';
+function face(cx,cy,r,mood){
+ const e=cy-r*.12,m=cy+r*.35;let s='';
+ const eyes=`<circle cx="${cx-r*.38}" cy="${e}" r="${r*.11}" fill="${L}"/><circle cx="${cx+r*.38}" cy="${e}" r="${r*.11}" fill="${L}"/>`;
+ const closed=`<path d="M${cx-r*.55},${e} q${r*.17},-${r*.22} ${r*.34},0 M${cx+r*.21},${e} q${r*.17},-${r*.22} ${r*.34},0" stroke="${L}" stroke-width="1.6" fill="none"/>`;
+ if(mood==='happy') s=eyes+`<path d="M${cx-r*.4},${m-2} Q${cx},${m+r*.35} ${cx+r*.4},${m-2}" stroke="${L}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+ else if(mood==='laugh') s=closed+`<path d="M${cx-r*.45},${m-3} Q${cx},${m+r*.6} ${cx+r*.45},${m-3} Z" fill="#7a3040"/>`;
+ else if(mood==='shock') s=eyes+`<path d="M${cx-r*.55},${e-r*.32} l${r*.3},-${r*.12} M${cx+r*.55},${e-r*.32} l-${r*.3},-${r*.12}" stroke="${L}" stroke-width="1.5"/><ellipse cx="${cx}" cy="${m+1}" rx="${r*.16}" ry="${r*.22}" fill="#7a3040"/>`;
+ else if(mood==='focus') s=eyes+`<path d="M${cx-r*.25},${m} L${cx+r*.25},${m}" stroke="${L}" stroke-width="1.6" stroke-linecap="round"/>`;
+ return s+`<circle cx="${cx-r*.62}" cy="${m-r*.15}" r="${r*.16}" fill="#e8a0a0" opacity=".45"/><circle cx="${cx+r*.62}" cy="${m-r*.15}" r="${r*.16}" fill="#e8a0a0" opacity=".45"/>`;
+}
+/* Person: x = Mitte, y = Füße, h = Größe */
+function person(o){
+ const {x,y,h=100,shirt='#3d5a80',pants='#4a4560',hair='#6b4a32',style='short',mood='happy',arms='down',coat=false,beard=false}=o;
+ const r=h*.13,hy=y-h+r,bt=hy+r,bb=y-h*.36,bw=h*.30;
+ let s='';
+ // Beine
+ s+=`<path d="M${x-bw*.25},${bb} L${x-bw*.28},${y} M${x+bw*.25},${bb} L${x+bw*.28},${y}" stroke="${pants}" stroke-width="${h*.085}" stroke-linecap="round"/>`;
+ // Arme
+ const sh=bt+h*.06,aw=h*.06;
+ let A='';
+ if(arms==='down') A=`M${x-bw*.5},${sh} L${x-bw*.72},${bb+h*.02} M${x+bw*.5},${sh} L${x+bw*.72},${bb+h*.02}`;
+ if(arms==='up') A=`M${x-bw*.5},${sh} L${x-bw*.85},${hy-r*1.2} M${x+bw*.5},${sh} L${x+bw*.85},${hy-r*1.2}`;
+ if(arms==='fwdR') A=`M${x-bw*.5},${sh} L${x-bw*.72},${bb+h*.02} M${x+bw*.5},${sh} L${x+bw*1.45},${sh+h*.05}`;
+ if(arms==='fwdL') A=`M${x+bw*.5},${sh} L${x+bw*.72},${bb+h*.02} M${x-bw*.5},${sh} L${x-bw*1.45},${sh+h*.05}`;
+ if(arms==='both') A=`M${x-bw*.5},${sh} L${x-bw*1.2},${sh+h*.12} M${x+bw*.5},${sh} L${x+bw*1.2},${sh+h*.12}`;
+ if(arms==='cheer') A=`M${x-bw*.5},${sh} L${x-bw*1.1},${hy-r*.2} M${x+bw*.5},${sh} L${x+bw*1.1},${hy-r*.2}`;
+ s+=`<path d="${A}" stroke="${shirt}" stroke-width="${aw*1.4}" stroke-linecap="round"/>`;
+ // Körper
+ s+=`<rect x="${x-bw/2}" y="${bt}" width="${bw}" height="${bb-bt+h*.03}" rx="${bw*.35}" fill="${shirt}"/>`;
+ if(coat) s+=`<path d="M${x},${bt+2} L${x},${bb}" stroke="#ffffff55" stroke-width="2"/>`;
+ // Kopf
+ if(style==='long') s+=`<rect x="${x-r*1.12}" y="${hy-r*.2}" width="${r*.55}" height="${r*1.75}" rx="${r*.27}" fill="${hair}"/><rect x="${x+r*.57}" y="${hy-r*.2}" width="${r*.55}" height="${r*1.75}" rx="${r*.27}" fill="${hair}"/>`;
+ s+=`<circle cx="${x}" cy="${hy}" r="${r}" fill="${SKIN}"/>`;
+ if(style==='short'||style==='long') s+=`<path d="M${x-r},${hy-r*.05} Q${x-r*.9},${hy-r*1.25} ${x},${hy-r*1.1} Q${x+r*.9},${hy-r*1.25} ${x+r},${hy-r*.05} Q${x+r*.4},${hy-r*.65} ${x-r},${hy-r*.05} Z" fill="${hair}"/>`;
+ if(style==='bald') s+=`<path d="M${x-r*.98},${hy+r*.1} Q${x-r*1.1},${hy-r*.5} ${x-r*.75},${hy-r*.55} M${x+r*.98},${hy+r*.1} Q${x+r*1.1},${hy-r*.5} ${x+r*.75},${hy-r*.55}" stroke="#d9d4cc" stroke-width="${r*.35}" fill="none" stroke-linecap="round"/>`;
+ if(style==='beanie') s+=`<path d="M${x-r*1.02},${hy-r*.1} Q${x},${hy-r*1.9} ${x+r*1.02},${hy-r*.1} Z" fill="${hair}"/><circle cx="${x}" cy="${hy-r*1.15}" r="${r*.25}" fill="#fff"/><rect x="${x-r*1.05}" y="${hy-r*.35}" width="${r*2.1}" height="${r*.35}" rx="${r*.15}" fill="#fff" opacity=".7"/>`;
+ if(beard) s+=`<path d="M${x-r*.75},${hy+r*.2} Q${x},${hy+r*1.55} ${x+r*.75},${hy+r*.2} Q${x},${hy+r*.85} ${x-r*.75},${hy+r*.2} Z" fill="#e3ded6"/>`;
+ s+=face(x,hy,r,mood);
+ return s;
+}
+/* Katze sitzend, Blick nach links */
+function cat(x,y,s=1,col='#8b8a8f',cream=false){
+ return `<g transform="translate(${x},${y}) scale(${s})">
+ <path d="M12,-4 Q30,-6 26,-26 Q24,-34 30,-38" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <ellipse cx="0" cy="-14" rx="14" ry="15" fill="${col}"/>
+ <circle cx="-9" cy="-33" r="10" fill="${col}"/>
+ <path d="M-17,-38 L-17,-50 L-9,-42 Z M-3,-41 L1,-51 L4,-38 Z" fill="${col}"/>
+ <circle cx="-13" cy="-34" r="1.8" fill="#e2b838"/><circle cx="-5" cy="-34" r="1.8" fill="#e2b838"/>
+ <path d="M-11,-29 l2,1.5 l2,-1.5" stroke="${L}" stroke-width="1" fill="none"/>
+ <path d="M-20,-29 l-7,-1 M-20,-27 l-7,2" stroke="${L}" stroke-width=".7"/>
+ ${cream?'<ellipse cx="-11" cy="-26" rx="5" ry="2.6" fill="#fff"/>':''}
+ <ellipse cx="-6" cy="0" rx="5" ry="2.5" fill="${col}"/><ellipse cx="5" cy="0" rx="5" ry="2.5" fill="${col}"/></g>`;}
+const catTail=(x,y,col='#8b8a8f')=>`<path d="M${x},${y} Q${x+10},${y-14} ${x+3},${y-26} Q${x-2},${y-33} ${x+6},${y-36}" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const catEars=(x,y,col='#8b8a8f')=>`<path d="M${x-9},${y} Q${x},${y-14} ${x+9},${y} Z" fill="${col}"/><path d="M${x-8},${y-6} L${x-8},${y-15} L${x-3},${y-9} Z M${x+3},${y-9} L${x+8},${y-15} L${x+8},${y-6} Z" fill="${col}"/><circle cx="${x-3.5}" cy="${y-4}" r="1.4" fill="#e2b838"/><circle cx="${x+3.5}" cy="${y-4}" r="1.4" fill="#e2b838"/>`;
+function cake(x,y,w=46,bitten=false){const h=w*.38;
+ return `<rect x="${x-w/2-4}" y="${y-2}" width="${w+8}" height="4" rx="2" fill="#d9d2c6"/>
+ <rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" rx="4" fill="#b8694a"/>
+ <rect x="${x-w/2}" y="${y-h*.55}" width="${w}" height="${h*.14}" fill="#f3e3c4"/>
+ <path d="M${x-w/2},${y-h} q${w/8},-6 ${w/4},0 q${w/8},-6 ${w/4},0 q${w/8},-6 ${w/4},0 q${w/8},-6 ${w/4},0 v4 h-${w} Z" fill="#fff"/>
+ ${bitten?`<path d="M${x+w/2-10},${y-h-3} q6,6 10,10 v-13 Z" fill="#fff8"/><circle cx="${x+w/2-4}" cy="${y-h+2}" r="6" fill="#fff"/>`:`<circle cx="${x-w/4}" cy="${y-h-3}" r="2.6" fill="#9c2f3c"/><circle cx="${x+w/4}" cy="${y-h-3}" r="2.6" fill="#9c2f3c"/>`}`;}
+const sky=(c='#dfe8f0')=>`<rect width="300" height="210" fill="${c}"/>`;
+const wall=(c='#efe7da')=>`<rect width="300" height="210" fill="${c}"/>`;
+const floor=(c='#d9c7ad')=>`<rect y="180" width="300" height="30" fill="${c}"/>`;
+const brickWall=(x,y,w,h)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#b9b2a9"/>`;for(let r=0;r<h/10;r++)for(let c=0;c<w/22+1;c++){const bx=x+c*22-(r%2?11:0);if(bx<x+w&&bx+20>x)s+=`<rect x="${Math.max(bx,x)}" y="${y+r*10}" width="${Math.min(20,x+w-Math.max(bx,x))}" height="8" fill="#c9c2b8"/>`;}return s;};
+const pot=(x,y)=>`<path d="M${x-12},${y-22} L${x+12},${y-22} L${x+9},${y} L${x-9},${y} Z" fill="#b8694a"/><circle cx="${x-7}" cy="${y-28}" r="7" fill="#9b84b8"/><circle cx="${x+5}" cy="${y-31}" r="8" fill="#8670a6"/><circle cx="${x+1}" cy="${y-24}" r="6" fill="#a993c4"/>`;
+const lilacBush=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="-22" rx="38" ry="26" fill="#5f6f7c"/><circle cx="-18" cy="-34" r="9" fill="#9b84b8"/><circle cx="6" cy="-42" r="10" fill="#8670a6"/><circle cx="22" cy="-28" r="8" fill="#a993c4"/><circle cx="-4" cy="-24" r="7" fill="#9b84b8"/></g>`;
+function windowFrame(x,y,w,h,inside){return `<rect x="${x-6}" y="${y-6}" width="${w+12}" height="${h+12}" rx="4" fill="#f9f6f0" stroke="#c9bfb0" stroke-width="2"/>
+ <svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inside}</svg>
+ <rect x="${x+w/2-2}" y="${y}" width="4" height="${h}" fill="#f9f6f0"/>
+ <rect x="${x-14}" y="${y+h}" width="${w+28}" height="9" rx="3" fill="#e8e0d3" stroke="#c9bfb0"/>`;}
+const garland=()=>{let s='<path d="M10,22 Q150,62 290,22" stroke="#7a6a58" stroke-width="1.2" fill="none"/>';const c=['#3d5a80','#c9a227','#6d5a86','#b8694a','#2f6f73'];for(let i=1;i<10;i++){const t=i/10,x=10+280*t,y=22+40*4*t*(1-t)*1;s+=`<path d="M${x-7},${y} L${x+7},${y} L${x},${y+14} Z" fill="${c[i%5]}"/>`;}return s;};
+const table=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="8" rx="3" fill="#a8825f"/><rect x="${x+6}" y="${y+8}" width="6" height="${180-y-8}" fill="#8f6c4d"/><rect x="${x+w-12}" y="${y+8}" width="6" height="${180-y-8}" fill="#8f6c4d"/>`;
+const paw=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})" fill="#8b7b6c"><ellipse cx="0" cy="0" rx="3.2" ry="2.6"/><circle cx="-3.4" cy="-3.6" r="1.2"/><circle cx="0" cy="-4.7" r="1.2"/><circle cx="3.4" cy="-3.6" r="1.2"/></g>`;
+/* Winter */
+const snowGround=()=>`<path d="M0,165 Q75,155 150,163 T300,160 V210 H0 Z" fill="#fbfcfd"/><path d="M0,190 Q90,182 170,190 T300,188" stroke="#d6dfe8" stroke-width="3" fill="none"/>`;
+const snowman=(x,y,nose=true,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="-22" r="24" fill="#fff" stroke="#cfd8e2" stroke-width="2"/><circle cx="0" cy="-60" r="18" fill="#fff" stroke="#cfd8e2" stroke-width="2"/><circle cx="0" cy="-90" r="13" fill="#fff" stroke="#cfd8e2" stroke-width="2"/><circle cx="-4.5" cy="-93" r="1.8" fill="${L}"/><circle cx="4.5" cy="-93" r="1.8" fill="${L}"/>${nose?`<path d="M0,-89 L-18,-86 L0,-85 Z" fill="#d9783a"/>`:`<circle cx="-1" cy="-87" r="2" fill="#cfd8e2"/>`}<path d="M-5,-82 q5,4 10,0" stroke="${L}" stroke-width="1.4" fill="none"/><circle cx="0" cy="-64" r="2" fill="${L}"/><circle cx="0" cy="-55" r="2" fill="${L}"/><rect x="-14" y="-108" width="28" height="5" rx="2" fill="#3d5a80"/><rect x="-9" y="-124" width="18" height="17" rx="3" fill="#3d5a80"/><path d="M-16,-76 q16,8 32,0 l-2,6 q-14,6 -28,0 Z" fill="#6d5a86"/></g>`;
+const hedge=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="-24" rx="42" ry="28" fill="#4f5f6e"/><path d="M-40,-30 Q-20,-58 0,-50 Q22,-60 40,-30 Q20,-44 0,-40 Q-20,-46 -40,-30 Z" fill="#fff"/></g>`;
+const rabbitEars=(x,y,col='#9a8f86')=>`<ellipse cx="${x-5}" cy="${y-12}" rx="4" ry="13" fill="${col}" transform="rotate(-10 ${x-5} ${y-12})"/><ellipse cx="${x+5}" cy="${y-12}" rx="4" ry="13" fill="${col}" transform="rotate(10 ${x+5} ${y-12})"/><ellipse cx="${x-5}" cy="${y-12}" rx="1.6" ry="9" fill="#e8c4c4" transform="rotate(-10 ${x-5} ${y-12})"/><ellipse cx="${x+5}" cy="${y-12}" rx="1.6" ry="9" fill="#e8c4c4" transform="rotate(10 ${x+5} ${y-12})"/>`;
+const rabbit=(x,y,carrot=false)=>`<g transform="translate(${x},${y})"><ellipse cx="0" cy="-12" rx="14" ry="12" fill="#9a8f86"/><circle cx="14" cy="-1" r="5" fill="#fff"/><circle cx="-12" cy="-24" r="9" fill="#9a8f86"/>${rabbitEars(-12,-30)}<circle cx="-15" cy="-25" r="1.6" fill="${L}"/><circle cx="-20" cy="-22" r="1.5" fill="#d68a8a"/>${carrot?`<path d="M-21,-20 L-40,-16 L-22,-15 Z" fill="#d9783a"/><path d="M-40,-16 l-5,-4 M-40,-16 l-6,1" stroke="#7d8a5a" stroke-width="1.6"/>`:''}</g>`;
+const tracks=(pts)=>pts.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="3.4" fill="#c8d3de"/><ellipse cx="${x+5}" cy="${y+1}" rx="2" ry="2.8" fill="#c8d3de"/>`).join('');
+const house=(x,y,inside)=>`<rect x="${x}" y="${y}" width="140" height="${180-y}" fill="#e6d6c2"/><path d="M${x-8},${y} L${x+70},${y-34} L${x+148},${y} Z" fill="#8e5a4a"/><path d="M${x-6},${y-2} L${x+70},${y-34} L${x+146},${y-2}" stroke="#fff" stroke-width="5" fill="none"/>${windowFrame(x+22,y+20,96,64,inside)}`;
+const svg=(c)=>`<svg viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg" role="img">${c}</svg>`;
+
+const SOPHIE={shirt:'#2f6f73',hair:'#7a4a2a',style:'long',h:78,pants:'#3d5a80'};
+const MAMA={shirt:'#6d5a86',hair:'#5a3b26',style:'long',h:108,pants:'#4a4560'};
+const OPA={shirt:'#3d5a80',hair:'#d9d4cc',style:'bald',h:106,pants:'#5d5752',beard:true};
+
+const STORY1=[
+ ['Sophie und ihre Mutter backen',svg(wall()+floor()+`<rect x="212" y="98" width="70" height="82" rx="5" fill="#cfc6b8"/><rect x="220" y="112" width="54" height="38" rx="4" fill="#3b3836"/><rect x="216" y="102" width="62" height="6" rx="2" fill="#a59c90"/>`+table(60,128,130)+cake(125,128,50)+`<path d="M115,96 q-4,-8 0,-14 M125,94 q-4,-8 0,-14 M135,96 q-4,-8 0,-14" stroke="#c9bfb0" stroke-width="2" fill="none"/>`+person({...MAMA,x:50,y:180,arms:'fwdR',mood:'happy'})+person({...SOPHIE,x:200,y:180,arms:'fwdL',mood:'laugh'}))],
+ ['Der Kuchen kühlt am Fenster ab',svg(wall()+floor()+windowFrame(110,40,150,104,sky('#dde7ef')+brickWall(0,64,150,40)+pot(118,64)+catTail(128,58))+cake(205,144,46)+person({...SOPHIE,x:150,y:180,arms:'fwdR',mood:'happy'}))],
+ ['Sophie schmückt das Wohnzimmer',svg(wall('#f1eadf')+floor()+garland()+windowFrame(222,80,58,52,sky('#dde7ef')+brickWall(0,36,58,16)+catEars(40,36))+table(30,138,150)+`<ellipse cx="70" cy="136" rx="14" ry="3.5" fill="#fff" stroke="#d9d2c6"/><ellipse cx="140" cy="136" rx="14" ry="3.5" fill="#fff" stroke="#d9d2c6"/><rect x="100" y="118" width="10" height="18" rx="2" fill="#c9a227"/>`+person({...SOPHIE,x:190,y:180,arms:'up',mood:'happy'}))],
+ ['Opa kommt zu Besuch',svg(wall()+floor()+`<rect x="185" y="52" width="80" height="128" rx="4" fill="#8f6c4d"/><rect x="190" y="57" width="70" height="123" fill="#f9f3e6"/><rect x="250" y="52" width="15" height="128" fill="#a8825f"/>`+person({...OPA,x:222,y:180,arms:'fwdL',mood:'laugh'})+`<rect x="178" y="122" width="22" height="18" rx="2" fill="#6d5a86"/><path d="M189,122 v18 M178,131 h22" stroke="#c9a227" stroke-width="2.5"/>`+person({...SOPHIE,x:140,y:180,arms:'cheer',mood:'laugh'})+person({...MAMA,x:80,y:180,arms:'down',mood:'happy'}))],
+ ['Das Fensterbrett ist leer',svg(wall()+floor()+windowFrame(110,40,150,104,sky('#dde7ef')+brickWall(0,64,150,40)+pot(118,64))+`<circle cx="168" cy="148" r="1.6" fill="#b8694a"/><circle cx="176" cy="147" r="1.2" fill="#b8694a"/><circle cx="190" cy="148" r="1.8" fill="#b8694a"/><circle cx="201" cy="147" r="1.1" fill="#b8694a"/>`+paw(212,148,.9)+paw(226,147,.9)+paw(240,148,.9)+person({...SOPHIE,x:75,y:180,arms:'cheer',mood:'shock'}))],
+ ['Im Garten',svg(sky('#dde7ef')+`<rect y="150" width="300" height="60" fill="#d8cdb9"/>`+brickWall(0,100,300,50)+lilacBush(90,160,1.1)+cake(118,170,40,true)+cat(160,172,1,'#8b8a8f',true)+person({...OPA,x:215,y:192,arms:'both',mood:'laugh'})+person({...SOPHIE,x:265,y:194,arms:'cheer',mood:'laugh'}))]
+];
+
+const LUKAS={shirt:'#3d5a80',hair:'#b8694a',style:'beanie',h:80,pants:'#4a4560'};
+const MIA={shirt:'#6d5a86',hair:'#2f6f73',style:'beanie',h:72,pants:'#3d5a80'};
+const STORY2=[
+ ['Mia und Lukas rollen Schnee',svg(sky()+snowGround()+`<circle cx="120" cy="158" r="26" fill="#fff" stroke="#cfd8e2" stroke-width="2"/><circle cx="210" cy="166" r="17" fill="#fff" stroke="#cfd8e2" stroke-width="2"/>`+person({...LUKAS,x:78,y:184,arms:'fwdR',mood:'happy'})+person({...MIA,x:250,y:186,arms:'fwdL',mood:'laugh'}))],
+ ['Der Schneemann bekommt eine Nase',svg(sky()+snowGround()+hedge(262,170,.85)+rabbitEars(268,130)+snowman(140,176)+person({...LUKAS,x:92,y:186,arms:'fwdR',mood:'happy'})+person({...MIA,x:196,y:188,arms:'cheer',mood:'laugh'}))],
+ ['Kakao am Fenster',svg(sky()+snowGround()+hedge(278,172,.7)+house(10,80,`<rect width="96" height="64" fill="#f3dcae"/>`+person({...MIA,x:30,y:90,h:60,arms:'both',mood:'happy',style:'long'})+person({...LUKAS,x:68,y:90,h:64,arms:'both',mood:'focus',style:'short'})+`<rect x="18" y="52" width="10" height="9" rx="2" fill="#fff"/><rect x="74" y="52" width="10" height="9" rx="2" fill="#fff"/>`)+snowman(205,176,true,.75)+tracks([[262,170],[248,174],[234,170],[222,176]]))],
+ ['In der Nacht',svg(`<rect width="300" height="210" fill="#2f3f5c"/><circle cx="245" cy="42" r="18" fill="#f4ecd2"/><circle cx="60" cy="30" r="1.6" fill="#fff"/><circle cx="120" cy="50" r="1.3" fill="#fff"/><circle cx="180" cy="22" r="1.5" fill="#fff"/><circle cx="30" cy="80" r="1.2" fill="#fff"/>`+`<path d="M0,165 Q75,155 150,163 T300,160 V210 H0 Z" fill="#dfe6ef"/>`+snowman(140,176)+`<ellipse cx="200" cy="181" rx="22" ry="5" fill="#9aa6b8"/>`+`<g opacity=".55">${rabbitEars(186,170,'#5b6578')}<ellipse cx="188" cy="176" rx="8" ry="6" fill="#5b6578"/></g>`)],
+ ['Am nächsten Morgen',svg(sky('#e6edf3')+snowGround()+snowman(150,176,false)+tracks([[190,182],[206,178],[222,182],[238,177],[254,181]])+person({...LUKAS,x:70,y:186,arms:'cheer',mood:'shock'})+person({...MIA,x:30,y:188,arms:'both',mood:'shock'}))],
+ ['Hinter der Hecke',svg(sky('#e6edf3')+snowGround()+hedge(150,170,1)+rabbit(118,182,true)+person({...LUKAS,x:238,y:188,arms:'fwdL',mood:'laugh'})+`<path d="M203,138 L188,142 L203,145 Z" fill="#d9783a"/>`+person({...MIA,x:280,y:190,arms:'cheer',mood:'laugh'}))]
+];
+const fig=arr=>arr.map((p,i)=>`<figure class="pn">${p[1]}<figcaption>Bild ${i+1} · ${p[0]}</figcaption></figure>`).join('');
+return {S1:fig(STORY1),S2:fig(STORY2)};
+})();
+const STRIP_K = '<h3>Geschichte 1: Der Geburtstagskuchen</h3><p class="intro">Schau dir alle sechs Bilder genau an – auch die Ränder und den Hintergrund.</p><div class="strip">'+SPN.S1+'</div>';
+const STRIP_S = '<h3>Geschichte 2: Der Schneemann</h3><p class="intro">Schau dir die Bilder genau an, auch die Ränder und den Hintergrund.</p><div class="strip">'+SPN.S2+'</div>';
+
+/* =========================================================
+   AUS DER SPANNUNGS-DATEI: DIE LEISE SPUR (übernommen)
+   ========================================================= */
+const THEORY_SPUR = `
+<h3>Wissensbox: Spannung aufbauen mit der leisen Spur</h3>
+<p>Am Ende einer Bildergeschichte wartet oft eine Überraschung. Damit sie wirkt, braucht der Leser vorher eine kleine Spur, die ihn neugierig macht, ohne zu verraten, was passieren wird.</p>
+<div class="rules">
+ <div class="rule no"><b>Der Leser sieht die Bilder nicht.</b><br>Du siehst auf jedem Bild, wer da ist, und weißt deshalb genau, woher die Katze, der Hund oder die Tiere am Ende kommen. Der Leser hat nur deinen Text. Wenn etwas erst beim Höhepunkt zum ersten Mal vorkommt, fragt er sich: „Wer ist das? Woher kommt das plötzlich?“ Dann wirkt die Überraschung unlogisch und gar nicht spannend.</div>
+ <div class="rule no"><b>Verrätst du aber zu viel, ist die Überraschung weg.</b><br>Ein Satz wie „Sie ahnten nicht, dass die Katze gleich den Kuchen stehlen würde“ nimmt dem Leser die ganze Spannung. Er weiß dann schon alles und muss nicht mehr weiterlesen.</div>
+</div>
+<h3 style="margin-top:1rem">Die Spur-Regel in fünf Schritten</h3>
+<div class="rules">
+ <div class="rule"><b>1 · Pointe finden</b><br>Was ist die Überraschung am Ende der Geschichte?</div>
+ <div class="rule"><b>2 · Erstes Auftauchen finden</b><br>Auf welchem Bild ist das, was am Ende überrascht, zum ersten Mal zu sehen – oft ganz klein, am Rand oder im Hintergrund?</div>
+ <div class="rule"><b>3 · Leise Spur legen</b><br>Erzähle genau bei diesem Bild nur einen Teil (ein Schwanz, zwei Ohren, zwei Augen), ein Geräusch oder eine Bewegung. Nenne nie, was später passieren wird.</div>
+ <div class="rule"><b>4 · Spur steigern</b><br>Nimm die Spur bis zum Höhepunkt noch ein- oder zweimal auf, jedes Mal ein bisschen deutlicher. So steigt die Spannung.</div>
+ <div class="rule"><b>5 · Auflösen</b><br>Beim Höhepunkt zeigt sich, was hinter der Spur steckt. Der Leser denkt: „Ach, das war es also!“ – und versteht sofort, weil er vorbereitet war.</div>
+</div>`;
+
+const VERSIONS_HTML = `<h3>Lesertest: drei Versionen derselben Geschichte</h3>
+<p class="intro">Lies die drei kurzen Fassungen von Bild 2 bis Bild 5 der Geschichte vom Geburtstagskuchen. Stell dir vor, du kennst die Bilder nicht.</p>
+<div class="versions">
+ <div class="version"><h4>Version A</h4>Sophie stellte den Kuchen zum Abkühlen auf das Fensterbrett. Dann lief sie ins Wohnzimmer und hängte bunte Girlanden auf. Kurz darauf läutete es, und Opa stand vor der Tür. Als Sophie den Kuchen holen wollte, war das Fensterbrett leer. Unter dem Fliederbusch saß die Katze und leckte sich die Schnauze.</div>
+ <div class="version"><h4>Version B</h4>Sophie stellte den Kuchen zum Abkühlen auf das Fensterbrett. <mark>Draußen auf der Gartenmauer zuckte hinter dem Blumentopf etwas Graues hin und her, doch Sophie war schon unterwegs ins Wohnzimmer.</mark> Dort hängte sie bunte Girlanden auf. <mark>Einmal glaubte sie, am Küchenfenster zwei spitze Ohren zu sehen, aber als sie genauer hinsah, war da nichts.</mark> Kurz darauf läutete es, und Opa stand vor der Tür. Als Sophie den Kuchen holen wollte, war das Fensterbrett leer – nur ein paar Krümel und kleine, runde Pfotenabdrücke waren noch da.</div>
+ <div class="version"><h4>Version C</h4>Sophie stellte den Kuchen zum Abkühlen auf das Fensterbrett. <mark>Sie ahnte nicht, dass die graue Nachbarskatze schon auf der Mauer lauerte, um ihn zu stehlen.</mark> Dann lief sie ins Wohnzimmer und hängte bunte Girlanden auf. Kurz darauf läutete es, und Opa stand vor der Tür. Als Sophie den Kuchen holen wollte, war das Fensterbrett leer.</div>
+</div>`;
+
+const SP_FIND = [
+ {q:'Was ist die Überraschung (Pointe) am Ende dieser Geschichte?', o:['Die Nachbarskatze hat den Kuchen vom Fensterbrett geholt.','Opa hat den Kuchen heimlich in den Garten getragen.','Der Kuchen ist vom Fensterbrett in den Garten gefallen.','Sophies Mutter hat den Kuchen draußen versteckt, um Opa zu überraschen.'], ex:'Auf Bild 5 sieht man Pfotenabdrücke auf dem Fensterbrett, auf Bild 6 sitzt die Katze mit Sahne an der Schnauze neben dem angeknabberten Kuchen. Die Pfotenabdrücke passen weder zu Opa noch zur Mutter, und ein heruntergefallener Kuchen wäre nicht angeknabbert.'},
+ {q:'Auf welchem Bild ist die Katze zum allerersten Mal zu sehen?', o:['auf Bild 2 – hinter dem Blumentopf auf der Mauer ragt ein grauer Schwanz hervor','auf Bild 3 – am Wohnzimmerfenster sieht man zwei Ohren','auf Bild 5 – auf dem Fensterbrett sind Pfotenabdrücke','auf Bild 6 – die Katze sitzt im Garten neben dem Kuchen'], ex:'Ganz klein und am Rand taucht die Katze schon auf Bild 2 auf: Man sieht nur ihren Schwanz. Auf Bild 3 kommen die Ohren dazu, auf Bild 5 die Pfotenabdrücke, und erst auf Bild 6 sieht man die ganze Katze. Genau bei Bild 2 legst du deshalb die erste Spur.'},
+ {q:'Was zeigt Bild 2 von der Katze – und was nicht?', o:['nur ihren Schwanz; man sieht nicht, ob sie den Kuchen bemerkt hat','die ganze Katze, die gerade auf das Fensterbrett springt','ihre Pfotenabdrücke neben dem Kuchen','die Katze, wie sie Sophie beim Backen zuschaut'], ex:'Das Bild zeigt nur einen kleinen Teil. Genau so darfst du auch erzählen: etwas Graues, das zuckt – ohne zu sagen, was die Katze vorhat.'},
+ {q:'Welches Bild ist der Höhepunkt, also der spannendste Moment?', o:['Bild 5 – Sophie findet das leere Fensterbrett','Bild 4 – Opa steht vor der Tür','Bild 6 – alle lachen im Garten','Bild 3 – Sophie hängt die Girlanden auf'], ex:'Auf Bild 5 ändert sich die Lage plötzlich: Der Kuchen ist weg und Sophie erschrickt. Bild 6 ist der Schluss, der das Rätsel auflöst.'},
+ {q:'Was macht ein geschickter Erzähler auf Bild 3 mit der Katze?', o:['Er nimmt die Spur wieder auf und macht sie ein bisschen deutlicher – etwa mit den zwei spitzen Ohren am Fenster.','Er lässt die Katze weg, weil Bild 3 im Wohnzimmer spielt.','Er erzählt hier schon, dass die Katze gleich den Kuchen holt.','Er beschreibt die Katze genau mit Farbe, Größe und Namen.'], ex:'Die Spur wird von Bild zu Bild etwas deutlicher: erst ein Schwanz, dann zwei Ohren, dann Pfotenabdrücke. So steigt die Spannung, und der Leser bleibt dran.'}
+];
+const SP_TEST = [
+ {q:'Version A: Was fragt sich ein Leser beim letzten Satz?', o:['„Welche Katze? Woher kommt die denn plötzlich?“','„Ach, die graue Katze von der Mauer war es also!“','„Das habe ich mir schon seit dem ersten Satz gedacht.“','„Jetzt verstehe ich, warum Sophie die Ohren am Fenster gesehen hat.“'], ex:'In Version A kommt die Katze vorher nie vor. Der Leser hat keine Chance, sie einzuordnen. Die Überraschung wirkt deshalb nicht spannend, sondern unlogisch – genau wie Tiere, die beim Höhepunkt plötzlich „da“ sind, obwohl sie vorher nie erwähnt wurden.'},
+ {q:'Version C: Was ist hier das Problem?', o:['Der Leser weiß schon nach dem zweiten Satz, was passieren wird – die Überraschung ist weg.','Die Katze kommt viel zu spät in der Geschichte vor.','Die Geschichte steht nicht im Präteritum.','Der Text ist zu kurz, um spannend zu sein.'], ex:'„Sie ahnte nicht, dass die Katze … stehlen wollte“ verrät die Pointe. Warum sollte der Leser noch gespannt sein, wenn er schon alles weiß?'},
+ {q:'Warum ist Version B die beste?', o:['Die Katze wird leise angedeutet, die Spur wird deutlicher, und erst beim Höhepunkt wird klar, was passiert ist.','Sie ist die längste Version und enthält deshalb die meisten Informationen.','Sie nennt die Katze schon am Anfang mit Namen, damit der Leser sie kennt.','Sie erklärt dem Leser genau, was die Katze vorhat.'], ex:'Version B legt eine Spur (etwas Graues auf der Mauer), steigert sie (zwei spitze Ohren) und löst beim Höhepunkt auf (Pfotenabdrücke). Der Leser ist neugierig und versteht am Ende sofort.'},
+ {q:'In Version B steht: „… doch Sophie war schon unterwegs ins Wohnzimmer.“ Warum ist dieser Satzteil geschickt?', o:['Der Leser bemerkt etwas, das Sophie nicht bemerkt – dadurch wird er neugierig und ein bisschen unruhig.','Er zeigt, dass Sophie sehr schnell laufen kann.','Er erklärt, wie das Haus eingerichtet ist.','Er macht klar, dass Sophie die Katze absichtlich übersieht.'], ex:'Wenn der Leser ein bisschen mehr weiß als die Figur, aber noch nicht alles, entsteht Spannung: Er möchte wissen, was das Graue auf der Mauer zu bedeuten hat.'}
+];
+const SP_CATS = ['sagt zu wenig','verrät zu viel','leise Spur – genau richtig'];
+const SP_SORT = [
+ ['Sophie stellte den Kuchen aufs Fensterbrett und ging ins Wohnzimmer.',0,'Hier fehlt jede Spur zur Katze. Beim Höhepunkt taucht sie dann plötzlich aus dem Nichts auf.'],
+ ['Sophie stellte den Kuchen aufs Fensterbrett. Sie ahnte nicht, dass die Nachbarskatze ihn gleich stehlen würde.',1,'„Sie ahnte nicht, dass …“ verrät, was passieren wird. Die Überraschung ist damit schon weg.'],
+ ['Auf der Gartenmauer zuckte hinter dem Blumentopf etwas Graues hin und her. Sophie bemerkte es nicht.',2,'Ein Teil statt des Ganzen, und die Figur bemerkt es nicht: Der Leser wird neugierig, weiß aber noch nicht, was es ist.'],
+ ['Hinter dem Blumentopf lauerte die Katze schon darauf, sich den Kuchen zu schnappen.',1,'Der Satz verrät die Absicht der Katze. Der Leser kennt die Pointe, bevor sie passiert.'],
+ ['Draußen schien die Sonne, und die Vögel zwitscherten.',0,'Ein schöner Satz für die Stimmung, aber er legt keine Spur zur Katze.'],
+ ['Von der Mauer kam ein leises Rascheln, doch Sophie war viel zu beschäftigt, um sich umzudrehen.',2,'Ein Geräusch und eine abgelenkte Figur: Der Leser horcht auf, und die Spannung beginnt.'],
+ ['Das war das letzte Mal, dass Sophie den Kuchen ganz sah, denn die Katze war schneller.',1,'Dieser Satz verrät gleich zwei Dinge: dass der Kuchen verschwindet und wer ihn holt.'],
+ ['Zwischen den Fliederblüten im Blumentopf blitzten für einen Moment zwei gelbe Punkte auf.',2,'Der Leser ahnt: Da ist ein Tier. Was es vorhat, bleibt offen.'],
+ ['Sophie freute sich schon sehr auf Opas Gesicht, wenn er den Kuchen sehen würde.',0,'Der Satz macht neugierig auf Opa, aber nicht auf die Katze. Für die Pointe fehlt die Spur.']
+];
+const SP_ORD = {q:'<b>Die Spur wird immer deutlicher:</b> Ordne die vier Sätze aus der Geschichte vom Geburtstagskuchen – von der leisesten Spur bis zur Auflösung.', items:[
+ 'Auf der Gartenmauer zuckte hinter dem Blumentopf etwas Graues hin und her.',
+ 'Als Sophie die Girlande aufhängte, glaubte sie, am Fenster zwei spitze Ohren zu sehen. Doch als sie genauer hinsah, war da nichts.',
+ 'Auf dem Fensterbrett lagen nur noch ein paar Krümel – und daneben kleine, runde Pfotenabdrücke.',
+ 'Unter dem Fliederbusch saß die graue Nachbarskatze und hatte Sahne an der Schnauze.'
+], ex:'Bild 2: nur eine Bewegung, ganz am Rand – die leiseste Spur. Bild 3: Jetzt sind es schon Ohren, und Sophie stutzt kurz. Bild 5: der Höhepunkt, der Leser zählt eins und eins zusammen. Bild 6: die Auflösung, jetzt erst sieht man das Tier ganz.'};
+const SP_STEIG = [
+ {q:'Warum wird die Spur von Bild zu Bild deutlicher – und nicht gleich am Anfang ganz deutlich?', o:['Weil die Spannung so langsam steigt und der Leser bis zum Höhepunkt neugierig bleibt.','Weil man am Anfang einer Geschichte keine Tiere erwähnen darf.','Weil der Leser die Katze sonst für die Hauptfigur halten würde.','Weil eine Bildergeschichte immer genau drei Spuren haben muss.'], ex:'Spannung entsteht, wenn der Leser Stück für Stück mehr erfährt. Eine ganz deutliche Spur gleich zu Beginn wäre fast schon ein Spoiler.'},
+ {q:'Wie oft solltest du die Spur in einer Bildergeschichte mit sechs Bildern ungefähr aufnehmen, bevor der Höhepunkt kommt?', o:['ein- bis zweimal, dort, wo sie auf den Bildern zu sehen ist','in jedem einzelnen Satz, damit der Leser sie nicht vergisst','gar nicht – eine einzige Erwähnung beim Höhepunkt reicht','nur im Titel der Geschichte'], ex:'Ein bis zwei Spuren genügen. Halte dich an die Bilder: Wo das Tier oder der Gegenstand auftaucht, darfst du es andeuten.'}
+];
+const THEORY_BAUK = `
+<h3>Wissensbox: Der Spur-Baukasten</h3>
+<p>Mit diesen Mitteln legst du eine Spur, ohne etwas zu verraten. Die Beispiele stammen aus ganz anderen Geschichten, damit du sie auf jede Bildergeschichte übertragen kannst.</p>
+<div class="tools">
+ <div class="tool"><b>Ein Teil statt des Ganzen</b> Zeig nur einen Schwanz, Ohren, Augen, eine Pfote, einen Schatten.<i>„Hinter dem Vorhang lugte eine Schuhspitze hervor.“</i></div>
+ <div class="tool"><b>Ein Geräusch</b> Etwas raschelt, knackt, kratzt, tapst, schnuppert.<i>„Irgendwo über ihnen knarrte eine Diele.“</i></div>
+ <div class="tool"><b>Eine Bewegung am Rand</b> Etwas huscht, zuckt, wackelt im Augenwinkel.<i>„Im Augenwinkel huschte etwas Dunkles am Zaun entlang.“</i></div>
+ <div class="tool"><b>Die Figur bemerkt es nicht</b> Der Leser erfährt ein kleines Detail, die Figur ist abgelenkt.<i>„Paul war so in sein Buch vertieft, dass er das Kratzen an der Tür überhörte.“</i></div>
+ <div class="tool"><b>Kurz bemerkt – gleich vergessen</b> Die Figur stutzt, findet aber nichts.<i>„Hatte sich da nicht etwas bewegt? Lea zuckte mit den Schultern und lief weiter.“</i></div>
+ <div class="tool"><b>Eine Frage im Kopf der Figur</b> Die Figur wundert sich über eine Kleinigkeit.<i>„Seit wann standen hier im Schnee so viele kleine Abdrücke?“</i></div>
+ <div class="tool no"><b>Verboten: die Zukunft verraten</b> Sätze mit „Sie ahnten nicht, dass …“, „Gleich würde …“ oder „Das war das letzte Mal, dass …“ nehmen dem Leser die Überraschung, sobald sie verraten, was passiert.<i>„Er ahnte nicht, dass der Hund gleich die Wurst stehlen würde.“</i></div>
+ <div class="tool no"><b>Verboten: Absicht verraten</b> Wenn du schreibst, was das Tier vorhat, ist die Pointe weg.<i>„Hinter dem Zaun wartete der Fuchs darauf, die Eier zu holen.“</i></div>
+</div>`;
+const SP_BAU = [
+ {q:'„Unter dem Tisch raschelte es leise.“ Welches Werkzeug steckt in diesem Satz?', o:['ein Geräusch','ein Teil statt des Ganzen','eine Frage im Kopf der Figur','die Zukunft verraten'], ex:'„Raschelte“ beschreibt ein Geräusch. Man weiß nicht, wer oder was raschelt – deshalb wird man neugierig.'},
+ {q:'„Hinter dem Sofa ragte eine buschige, rote Schwanzspitze hervor.“ Welches Werkzeug ist das?', o:['ein Teil statt des Ganzen','ein Geräusch','die Figur bemerkt es kurz und vergisst es','Absicht verraten'], ex:'Man sieht nur die Schwanzspitze, nicht das ganze Tier. Der Leser beginnt zu raten.'},
+ {q:'„Er ahnte nicht, dass der Hund gleich seine Wurstsemmel stehlen würde.“ Was ist das Problem?', o:['Der Satz verrät die Zukunft – die Überraschung ist weg.','Der Satz legt gar keine Spur zum Hund.','Der Satz steht im falschen Tempus.','Der Satz ist zu kurz für eine Spur.'], ex:'„Er ahnte nicht, dass … gleich … würde“ verrät, was passiert. Besser: „Unter dem Nachbartisch klopfte ein Schwanz auf den Boden.“'},
+ {q:'„Hatte da nicht gerade etwas geschnuppert? Lea schüttelte den Kopf und packte weiter ihren Rucksack.“ Welches Werkzeug ist das?', o:['Die Figur bemerkt es kurz – und vergisst es gleich wieder.','Die Figur bemerkt es gar nicht.','ein Teil statt des Ganzen','Absicht verraten'], ex:'Lea stutzt, findet aber nichts und macht weiter. Der Leser bleibt mit der Frage zurück – und will wissen, was da geschnuppert hat.'}
+];
+const SP_SCHNEE = [
+ {q:'Geschichte 2: Was ist die Pointe dieser Geschichte?', o:['Ein Hase hat in der Nacht die Karottennase gefressen.','Mia hat die Karotte versteckt, um Lukas zu ärgern.','Der Wind hat die Nase in der Nacht weggeweht.','Ein Vogel hat die Karotte am Morgen geholt.'], ex:'Auf Bild 6 sitzt der Hase hinter der Hecke und knabbert an der Karotte. Die kleinen Abdrücke im Schnee führen von der Hecke zum Schneemann und zurück.'},
+ {q:'Geschichte 2: Auf welchem Bild taucht der Hase zum allerersten Mal auf?', o:['auf Bild 2 – hinter der Hecke ragen zwei lange Ohren hervor','auf Bild 3 – im Schnee sind kleine Abdrücke zu sehen','auf Bild 4 – neben dem Schneemann ist ein Schatten mit langen Ohren','auf Bild 6 – der Hase sitzt hinter der Hecke'], ex:'Schon auf Bild 2 sind die zwei langen Ohren hinter der Hecke zu sehen. Bild 3 (Abdrücke) und Bild 4 (Schatten) machen die Spur deutlicher, Bild 6 löst auf.'},
+ {q:'Geschichte 2: Welcher Satz passt als erste, leise Spur zu Bild 2?', o:['Hinter der verschneiten Hecke zuckten zwei lange, graue Spitzen, doch die Kinder bewunderten gerade ihren Schneemann.','Hinter der Hecke wartete schon ein hungriger Hase auf die Karotte.','Lukas und Mia waren mit ihrem Schneemann sehr zufrieden.','Die Kinder ahnten nicht, dass ihr Schneemann am nächsten Morgen keine Nase mehr haben würde.'], ex:'Nur der erste Satz legt eine leise Spur. Satz zwei verrät die Absicht des Hasen, Satz drei sagt nichts über ihn, und Satz vier verrät, was passieren wird.'},
+ {q:'Geschichte 2: Welches Bild ist der Höhepunkt?', o:['Bild 5 – die Kinder entdecken, dass die Nase fehlt','Bild 4 – die Nacht mit dem Mond','Bild 6 – der Hase hinter der Hecke','Bild 2 – der Schneemann bekommt seine Nase'], ex:'Auf Bild 5 ändert sich die Lage plötzlich: Die Nase ist weg, die Kinder erschrecken. Bild 6 ist die Auflösung und der Schluss.'}
+];
+function renderSpurWerkstatt(){
+  const card = h('div',{class:'card'});
+  card.innerHTML = '<h3>Deine Spur-Sätze zu Geschichte 2</h3><p class="intro">Schreib zu jedem Schritt ein bis zwei Sätze im Präteritum. Erst danach kannst du dir einen Mustervorschlag ansehen und mit deinem vergleichen. Die ganze Geschichte schreibst du als Hausübung.</p>';
+  [['Schritt 1 · Bild 2: die erste leise Spur','Erzähle, wie die Kinder dem Schneemann die Nase geben – und leg dabei eine Spur zum Rand des Bildes, ohne zu sagen, was dort ist oder was passieren wird.','Lukas steckte …','Zum Schluss steckte Lukas dem Schneemann eine dicke, orange Karotte als Nase ins Gesicht. „Perfekt!“, rief Mia. Hinter der verschneiten Hecke ragten zwei lange, graue Spitzen hervor und zuckten kurz – doch die beiden bewunderten gerade ihren Schneemann und bemerkten nichts.'],
+   ['Schritt 2 · Bild 3 und 4: die Spur deutlicher machen','Die Kinder trinken drinnen Kakao, dann wird es Nacht. Mach die Spur ein Stück deutlicher, verrate aber immer noch nicht, wer da kommt.','Drinnen …','Drinnen wärmten sich die beiden mit heißem Kakao die Hände. Als Mia aus dem Fenster schaute, stutzte sie: Von der Hecke bis zum Schneemann führte eine Reihe kleiner Abdrücke durch den Schnee. „Waren die vorhin schon da?“, fragte sie, aber Lukas zuckte nur mit den Schultern. In der Nacht schien der Mond hell auf den Garten. Neben dem Schneemann bewegte sich ein kleiner Schatten mit langen Ohren.'],
+   ['Schritt 3 · Bild 5: der Höhepunkt','Am nächsten Morgen laufen die Kinder in den Garten. Jetzt darf der Leser staunen. Weil er die Spur kennt, ahnt er sofort, wer es war.','Am nächsten Morgen …','Am nächsten Morgen stürmten die beiden noch im Schlafanzug in den Garten. Plötzlich blieb Lukas wie angewurzelt stehen. „Mia! Seine Nase ist weg!“ Wo gestern noch die Karotte gesteckt hatte, war nur noch ein kleines Loch. Im Schnee rundherum waren lauter kleine Abdrücke – und sie führten geradewegs zurück zur Hecke.']
+  ].forEach(([t,i,ph,m])=>{
+    const row = h('div',{class:'rally'});
+    const ta = h('textarea',{class:'small',placeholder:ph});
+    const model = h('div',{class:'model',style:'display:none'},m);
+    const b = h('button',{class:'btn small ghost',type:'button'},'Mustervorschlag zeigen');
+    b.onclick = () => {
+      if (ta.value.trim().length < 25){ ta.focus(); ta.placeholder = 'Schreib zuerst deinen eigenen Satz – dann kannst du vergleichen.'; return; }
+      const v = model.style.display==='none'; model.style.display = v?'block':'none'; b.textContent = v?'Mustervorschlag ausblenden':'Mustervorschlag zeigen';
+    };
+    row.append(h('div',{class:'lbl'},t), h('p',{class:'note',style:'margin:.1rem 0 .4rem'},i), ta, h('div',{class:'row'},b), model);
+    card.append(row);
+  });
+  const cl = h('div',{class:'check-list'});
+  ['Der Hase (oder eine Spur von ihm) kommt schon bei Bild 2 vor.','Ich habe nirgends verraten, dass der Hase die Karotte fressen wird.','Die Spur wird von Bild zu Bild etwas deutlicher.','Ein Leser ohne Bilder versteht am Ende sofort, wer die Nase geholt hat.','Alles steht im Präteritum, und ich habe nie „Auf dem Bild sieht man …“ geschrieben.'].forEach(s=>cl.append(h('label',null,h('input',{type:'checkbox'}),h('span',null,s))));
+  card.append(h('div',{class:'note',style:'margin-top:.6rem'},'Selbstcheck:'), cl);
+  return card;
+}
+
+/* =========================================================
+   NEU · SCHAUPLATZ, ATMOSPHÄRE UND ADJEKTIVE
+   ========================================================= */
+const THEORY_ORT = `
+<h3>Wissensbox: Schauplatz und Atmosphäre</h3>
+<p>Der Leser sieht die Bilder nicht. Damit er sich den Ort vorstellen kann, verbindest du drei Dinge:</p>
+<div class="rules">
+ <div class="rule"><b>1 · Sichtbare Details</b><br>Was ist auf dem Bild zu sehen? Gegenstände, Farben, Licht, Wetter, Tageszeit: <em>An der Pinnwand hingen bunte Zeichnungen.</em></div>
+ <div class="rule"><b>2 · Sinneseindrücke</b><br>Das darfst du mit Fantasie ergänzen, solange es zu den Bildern passt: Was hört, riecht, fühlt die Figur? <em>Aus der Küche duftete es nach Zimt.</em></div>
+ <div class="rule"><b>3 · Stimmung</b><br>Wie wirkt der Ort? <em>gemütlich, einladend, trostlos, unheimlich, festlich, hektisch</em>. Die Stimmung des Ortes passt zur Stimmung der Geschichte.</div>
+ <div class="rule"><b>Treffende Adjektive</b><br>Statt <em>schön, gut, toll, groß</em> lieber genaue Wörter: <em>funkelnagelneu, verbeult, sonnendurchflutet, verlassen, knarrend</em>. Zwei treffende Adjektive wirken stärker als fünf beliebige.</div>
+ <div class="rule no"><b>Vorsicht</b><br>Der Schauplatz gehört vor allem in die Einleitung und an Stellen, wo sich der Ort ändert. Beschreibe ihn erzählend, nie mit „Auf dem Bild sieht man …“. Und keine Adjektive, die der Stimmung widersprechen: Ein unheimlicher Keller ist nicht „fröhlich und hell“.</div>
+</div>`;
+
+const ORT_MC = [
+ {q:'Welcher Satz beschreibt den Schauplatz am anschaulichsten?', o:['Durch die hohen Fenster fiel Morgensonne auf die frisch gewischte Tafel, und an der Pinnwand flatterten bunte Zeichnungen.','Das Klassenzimmer war schön.','Es war in der Schule, in einem Zimmer.','Auf dem ersten Bild sieht man ein Klassenzimmer mit einer Tafel.'], ex:'Licht, Gegenstände, Bewegung: Man sieht den Raum vor sich. Die anderen Sätze sind leer, ungenau oder beschreiben das Bild, statt zu erzählen.'},
+ {q:'Welcher Satz schafft für einen Abend im Wald eine <b>unheimliche</b> Stimmung?', o:['Zwischen den kahlen Stämmen kroch feuchter Nebel heran, und irgendwo knackte ein Ast.','Zwischen den Bäumen leuchteten bunte Blumen, und fröhliche Vögel sangen.','Im Wald standen viele Bäume, und es war Abend.','Der Wald war groß und hatte viele Bäume mit Blättern.'], ex:'Nebel, kahle Stämme und ein unerklärtes Geräusch erzeugen Unbehagen. Satz zwei ist fröhlich, die letzten beiden haben gar keine Stimmung.'},
+ {q:'Welcher Satz ergänzt das Bild mit einem passenden <b>Sinneseindruck</b>?', o:['Aus der Bäckerei an der Ecke duftete es nach warmen Kipferln.','Die Bäckerei an der Ecke hatte eine rote Tür.','Neben der Bäckerei stand ein Fahrrad.','Über der Bäckerei war ein Fenster.'], ex:'Den Duft kann man auf keinem Bild sehen, aber man darf ihn erzählen. Die anderen Sätze nennen nur sichtbare Dinge.'},
+ {q:'Wo gehört eine ausführliche Schauplatzbeschreibung vor allem hin?', o:['in die Einleitung und an Stellen, an denen sich der Ort ändert','an den Höhepunkt, damit die Spannung kurz pausiert','in jeden einzelnen Absatz gleich ausführlich','nur in die Überschrift'], ex:'Am Anfang braucht der Leser ein Bild vom Ort. Am Höhepunkt würde eine lange Beschreibung die Spannung bremsen.'},
+ {q:'Welche Fassung zeigt, wie sich der Ort vom Anfang bis zum Ende verändert hat?', o:['Am Morgen lag der Spielplatz noch leer und still da. Am Nachmittag wimmelte es dort von lachenden, kreischenden Kindern.','Der Spielplatz war groß. Der Spielplatz hatte eine Rutsche.','Am Morgen ging Ben auf den Spielplatz. Am Nachmittag ging Ben nach Hause.','Auf dem ersten Bild ist der Spielplatz leer, auf dem letzten voll.'], ex:'Gegensatz leer – voll und still – laut: Die Veränderung wird erzählt und fühlbar gemacht.'},
+ {q:'Welches Adjektiv beschreibt ein altes Fahrrad am genauesten?', o:['verrostet','schön','gut','normal'], ex:'„verrostet“ zeigt sofort, wie das Fahrrad aussieht. „schön“, „gut“ und „normal“ sagen fast nichts.'}
+];
+
+const ORT_OPTS = ['sichtbares Detail','Sinneseindruck (hören, riechen, fühlen)','Stimmung des Ortes'];
+const ORT_SORT = [
+ ['An der Pinnwand hingen bunte Kinderzeichnungen.',0,'Das kann man auf dem Bild sehen.'],
+ ['Aus der Küche duftete es nach frischen Zimtschnecken.',1,'Ein Geruch: mit Fantasie ergänzt, aber passend.'],
+ ['Irgendwo im Haus tickte eine alte Wanduhr.',1,'Ein Geräusch: Man hört es, man sieht es nicht.'],
+ ['Der leere Bahnsteig wirkte trostlos und verlassen.',2,'„wirkte trostlos“ beschreibt, wie sich der Ort anfühlt: Stimmung.'],
+ ['Auf dem Fensterbrett standen drei Kakteen in roten Töpfen.',0,'Gegenstände und Farben: sichtbare Details.'],
+ ['Der Sand unter ihren Füßen war glühend heiß.',1,'Hitze spürt man: ein Sinneseindruck.'],
+ ['Der Park wirkte an diesem Morgen fröhlich und einladend.',2,'So wirkt der Ort: Stimmung.'],
+ ['Neben dem Gartentor lehnte ein verbeultes Fahrrad.',0,'Ein Gegenstand mit genauem Adjektiv: sichtbares Detail.'],
+ ['In der Höhle roch es modrig und feucht.',1,'Geruch und Feuchtigkeit: ein Sinneseindruck.']
+];
+
+/* Satzbaukasten: {{richtig|falsch|falsch}} – die erste Wahl ist die passende */
+const BUILD = [
+ {q:'Baue einen Satz mit <b>unheimlicher</b> Stimmung.', t:'Durch den {{finsteren|sonnigen|bunten}} Wald zog ein {{eisiger|lauer|fröhlicher}} Wind, und irgendwo knackte ein {{morscher|frischer|hübscher}} Ast.', e:'finster, eisig, morsch: Alle drei Adjektive passen zu Kälte, Dunkelheit und Gefahr.'},
+ {q:'Baue einen Satz mit <b>festlicher, fröhlicher</b> Stimmung.', t:'Das Wohnzimmer war {{bunt geschmückt|leer geräumt|staubig}}, über dem Tisch hingen {{glitzernde|zerrissene|graue}} Girlanden, und es duftete nach {{frischem|verbranntem|altem}} Kuchen.', e:'Bunter Schmuck, Glitzer und frischer Kuchen: So sieht ein Fest aus.'},
+ {q:'Baue einen Satz mit <b>trauriger, einsamer</b> Stimmung.', t:'Auf dem {{verlassenen|belebten|festlichen}} Bahnsteig stand nur eine {{verbogene|funkelnde|frisch gestrichene}} Bank, und der Regen trommelte {{gleichmäßig|fröhlich|lustig}} auf das Dach.', e:'verlassen, verbogen und gleichmäßiger Regen: Alles wirkt einsam und grau.'},
+ {q:'Baue einen Satz mit <b>gemütlicher</b> Stimmung.', t:'Im {{warmen|eiskalten|zugigen}} Wohnzimmer knisterte das Feuer, und auf dem Sofa lag eine {{weiche|kratzige|nasse}} Decke neben einer Tasse {{dampfendem|kaltem|abgestandenem}} Kakao.', e:'Wärme, Weichheit und dampfender Kakao: So fühlt sich Gemütlichkeit an.'},
+ {q:'Baue einen Satz mit <b>hektischer, aufgeregter</b> Stimmung.', t:'Auf dem {{überfüllten|menschenleeren|stillen}} Bahnhof drängten sich {{eilige|schläfrige|gemütliche}} Reisende, und eine {{schrille|leise|sanfte}} Durchsage kündigte die Abfahrt an.', e:'Überfüllt, eilig, schrill: Man spürt Hektik und Lärm.'}
+];
+
+const ADJ_NICHT = [
+ {q:'Welches Adjektiv passt <b>nicht</b> zu einem fröhlichen Geburtstagszimmer?', o:['trostlos','bunt geschmückt','hell erleuchtet','festlich'], ex:'„trostlos“ widerspricht der fröhlichen Stimmung. Die anderen Adjektive passen.'},
+ {q:'Welches Adjektiv passt <b>nicht</b> zu einem unheimlichen Dachboden?', o:['sonnendurchflutet','staubig','düster','knarrend'], ex:'Ein sonnendurchfluteter Raum wirkt freundlich. Staub, Dunkelheit und Knarren machen den Dachboden unheimlich.'},
+ {q:'Welches Adjektiv passt <b>nicht</b> zu einem verlassenen Spielplatz im Regen?', o:['belebt','menschenleer','nass','verwaist'], ex:'„belebt“ bedeutet: voller Menschen. Das Gegenteil ist hier gemeint.'},
+ {q:'Welches Adjektiv passt <b>nicht</b> zu einer gemütlichen Almhütte im Winter?', o:['zugig','warm','behaglich','holzgetäfelt'], ex:'„zugig“ heißt: Es zieht kalte Luft herein. Das ist das Gegenteil von gemütlich.'},
+ {q:'Welches Adjektiv passt <b>nicht</b> zu einem hektischen Marktplatz?', o:['menschenleer','laut','überfüllt','bunt'], ex:'Auf einem hektischen Markt sind viele Menschen, er ist also gerade nicht menschenleer.'}
+];
+
+/* =========================================================
+   NEU · GEFÜHLE ZEIGEN, GEFÜHLSKURVE, GEDANKEN
+   ========================================================= */
+const THEORY_GEF = `
+<h3>Wissensbox: Gefühle zeigen und Gedanken erzählen</h3>
+<div class="rules">
+ <div class="rule"><b>Zeigen statt nennen</b><br>Statt <em>Sie war traurig</em>: <em>Tränen liefen über ihre Wangen, während sie in jede Ecke blickte.</em> Zeige Gefühle durch Gesicht, Körper, Stimme und Handlung.</div>
+ <div class="rule"><b>Genaue Gefühlswörter</b><br>Nicht nur froh und traurig, sondern: <em>erleichtert, enttäuscht, verzweifelt, stolz, beschämt, hoffnungsvoll, nervös, verblüfft, neidisch, ratlos, überglücklich</em>.</div>
+ <div class="rule"><b>Gefühle entwickeln sich</b><br>Verfolge die Gefühlskurve von Bild zu Bild. Zwischen „nervös“ und „erleichtert“ liegt oft noch etwas: <em>ängstlich → hoffnungsvoll → erleichtert</em>. Gerade diese Zwischenschritte machen eine Geschichte glaubwürdig.</div>
+ <div class="rule"><b>Gedanken</b><br>Gedanken zeigen, was in der Figur vorgeht: <em>„Wo könnte ich noch suchen?“, überlegte Tim.</em> · <em>Vermutlich fragte sie sich, …</em> · <em>Sie grübelte, wie …</em></div>
+ <div class="rule no"><b>Gedanke, Gefühl, Handlung</b><br><em>Gefühl genannt:</em> Er war erleichtert. · <em>Gedanke:</em> „Geschafft!“, dachte er. · <em>Handlung:</em> Er ließ sich auf die Bank fallen. Eine Handlung kann ein Gefühl zeigen, bleibt aber eine Handlung.</div>
+</div>`;
+
+const GEF_ZEIGEN = [
+ {q:'Ein Mädchen hat sein Kuscheltier verloren. Welcher Satz <b>zeigt</b> das Gefühl am besten?', o:['Tränen liefen über ihre Wangen, während sie verzweifelt unter jedes Kissen schaute.','Sie war traurig.','Sie fühlte sich nicht gut.','Sie war sehr, sehr traurig.'], ex:'Tränen und hektisches Suchen machen Verzweiflung sichtbar. Die anderen Sätze nennen das Gefühl nur.'},
+ {q:'Ein Junge hat sein erstes Tor geschossen. Welcher Satz <b>zeigt</b> seine Freude?', o:['Mit hochgereckten Armen rannte er jubelnd über den Platz.','Er war froh.','Er freute sich sehr.','Er war glücklich über das Tor.'], ex:'Arme, Rennen, Jubel: Man sieht die Freude vor sich.'},
+ {q:'Welcher Satz <b>zeigt</b> Nervosität?', o:['Sie knetete ihre Finger und trat von einem Fuß auf den anderen.','Sie war nervös.','Sie hatte ein bisschen Angst.','Sie war sehr aufgeregt und nervös.'], ex:'Unruhige Hände und Füße verraten die Nervosität, ohne sie zu nennen.'},
+ {q:'Welcher Satz <b>zeigt</b> Wut?', o:['Er ballte die Fäuste, und sein Gesicht lief knallrot an.','Er war wütend.','Er war sehr böse.','Er ärgerte sich.'], ex:'Fäuste und ein rotes Gesicht zeigen die Wut am Körper.'},
+ {q:'Welcher Satz <b>zeigt</b> Erleichterung?', o:['Er atmete tief aus, und die Anspannung fiel von seinen Schultern.','Er war erleichtert.','Er war froh, dass alles vorbei war.','Er fühlte sich jetzt besser.'], ex:'Tiefes Ausatmen und lockere Schultern: Erleichterung, die man spürt.'},
+ {q:'Was ist beim Erzählen von Gefühlen <b>kein</b> guter Rat?', o:['nur „Er war froh“ schreiben, damit es kurz bleibt','Gefühle durch Körpersprache zeigen','beschreiben, wie sich das Gesicht verändert','zeigen, was die Figur aus diesem Gefühl heraus tut'], ex:'Genannte Gefühle allein bleiben blass. Die anderen drei Ratschläge machen Gefühle lebendig.'}
+];
+
+const GEF_KOERPER = [
+ {q:'„Sie biss sich auf die Lippe und starrte auf das Blatt.“ Welches Gefühl zeigt das?', o:['Unsicherheit','Stolz','Langeweile','Übermut'], ex:'Auf die Lippe beißen und starren: Sie weiß nicht weiter.'},
+ {q:'„Mit glänzenden Augen hielt er die Urkunde hoch, damit alle sie sehen konnten.“ Welches Gefühl zeigt das?', o:['Stolz','Scham','Angst','Neid'], ex:'Wer etwas hochhält, damit es alle sehen, ist stolz darauf.'},
+ {q:'„Sie zog den Kopf zwischen die Schultern und wurde rot bis über beide Ohren.“ Welches Gefühl zeigt das?', o:['Verlegenheit','Wut','Begeisterung','Erleichterung'], ex:'Kopf einziehen und erröten: Sie schämt sich oder ist verlegen.'},
+ {q:'„Er hielt den Atem an und lauschte mit weit aufgerissenen Augen.“ Welches Gefühl zeigt das?', o:['Angst','Zufriedenheit','Langeweile','Stolz'], ex:'Angehaltener Atem und große Augen: Er fürchtet sich.'},
+ {q:'„Mit verschränkten Armen schaute sie zu, wie ihre Schwester das große Paket öffnete.“ Welches Gefühl zeigt das am ehesten?', o:['Neid','Erleichterung','Mitleid','Begeisterung'], ex:'Verschränkte Arme beim Zusehen, wie die andere etwas bekommt: Sie gönnt es ihr nicht.'},
+ {q:'„Er kratzte sich am Kopf und schaute vom einen Weg zum anderen.“ Welches Gefühl zeigt das?', o:['Ratlosigkeit','Wut','Stolz','Freude'], ex:'Am Kopf kratzen und hin und her schauen: Er weiß nicht, wohin.'}
+];
+
+const GEF_KURVE = [
+ {q:'<b>Gefühlskurve:</b> Ein Mädchen sucht seinen entlaufenen Hund. Ordne die Sätze in der Reihenfolge der Geschichte.', items:['Als Lena den leeren Hundekorb sah, wurde sie unruhig.','Nach einer Stunde Suche rief sie verzweifelt immer wieder seinen Namen.','Da entdeckte sie frische Pfotenabdrücke im Schlamm, und neue Hoffnung keimte in ihr auf.','Hinter dem Schuppen hörte sie ein Winseln und atmete erleichtert aus.','Überglücklich schloss sie ihren Hund in die Arme.'], ex:'unruhig → verzweifelt → hoffnungsvoll → erleichtert → überglücklich: Jeder Schritt ist ein Gefühl, und jedes folgt logisch aus dem Ereignis davor.'},
+ {q:'<b>Gefühlskurve:</b> Ein Junge bekommt seine Schularbeit zurück. Ordne die Sätze.', items:['Schon beim Betreten der Klasse spürte Jonas ein flaues Gefühl im Bauch.','Als die Lehrerin die Hefte austeilte, begannen seine Hände zu zittern.','Mit angehaltenem Atem schlug er das Heft auf.','Ein „Sehr gut“ stand da! Ungläubig rieb er sich die Augen.','Stolz zeigte er das Heft am Nachmittag seiner Oma.'], ex:'mulmig → nervös → angespannt → ungläubig → stolz: Die Spannung steigt bis zum Aufschlagen, dann löst sie sich.'},
+ {q:'<b>Gefühlskurve:</b> Ein Mädchen verliert beim Wandertag den Anschluss an die Gruppe. Ordne die Sätze.', items:['Fröhlich summend pflückte Nora am Wegrand ein paar Heidelbeeren.','Als sie aufschaute, war von der Klasse nichts mehr zu sehen.','Ihr Herz klopfte immer schneller, und ihre Stimme zitterte, als sie rief.','Von weitem hörte sie plötzlich die Trillerpfeife ihres Lehrers.','Erleichtert, aber noch mit weichen Knien, lief sie zu den anderen.'], ex:'sorglos → erschrocken → ängstlich → hoffnungsvoll → erleichtert.'}
+];
+
+const GG_OPTS = ['Gefühl wird genannt','Gedanke','Handlung'];
+const GG_SORT = [
+ ['„Wo könnte ich noch suchen?“, überlegte Tim.',1,'Was im Kopf vorgeht, mit „überlegte“: ein Gedanke.'],
+ ['Tim war furchtbar enttäuscht.',0,'Das Gefühl wird direkt benannt.'],
+ ['Tim rannte zur Tür.',2,'Etwas, das Tim tut: eine Handlung.'],
+ ['Vermutlich fragte sie sich, ob der Brief überhaupt angekommen war.',1,'„fragte sich“ leitet einen Gedanken ein.'],
+ ['Ein warmes Glücksgefühl breitete sich in ihr aus.',0,'Das Gefühl wird genannt, wenn auch bildhaft.'],
+ ['Sie grübelte, wie sie das Geschenk verstecken sollte.',1,'„grübeln“ ist nachdenken: ein Gedanke.'],
+ ['Er knallte die Tür hinter sich zu.',2,'Eine Handlung. Sie zeigt Wut, nennt sie aber nicht.'],
+ ['Erleichterung durchflutete sie.',0,'Das Gefühl „Erleichterung“ wird genannt.'],
+ ['„Das schaffe ich nie“, dachte Mia.',1,'„dachte“ und die Gedankenrede: ein Gedanke.'],
+ ['Mit zitternden Händen öffnete sie den Umschlag.',2,'Sie öffnet den Umschlag: eine Handlung, die Nervosität zeigt.']
+];
+
+const GEDANKE_MC = [
+ {q:'Ein Mädchen steht vor der verschlossenen Wohnungstür und findet seinen Schlüssel nicht. Welcher Gedanke passt am besten?', o:['„Oje, wie komme ich jetzt hinein? Vielleicht hat die Nachbarin einen Ersatzschlüssel.“','„Die Tür ist braun.“','„Heute ist Dienstag.“','„Ich mag Türen nicht besonders.“'], ex:'Der Gedanke passt zur Not der Figur und treibt die Handlung weiter.'},
+ {q:'Ein Junge findet auf dem Gehsteig eine Geldbörse. Welcher Gedanke passt am besten?', o:['„Bestimmt sucht jemand schon ganz verzweifelt danach. Ich bringe sie zum Fundamt.“','„Die Geldbörse ist aus Leder.“','„Es ist ein sonniger Tag.“','„Gehsteige sind grau.“'], ex:'Ein Gedanke zeigt, wie die Figur abwägt und entscheidet.'},
+ {q:'Ein Kind steht staunend vor einer riesigen Geburtstagstorte. Welcher Gedanke passt am besten?', o:['„Wow, die sieht ja fantastisch aus! Ob ich das erste Stück bekomme?“','„Die Torte ist rund.“','„Ich habe Hausübung auf.“','„Der Tisch ist aus Holz.“'], ex:'Staunen und Vorfreude stecken in diesem Gedanken.'},
+ {q:'Mit welchen Wörtern leitest du Gedanken besonders abwechslungsreich ein?', o:['überlegte, fragte sich, grübelte, dachte','sagte, sagte, sagte','ging, lief, rannte','war, hatte, wurde'], ex:'Diese Verben zeigen das Nachdenken. „sagen“ leitet Rede ein, „gehen“ beschreibt Bewegung.'}
+];
+
+/* =========================================================
+   NEU · SATZANFÄNGE
+   ========================================================= */
+const THEORY_SA = `
+<h3>Wissensbox: Abwechslungsreiche Satzanfänge</h3>
+<p>„Dann … Dann … Dann …“ ermüdet jeden Leser. Mit verschiedenen Satzanfängen wird deine Geschichte lebendig.</p>
+<div class="rules">
+ <div class="rule"><b>Zeit</b><br><em>Plötzlich · Kurz darauf · Währenddessen · Am nächsten Morgen · Im letzten Moment · Endlich</em></div>
+ <div class="rule"><b>Ort</b><br><em>Hinter der Hecke · Am Fenster · Mitten auf dem Weg · Oben auf dem Dach</em></div>
+ <div class="rule"><b>Art und Weise, Gefühl</b><br><em>Vorsichtig · Mit klopfendem Herzen · Erleichtert · Zögernd · Ohne nachzudenken</em></div>
+ <div class="rule"><b>Nebensatz</b><br><em>Als sie die Tür öffnete, … · Weil es regnete, … · Obwohl er müde war, …</em></div>
+ <div class="rule no"><b>Grammatik-Tipp</b><br>Nach einem Satzanfang, der nicht das Subjekt ist, kommt <em>sofort das Verb</em>: <em>Plötzlich <u>hörte</u> sie ein Geräusch.</em> Nicht: <em>Plötzlich sie hörte …</em> Nach einem Nebensatz steht ein Beistrich, dann das Verb: <em>Als es dunkel wurde, <u>gingen</u> sie heim.</em></div>
+</div>`;
+
+const SA_OPTS = ['Zeit','Ort','Art und Weise / Gefühl','Nebensatz'];
+const SA_SORT = [
+ ['Plötzlich',0,'„Plötzlich“ sagt, wann etwas geschieht.'],
+ ['Hinter der verschneiten Hecke',1,'Wo? Hinter der Hecke.'],
+ ['Mit klopfendem Herzen',2,'Wie? Mit klopfendem Herzen.'],
+ ['Als der Hahn krähte,',3,'„Als …“ mit Verb am Ende und Beistrich: ein Nebensatz.'],
+ ['Kurz darauf',0,'Eine Zeitangabe.'],
+ ['Am Küchenfenster',1,'Eine Ortsangabe.'],
+ ['Zögernd',2,'Wie? Zögernd: Art und Weise.'],
+ ['Weil es schon dunkel war,',3,'Ein Nebensatz mit „weil“.'],
+ ['Währenddessen',0,'Gleichzeitig: eine Zeitangabe.'],
+ ['Erleichtert',2,'Mit welchem Gefühl? Erleichtert.']
+];
+
+const SA_MC = [
+ {q:'Welcher Satzanfang passt? '+quote('Mitten in der Nacht wachte Paul auf. ___ hörte er ein Kratzen an der Tür.'), o:['Plötzlich','Am Ende','Vorher','Gestern'], ex:'Das Kratzen kommt unerwartet, mitten in der Nacht. „Am Ende“, „Vorher“ und „Gestern“ passen zeitlich nicht.'},
+ {q:'Welcher Satzanfang passt? '+quote('Der Boden knarrte bei jedem Schritt. ___ schlich Mia die Treppe hinunter, um niemanden zu wecken.'), o:['Vorsichtig','Laut polternd','Fröhlich hüpfend','Achtlos'], ex:'Wer niemanden wecken will, schleicht vorsichtig. Die anderen Anfänge widersprechen diesem Ziel.'},
+ {q:'Welcher Satzanfang passt? '+quote('Der Bus fuhr gerade los. ___ sprang Ben noch hinein, bevor sich die Türen schlossen.'), o:['Im letzten Moment','Ganz gemütlich','Eine Stunde später','Schon am Vortag'], ex:'„bevor sich die Türen schlossen“: Es war knapp, also im letzten Moment.'},
+ {q:'Welcher Satzanfang passt? '+quote('Die Mutter kochte das Abendessen. ___ deckten die Kinder heimlich den Tisch für die Überraschung.'), o:['Währenddessen','Am nächsten Tag','Vor einem Jahr','Danach erst lange später'], ex:'Beides geschieht zur selben Zeit: währenddessen.'},
+ {q:'Welche Fassung ist grammatisch richtig?', o:['Plötzlich hörte sie ein leises Rascheln.','Plötzlich sie hörte ein leises Rascheln.','Plötzlich sie ein leises Rascheln hörte.','Plötzlich, sie hörte ein leises Rascheln.'], ex:'Nach dem Satzanfang „Plötzlich“ steht sofort das Verb „hörte“, dann das Subjekt „sie“.'},
+ {q:'Welche Fassung ist grammatisch richtig?', o:['Als die Tür aufging, sprangen alle hinter dem Sofa hervor.','Als die Tür aufging, alle sprangen hinter dem Sofa hervor.','Als die Tür aufging alle sprangen hinter dem Sofa hervor.','Als die Tür ging auf, sprangen alle hinter dem Sofa hervor.'], ex:'Im Nebensatz steht das Verb am Ende („aufging“), dann Beistrich, dann sofort das Verb des Hauptsatzes („sprangen“).'},
+ {q:'Welche Fassung hat die abwechslungsreichsten Satzanfänge?', o:['Zuerst rollten die Kinder eine riesige Kugel. Kaum stand der Schneemann, holte Mia einen Hut. Lachend setzte sie ihn ihm auf.','Dann rollten die Kinder eine Kugel. Dann bauten sie den Schneemann. Dann holte Mia einen Hut.','Die Kinder rollten eine Kugel. Die Kinder bauten den Schneemann. Die Kinder holten einen Hut.','Und die Kinder rollten eine Kugel, und sie bauten den Schneemann, und Mia holte einen Hut.'], ex:'Zeit, Nebensatz, Art und Weise: drei verschiedene Anfänge. Die anderen wiederholen immer dasselbe.'}
+];
+
+const SA_MARK = [
+ {q:'Markiere alle Satzanfänge, die sich <b>wiederholen</b>.', s:'[Dann] ging Tim los. [Dann] sah er einen Hund. [Dann] lief er nach Hause. Plötzlich hörte er ein Geräusch. [Dann] öffnete er die Tür. Vorsichtig trat er ein.', e:'Viermal „Dann“. „Plötzlich“ und „Vorsichtig“ sind gute, abwechslungsreiche Anfänge.'},
+ {q:'Markiere alle Satzanfänge, die sich <b>wiederholen</b>.', s:'[Sie] nahm den Korb. [Sie] ging in den Wald. Am Bach machte sie Rast. [Sie] aß ein Brot. Hinter ihr knackte es.', e:'Dreimal „Sie“ am Satzanfang. Besser: „Mit dem Korb in der Hand …“, „Hungrig …“.'}
+];
+
+/* =========================================================
+   NEU · EINLEITUNG UND SCHLUSS
+   ========================================================= */
+const THEORY_ES = `
+<h3>Wissensbox: Einleitung und Schluss</h3>
+<div class="rules">
+ <div class="rule"><b>Die Einleitung (2–4 Sätze)</b><br><em>Wann</em> (möglichst genau: an einem nebligen Novembermorgen) · <em>Wer</em> (Name, eventuell Alter und ein Merkmal) · <em>Wo</em> (mit einem treffenden Detail) · <em>Ausgangssituation</em> (Was hat die Figur vor?) · ein erstes Gefühl. Die Einleitung macht neugierig, verrät aber nicht das Ende.</div>
+ <div class="rule"><b>Der Schluss (1–3 Sätze)</b><br>Das Problem ist gelöst · Gefühle danach zeigen · gern ein Gedanke, eine Erkenntnis („Von nun an …“) oder eine kleine Pointe mit Augenzwinkern.</div>
+ <div class="rule no"><b>Vermeiden</b><br>In der Einleitung: „Es war einmal“ (das ist ein Märchen), „Auf dem ersten Bild …“, das Ende vorwegnehmen. Im Schluss: nur „Ende“, eine neue Handlung beginnen, das Problem offen lassen, alles noch einmal nacherzählen.</div>
+</div>`;
+
+const EIN_MARK = [
+ {q:'Markiere die <b>Zeitangabe</b> und die <b>Ortsangabe</b> in dieser Einleitung.', s:'[An einem nebligen Novembermorgen] stand Jonas [vor dem Schultor] und durchwühlte nervös seine Tasche.', e:'Wann: an einem nebligen Novembermorgen. Wo: vor dem Schultor. Dazu Wer (Jonas) und eine Ausgangssituation mit Gefühl.'},
+ {q:'Markiere die <b>Zeitangabe</b> und die <b>Ortsangabe</b>.', s:'[Am letzten Ferientag] saß die elfjährige Lara [auf dem Steg am See] und ließ die Beine ins Wasser baumeln.', e:'Wann: am letzten Ferientag. Wo: auf dem Steg am See.'}
+];
+
+const EIN_MC = [
+ {q:'Welche Einleitung ist am gelungensten?', o:['An einem stürmischen Oktobernachmittag stand der zehnjährige Felix am Fenster seines Zimmers und wartete ungeduldig auf den Paketboten.','Es war einmal ein Junge namens Felix, der auf ein Paket wartete.','Felix wartete auf ein Paket, und am Ende war ein Hundewelpe darin.','Auf dem ersten Bild steht ein Junge am Fenster.'], ex:'Wann, wer, wo, Ausgangssituation und Gefühl, ohne etwas zu verraten. Die anderen: Märchenanfang, verrät das Ende, Bildbeschreibung.'},
+ {q:'Was fehlt in dieser Einleitung? '+quote('Lisa ging in die Schule. Sie war nervös.'), o:['eine genaue Zeitangabe, ein Detail zum Ort und der Grund für ihre Nervosität','nur der Nachname von Lisa','eine Schlussformel','die Uhrzeit auf die Minute genau'], ex:'Der Leser will wissen, wann, wo genau und warum. Erst dann entsteht ein Bild im Kopf und Spannung.'},
+ {q:'Was gehört <b>nicht</b> in die Einleitung?', o:['wie die Geschichte ausgeht','wer die Hauptfigur ist','wo die Geschichte spielt','was die Figur gerade vorhat'], ex:'Das Ende gehört an den Schluss. Verrätst du es vorher, ist die Spannung weg.'},
+ {q:'Welcher erste Satz macht den Leser am meisten neugierig?', o:['Seit drei Tagen hatte niemand die alte Frau Huber aus dem Nachbarhaus gesehen – bis an diesem Morgen ihr Fenster offen stand.','Heute war ein ganz normaler Tag, und nichts Besonderes passierte.','Ich erzähle jetzt eine Geschichte über meinen Nachbarn.','Die Geschichte beginnt am Montag und endet am Dienstag.'], ex:'Ein kleines Rätsel im ersten Satz weckt Neugier. Die anderen Sätze kündigen nur an oder nehmen jede Spannung.'}
+];
+
+const SCHL_MC = [
+ {q:'Welcher Schluss ist am gelungensten?', o:['Überglücklich drückte Tom den Schlüssel an sich. „Von nun an kommt er an eine Schnur um meinen Hals“, beschloss er und musste selbst lachen.','Dann war die Geschichte zu Ende.','Tom war froh. Ende.','Am nächsten Tag fuhr Tom mit seinen Eltern ans Meer und baute eine Sandburg.'], ex:'Problem gelöst, Gefühl gezeigt, ein Gedanke mit Augenzwinkern. Die anderen: leer, nur „Ende“, eine neue Handlung.'},
+ {q:'Was ist der größte Fehler in diesem Schluss? '+quote('Dann ging Tom nach Hause. Ende.'), o:['Er zeigt weder Gefühle noch eine Erkenntnis, nur eine Handlung.','Er steht im falschen Tempus.','Der Name Tom kommt darin vor.','Er ist in der Ich-Form geschrieben.'], ex:'Das Tempus stimmt, und der Name ist kein Fehler. Aber der Schluss rundet nichts ab: Der Leser erfährt nicht, wie es Tom nach allem geht.'},
+ {q:'Welcher Schluss passt zu einer Geschichte, in der ein Hund ein Eis stibitzt und das Mädchen ein neues geschenkt bekommt?', o:['Diesmal schleckte Lea ihr Eis gleich am Eiswagen – sicher ist sicher.','Und die Lehre aus der Geschichte: Hunde sind gefährlich.','Lea ging traurig nach Hause, denn sie hatte kein Eis mehr.','Auf dem letzten Bild sind alle glücklich.'], ex:'Kurz, mit Augenzwinkern und Bezug zum Problem. Die anderen: eine falsche Lehre, widerspricht dem guten Ende, Bildbeschreibung.'},
+ {q:'Wie lang sollte der Schluss einer Bildergeschichte sein?', o:['kurz: ein bis drei Sätze, die die Geschichte abrunden','genauso lang wie der Höhepunkt','mindestens ein ganzer Absatz mit neuen Ereignissen','nur ein einziges Wort'], ex:'Der Höhepunkt wird ausführlich erzählt, der Schluss rundet knapp ab.'}
+];
+
+const SCHL_OPTS = ['gehört in den Schluss','gehört nicht in den Schluss'];
+const SCHL_SORT = [
+ ['zeigen, wie sich die Figur nach der Lösung fühlt',0,'Die Gefühle danach runden die Gefühlskurve ab.'],
+ ['nur „Ende“ schreiben',1,'„Ende“ ersetzt keinen Schluss.'],
+ ['eine kleine Erkenntnis: „Von nun an …“',0,'Eine Erkenntnis zeigt, was die Figur gelernt hat.'],
+ ['eine ganz neue Geschichte beginnen',1,'Neue Handlungen gehören nicht in den Schluss.'],
+ ['eine Pointe mit Augenzwinkern',0,'Ein witziger letzter Satz bleibt im Gedächtnis.'],
+ ['das Problem ungelöst lassen',1,'Der Leser will wissen, wie es ausgeht.'],
+ ['alles noch einmal Bild für Bild zusammenfassen',1,'Eine Wiederholung langweilt. Der Schluss soll abrunden, nicht nacherzählen.'],
+ ['einen kurzen Gedanken der Hauptfigur',0,'Ein Gedanke am Ende zeigt, was in der Figur vorgeht.']
+];
+
+/* =========================================================
+   NEU · WÖRTLICHE REDE UND BEGLEITVERBEN
+   ========================================================= */
+const THEORY_WR = `
+<h3>Wissensbox: Wörtliche Rede und Begleitverben</h3>
+<div class="rules">
+ <div class="rule"><b>Zeichen</b><br>Unten anfangen, oben schließen: <em>„…“</em>.<br>Vorne: <em>Lisa fragte: „Kommst du mit?“</em><br>Hinten: <em>„Kommst du mit?“, fragte Lisa.</em> · <em>„Ich komme mit“, sagte Tim.</em> (kein Punkt in der Rede)<br>Mitte: <em>„Wenn du willst“, sagte Tim, „komme ich mit.“</em></div>
+ <div class="rule"><b>Begleitverben statt immer „sagte“</b><br>laut: <em>rief, schrie, brüllte, jubelte</em> · leise: <em>flüsterte, murmelte, hauchte</em> · Gefühl: <em>seufzte, schluchzte, stotterte, kicherte, jammerte</em> · Absicht: <em>fragte, antwortete, ermahnte, befahl, bat, verkündete</em></div>
+ <div class="rule"><b>Sparsam und an der richtigen Stelle</b><br>Zwei bis vier kurze Reden an wichtigen Stellen, vor allem am Höhepunkt, wirken stärker als lange Gespräche über Nebensachen.</div>
+ <div class="rule no"><b>Häufige Fehler</b><br>Anführungszeichen vergessen · Punkt vor dem nachgestellten Begleitsatz · Beistrich vergessen · Begleitverb passt nicht zum Inhalt (<em>„Hilfe!“, flüsterte er fröhlich</em>).</div>
+</div>`;
+
+const WR_ZEICHEN = [
+ {q:'Welche Fassung ist richtig geschrieben?', o:['„Hilfe!“, rief er laut.','Hilfe! rief er laut.','„Hilfe“! rief er laut.','„Hilfe!“ rief er laut.'], ex:'Anführungszeichen, Rufzeichen in der Rede, Beistrich danach.'},
+ {q:'Welche Fassung ist richtig geschrieben?', o:['Lisa fragte: „Kommst du mit?“','Lisa fragte „Kommst du mit?“','Lisa fragte: „kommst du mit?“','Lisa fragte: Kommst du mit?'], ex:'Begleitsatz vorne: Doppelpunkt, Anführungszeichen, großer Anfang.'},
+ {q:'Welche Fassung ist richtig geschrieben?', o:['„Ich bin gleich zurück“, versprach die Mutter.','„Ich bin gleich zurück.“, versprach die Mutter.','„Ich bin gleich zurück,“ versprach die Mutter.','„Ich bin gleich zurück“ versprach die Mutter.'], ex:'Aussagesatz mit nachgestelltem Begleitsatz: kein Punkt in der Rede, Beistrich nach dem Schlusszeichen.'},
+ {q:'Welcher Satz ist <b>falsch</b> geschrieben?', o:['Komm her sagte er.','„Ich habe es geschafft!“, jubelte Tim.','Lisa fragte: „Kommst du mit?“','„Endlich!“, seufzte sie erleichtert.'], ex:'Hier fehlen die Anführungszeichen und der Beistrich: „Komm her“, sagte er.'},
+ {q:'Welche Fassung ist richtig geschrieben?', o:['„Wenn du mir hilfst“, sagte Mia, „bauen wir den größten Schneemann.“','„Wenn du mir hilfst,“ sagte Mia, „bauen wir den größten Schneemann.“','„Wenn du mir hilfst“ sagte Mia „bauen wir den größten Schneemann.“','„Wenn du mir hilfst“, sagte Mia. „Bauen wir den größten Schneemann.“'], ex:'Eingeschobener Begleitsatz: Beistrich vor und nach „sagte Mia“, und die Rede geht klein weiter.'},
+ {q:'Wo stehen im Deutschen die Anführungszeichen?', o:['das erste unten, das zweite oben: „…“','beide oben: “…”','beide unten: „…„','das erste oben, das zweite unten: “…„'], ex:'Im Deutschen beginnt die Rede mit dem unteren Anführungszeichen und endet mit dem oberen.'}
+];
+
+const WR_VERB = [
+ {q:'Welches Begleitverb passt? '+quote('„Ich habe gewonnen!“, ___ Tim und riss die Arme hoch.'), o:['jubelte','flüsterte','schluchzte','murmelte'], ex:'Gewonnen und Arme hoch: Er jubelt.'},
+ {q:'Welches Begleitverb passt? '+quote('„Sei bitte leise, das Baby schläft!“, ___ die Mutter streng.'), o:['ermahnte','jubelte','kicherte','brüllte'], ex:'„streng“ und eine Aufforderung: Sie ermahnt. Brüllen würde das Baby wecken.'},
+ {q:'Welches Begleitverb passt? '+quote('„Psst, hier drüben“, ___ Mia hinter dem Schneemann hervor.'), o:['flüsterte','schrie','verkündete','jammerte'], ex:'„Psst“ und ein Versteck: Sie flüstert.'},
+ {q:'Welches Begleitverb passt? '+quote('„Mein schönes Eis …“, ___ Lea, und dicke Tränen kullerten über ihre Wangen.'), o:['schluchzte','jubelte','befahl','kicherte'], ex:'Tränen: Sie schluchzt.'},
+ {q:'Welches Begleitverb passt? '+quote('„W-w-wer ist da?“, ___ Paul in die Dunkelheit.'), o:['stotterte','verkündete','lachte','befahl'], ex:'Die wiederholten Anfangslaute zeigen: Er stottert vor Angst.'},
+ {q:'Welches Begleitverb passt? '+quote('„Morgen fahren wir alle in den Tiergarten!“, ___ der Vater beim Frühstück.'), o:['verkündete','seufzte','flüsterte','stöhnte'], ex:'Eine freudige Nachricht für alle: Er verkündet sie.'},
+ {q:'Welches Begleitverb passt? '+quote('„Schon wieder Regen“, ___ Oma und stellte den Gartenkorb zurück.'), o:['seufzte','jubelte','kreischte','befahl'], ex:'Enttäuschung über den Regen: Sie seufzt.'},
+ {q:'Welches Begleitverb passt? '+quote('„Könntest du mir vielleicht kurz helfen?“, ___ das Mädchen schüchtern.'), o:['bat','brüllte','befahl','verkündete'], ex:'Eine höfliche, schüchterne Frage: Sie bittet.'}
+];
+
+const WR_WO = [
+ {q:'Wie oft und wo setzt du wörtliche Rede in einer Bildergeschichte am wirkungsvollsten ein?', o:['zwei- bis viermal an wichtigen Stellen, besonders am Höhepunkt','in jedem einzelnen Satz','gar nicht, weil sie Platz kostet','nur in der Überschrift'], ex:'Wenige, gut gesetzte Reden machen die wichtigsten Momente lebendig.'},
+ {q:'Welche wörtliche Rede passt am besten an den Höhepunkt, wenn das Eis durch die Luft fliegt?', o:['„Nein, nein, nein – mein Eis!“','„Guten Tag, wie geht es Ihnen heute?“','„Ich hätte gern eine Kugel Erdbeere.“','„Morgen gehe ich wieder in den Park.“'], ex:'Kurz, aufgeregt, verzweifelt: So spricht man im Moment des Schrecks.'}
+];
+
+/* =========================================================
+   NEU · LÜCKEN MIT FANTASIE FÜLLEN
+   ========================================================= */
+const LUECK2 = [
+ {q:'Geschichte B: Welche Ergänzung füllt die Lücke <b>zwischen Bild 1 und Bild 2</b> am besten?', o:['Als zwei Kugeln aufeinanderstanden, legte Mia den Kopf schief. „Dem fehlt doch noch etwas“, murmelte sie und verschwand mit einem verschmitzten Grinsen im Haus.','Dann geht Mia ins Haus.','Papa kam heraus und gab den Kindern freiwillig seinen Hut und seinen Schal.','Mia ging ins Haus, um ihre Hausübung zu machen, und rechnete eine Stunde lang.'], ex:'Die erste Fassung passt zu den Bildern und erzählt lebendig mit Gedanke und Gefühl. Die anderen: Präsens und zu knapp, widerspricht Bild 4 (Papa sucht seinen Hut), erfindet eine unpassende Nebenhandlung.'},
+ {q:'Geschichte B: Welche Ergänzung füllt die Lücke <b>zwischen Bild 3 und Bild 4</b> am besten?', o:['Gerade als die beiden ihr Werk bewunderten, quietschte die Haustür. „Schnell, versteck dich!“, zischte Tim, und blitzschnell duckten sie sich hinter den Schneemann.','Die Kinder gingen ins Haus und tranken Kakao, bis es Abend war.','Papa sah den Hut sofort auf dem Schneemann und schimpfte laut.','Dann versteckten sich die Kinder.'], ex:'Die erste Fassung bereitet Bild 4 vor (Kinder im Versteck, Papa in der Tür) und baut Spannung auf. Die anderen: widersprechen Bild 4 oder sind zu knapp.'},
+ {q:'Geschichte vom Geburtstagskuchen: Welche Ergänzung füllt die Lücke <b>zwischen Bild 4 und Bild 5</b> am besten?', o:['„Jetzt hole ich den Kuchen!“, rief Sophie stolz und lief voraus in die Küche, während Opa sich die Schuhe abstreifte.','Opa aß den Kuchen schon im Vorzimmer auf.','Sophie vergaß den Kuchen und spielte mit Opa Karten.','Dann holt Sophie den Kuchen.'], ex:'Die erste Fassung führt genau zu Bild 5 hin, wo Sophie das leere Fensterbrett entdeckt. Die anderen widersprechen den Bildern oder stehen im Präsens.'},
+ {q:'Was darfst du beim Füllen der Lücken <b>nicht</b> erfinden?', o:['etwas, das einem späteren Bild widerspricht','Gedanken und Gefühle der Figuren','wörtliche Rede, die zur Situation passt','Geräusche und Gerüche, die zum Ort passen'], ex:'Fantasie ist erwünscht, solange sie zu allen Bildern passt.'},
+ {q:'Warum sind die Lücken zwischen den Bildern so wichtig?', o:['Erst sie verbinden die Bilder zu einer zusammenhängenden Geschichte, und dort zeigt sich deine Fantasie.','Weil die Lehrerin dort die Rechtschreibung besonders streng prüft.','Weil man dort die Bilder noch einmal genau beschreiben muss.','Weil dort immer der Höhepunkt der Geschichte liegt.'], ex:'Die Bilder zeigen nur einzelne Momente. Was dazwischen passiert, erzählst du.'}
+];
+
+/* =========================================================
+   NEU · MUSTERGESCHICHTE ANALYSIEREN
+   ========================================================= */
+const ANALYSE_MC = [
+ {q:'Welche W-Fragen beantwortet der <b>erste Satz</b> der Mustergeschichte?', o:['Wann (an einem warmen Septembernachmittag), wer (Lea) und wo (im Stadtpark)','nur, wer die Hauptfigur ist','wie die Geschichte ausgeht','warum der Hund das Eis frisst'], ex:'Ein einziger Satz klärt Zeit, Figur und Ort. So entsteht sofort ein Bild im Kopf.'},
+ {q:'Mit welchem Satz legt die Geschichte schon in Absatz 2 eine <b>Spur</b> zum Unglück?', o:['„Seine Leine spannte sich quer über den Weg.“','„Stolz hielt Lea ihr Eis in die Höhe.“','„Sie schloss die Augen und schnupperte den süßen Duft.“','„Eine Kugel Erdbeere, bitte!“'], ex:'Die Leine quer über dem Weg ist die Stolperfalle. Der Leser ahnt etwas, Lea bemerkt es nicht.'},
+ {q:'Was macht <b>Lea</b> in Absatz 2, während der Dackel schon auf das Eis starrt?', o:['Sie schließt genießerisch die Augen und bemerkt Hund und Leine gar nicht.','Sie macht einen großen Bogen um den Hund.','Sie bietet dem Dackel ein Stück Eis an.','Sie setzt sich zur alten Dame auf die Bank.'], ex:'Der Leser weiß mehr als die Figur. Genau das erzeugt Spannung, wie bei der leisen Spur.'},
+ {q:'Wodurch wird der <b>Höhepunkt</b> (Absatz 3) besonders spannend?', o:['durch treffende Verben, den Gedanken „nein, nein, nein!“, Zeitlupe und das Geräusch „Platsch“','durch eine genaue Beschreibung des Eiswagens','durch viele „und dann“','durch eine lange Erklärung, warum Hunde Eis mögen'], ex:'Stolperte, ruderte, davonsegeln: Der Moment wird gedehnt und mit allen Sinnen erzählt.'},
+ {q:'Welcher Satzanfang im Höhepunkt zeigt, wie langsam Lea alles erlebt?', o:['„Wie in Zeitlupe …“','„Plötzlich …“','„Dann …“','„Die alte Dame …“'], ex:'„Wie in Zeitlupe“ dehnt den Moment. „Plötzlich“ zeigt das Unerwartete, „Dann“ nur die Abfolge.'},
+ {q:'Welcher Satz <b>zeigt</b> Leas Gefühl in Absatz 4, statt es zu nennen?', o:['„Lea saß am Boden und schluchzte.“','„Lea war sehr traurig.“','„Lea fühlte sich schlecht.“','„Lea war enttäuscht und unglücklich.“'], ex:'Nur der erste Satz steht so in der Geschichte, und er zeigt die Trauer durch das Schluchzen.'},
+ {q:'Wie füllt die Geschichte die Lücke <b>zwischen Bild 4 und Bild 5</b>?', o:['Mit der wörtlichen Rede der alten Dame, die ein neues Eis verspricht','Mit einer Beschreibung des Wetters','Mit einem Satz über den Eisverkäufer','Gar nicht – sie springt direkt zum neuen Eis'], ex:'„Komm, mein Bruno hat dein Eis gegessen – also bekommst du von mir ein neues.“ So wird klar, warum Lea auf Bild 5 ein Eis bekommt.'},
+ {q:'Was hat die Erzählerin <b>erfunden</b>, obwohl es auf keinem Bild zu sehen ist?', o:['den Namen des Dackels und das „Platsch“ beim Aufprall','dass die alte Dame eine Brille trägt','dass das Eis rosa ist','dass das neue Eis zwei Kugeln hat'], ex:'Brille, rosa Eis und zwei Kugeln sieht man auf den Bildern. Name und Geräusch sind passende Fantasie.'},
+ {q:'Was macht den <b>Schluss</b> gelungen?', o:['Er ist kurz, hat ein Augenzwinkern und greift Eis und Hund vom Anfang wieder auf.','Er fasst alle fünf Bilder noch einmal zusammen.','Er beginnt eine neue Geschichte über einen Ausflug.','Er nennt am Ende eine Lehre wie bei einer Fabel.'], ex:'„sicher ist sicher“ und der satte Bruno: ein runder, witziger Abschluss.'},
+ {q:'In welcher Zeitform steht die Geschichte – und wo steht eine andere?', o:['im Präteritum; nur in der wörtlichen Rede steht Präsens („Das tut mir so leid“)','durchgehend im Präsens','im Perfekt, weil es ein Erlebnis ist','abwechselnd im Präsens und im Präteritum'], ex:'Erzählt wird im Präteritum. In der wörtlichen Rede sprechen die Figuren so, wie man eben spricht, also auch im Präsens.'}
+];
+
+/* =========================================================
+   NEU · BEWERTUNG UND CHECKLISTE
+   ========================================================= */
+const THEORY_BEW = `
+<h3>Wissensbox: So wird eine Bildergeschichte bewertet</h3>
+<table class="crit">
+ <tr><th>Bereich</th><th>Sehr gut</th><th>Befriedigend</th></tr>
+ <tr><td><b>Inhalt</b></td><td>passt zu allen Bildern · Lücken mit Fantasie gefüllt · Höhepunkt ausführlich · Spur zur Pointe gelegt</td><td>Bilder nur aufgezählt · Lücken fehlen · Höhepunkt in einem Satz</td></tr>
+ <tr><td><b>Aufbau</b></td><td>neugierig machende Überschrift · Einleitung mit Wann, Wer, Wo · Spannungsbogen · kurzer, runder Schluss</td><td>Einleitung oder Schluss fehlen · kein Spannungsbogen</td></tr>
+ <tr><td><b>Ausdruck</b></td><td>treffende Verben und Adjektive · Gefühle gezeigt und ihre Entwicklung · Gedanken · abwechslungsreiche Satzanfänge · wörtliche Rede mit passenden Begleitverben</td><td>immer dieselben Wörter · nur „froh“ und „traurig“ · „Dann … Dann …“ · keine wörtliche Rede</td></tr>
+ <tr><td><b>Sprachrichtigkeit</b></td><td>durchgehend Präteritum · Zeichen der wörtlichen Rede richtig · Beistriche und Rechtschreibung sicher</td><td>Zeitenwechsel · fehlende Anführungszeichen · viele Rechtschreibfehler</td></tr>
+</table>
+<p class="note">Fantasie ist in der 5. Schulstufe ausdrücklich erwünscht: Namen, Gedanken, Gefühle, wörtliche Rede, Geräusche und Ereignisse zwischen den Bildern – solange nichts den Bildern widerspricht.</p>`;
+
+const BEW_MC = [
+ {q:'Auszug: '+quote('Dann ging Tom in den Park. Dann sah er einen Hund. Dann lief er nach Hause.')+' Was ist hier das größte Problem?', o:['Alle Sätze beginnen gleich, und Gefühle fehlen ganz.','Die Sätze stehen im falschen Tempus.','Der Auszug beschreibt die Bilder, statt zu erzählen.','Die wörtliche Rede ist falsch geschrieben.'], ex:'Das Präteritum stimmt, und es gibt keine Bildbeschreibung und keine Rede. Das Problem ist die Eintönigkeit.'},
+ {q:'Auszug: '+quote('Auf dem zweiten Bild sieht man, wie das Mädchen über die Leine stolpert.')+' Welche Rückmeldung passt?', o:['Erzählen statt beschreiben: Der Leser soll die Szene erleben, nicht ein Bild erklärt bekommen.','Hier fehlt eine Zeitangabe mit Datum.','Hier müsste die Ich-Form stehen.','Der Satz ist zu spannend für die Einleitung.'], ex:'„Auf dem zweiten Bild sieht man …“ ist der häufigste Fehler in Bildergeschichten.'},
+ {q:'Auszug: '+quote('Lea stolperte. Ihr Eis fiel hinunter. Sie war traurig.')+' Das ist der Höhepunkt. Was fehlt am meisten?', o:['Der Moment wird nicht ausgestaltet: keine Gedanken, keine Geräusche, kein gezeigtes Gefühl.','Die Sätze sind zu lang.','Es fehlt eine Schlussformel.','Es fehlt eine genaue Ortsbeschreibung mit Hausnummer.'], ex:'Am Höhepunkt verweilt man: Was denkt, hört, fühlt Lea? Hier ist alles in drei Sätzen erledigt.'},
+ {q:'Auszug: '+quote('Lea geht stolz durch den Park. Plötzlich stolperte sie über die Leine.')+' Welcher Fehler steckt darin?', o:['Zeitenwechsel: „geht“ steht im Präsens, „stolperte“ im Präteritum.','Die Satzanfänge sind alle gleich.','Es fehlt eine Spur.','Die wörtliche Rede fehlt.'], ex:'Richtig wäre: „Lea ging stolz durch den Park.“'},
+ {q:'Auszug: '+quote('„Hilfe“! rief Mia, ich komme nicht mehr herunter.')+' Was ist zu verbessern?', o:['Die Zeichen der wörtlichen Rede: „Hilfe!“, rief Mia. „Ich komme nicht mehr herunter.“','Der Name Mia muss durch „das Mädchen“ ersetzt werden.','Der Satz muss ins Präsens.','Es fehlt eine Ortsangabe am Satzanfang.'], ex:'Rufzeichen in die Rede, Beistrich danach, und der zweite Teil braucht eigene Anführungszeichen.'},
+ {q:'Welche Geschichte bekommt im Bereich <b>Inhalt</b> eher ein Sehr gut?', o:['Sie passt zu allen Bildern, füllt die Lücken mit Fantasie und erzählt den Höhepunkt ausführlich.','Sie erzählt zu jedem Bild genau einen Satz.','Sie erfindet eine spannende Verfolgungsjagd, die auf keinem Bild vorkommt.','Sie beschreibt jedes Bild ganz genau mit allen Farben.'], ex:'Fantasie ja, aber passend. Eine reine Bildbeschreibung oder ein Satz pro Bild reicht nicht.'},
+ {q:'Woran erkennt man im Bereich <b>Ausdruck</b> ein Sehr gut?', o:['Gefühle werden gezeigt und entwickeln sich, die Satzanfänge wechseln, die Wörter sind treffend.','Die Geschichte ist möglichst lang.','In jedem Satz steht wörtliche Rede.','Es kommen möglichst viele Fremdwörter vor.'], ex:'Länge und Fremdwörter allein machen keinen guten Ausdruck. Treffende, lebendige Sprache schon.'},
+ {q:'Was ist in der 5. Schulstufe bei Bildergeschichten <b>ausdrücklich erwünscht</b>?', o:['Fantasie: Gedanken, Gefühle, Rede und Ereignisse zwischen den Bildern, die zu den Bildern passen','nur das zu erzählen, was auf den Bildern zu sehen ist','die Geschichte im Präsens zu erzählen','jedes Bild mit „Auf dem Bild …“ einzuleiten'], ex:'Ab der 5. Schulstufe erzählst du im Präteritum und ergänzt die Bilder mit Fantasie.'}
+];
+
+function renderBewCheck(){
+  const card = h('div',{class:'card'});
+  card.append(h('h3',null,'Große Checkliste für die Schularbeit'), h('p',{class:'intro'},'Hake nach dem Schreiben jeden Punkt ab, den du erfüllt hast. Was offen bleibt, verbesserst du.'));
+  const groups = [
+   ['Inhalt',['Meine Geschichte passt zu allen Bildern, in der richtigen Reihenfolge.','Ich habe die Lücken zwischen den Bildern mit Fantasie gefüllt.','Was am Ende überrascht, habe ich vorher mit einer leisen Spur angedeutet.','Den Höhepunkt erzähle ich am ausführlichsten.']],
+   ['Aufbau',['Die Überschrift macht neugierig und verrät das Ende nicht.','Die Einleitung sagt, wann, wer, wo und was los ist.','Der Schluss ist kurz und rundet ab.']],
+   ['Ausdruck',['Ich zeige Gefühle durch Körper, Gesicht und Handlung, und sie entwickeln sich.','Meine Figuren denken nach („überlegte“, „fragte sich“).','Ich verwende treffende Verben und Adjektive, auch für den Schauplatz.','Meine Satzanfänge wechseln: Zeit, Ort, Art und Weise, Nebensatz.','Wörtliche Rede steht an wichtigen Stellen, mit passenden Begleitverben.']],
+   ['Sprachrichtigkeit',['Ich erzähle durchgehend im Präteritum.','Die Zeichen der wörtlichen Rede stimmen.','Kein Satz beginnt mit „Auf dem Bild sieht man …“.','Rechtschreibung und Beistriche habe ich am Schluss kontrolliert.']]
+  ];
+  groups.forEach(([g,items])=>{
+    const cl = h('div',{class:'check-list'});
+    items.forEach(s=>cl.append(h('label',null,h('input',{type:'checkbox'}),h('span',null,s))));
+    card.append(h('div',{class:'lbl',style:'margin-top:.6rem;font-weight:600;color:var(--blue)'},g), cl);
+  });
+  return card;
+}
+
+/* =========================================================
+   ABLAUF WIE IN DER PRÄFIX-WERKSTATT
+   Eine Aufgabe nach der anderen in derselben Karte,
+   falsche Antwort → erst weiter, wenn die richtige gewählt ist,
+   Umschalter „sofort weiter / erst Erklärung, dann Weiter“,
+   nie an den Seitenanfang springen.
+   ========================================================= */
+const store={get(k,d){try{const v=localStorage.getItem('bildgesch_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('bildgesch_'+k,JSON.stringify(v))}catch(e){}}};
+const ST=Object.assign({mode:'auto'},store.get('st',{}));
+const saveST=()=>store.set('st',ST);
+function fitEl(el){if(!el)return;const r=el.getBoundingClientRect();if(r.top<0){window.scrollTo({top:Math.max(0,r.top+scrollY-8)})}else if(r.bottom>innerHeight){window.scrollTo({top:scrollY+Math.min(r.bottom-innerHeight+12,r.top-8)})}}
+function firstSentence(t){const s=String(t||'').replace(/<[^>]+>/g,'');const m=s.match(/^(.{20,}?[.!?])(\s|$)/);return m?m[1]:s}
+
+/* einheitliche Aufgaben */
+const cMC=it=>({q:it.q,o:it.o,e:it.ex||it.e});
+const cFX=it=>({q:it.q,o:[it.o[it.a],...it.o.filter((_,i)=>i!==it.a)],fixed:it.o,e:it.ex||it.e});
+const cOrd=it=>({type:'order',q:it.q,items:it.items,e:it.ex||it.e});
+const cMark=it=>({type:'mark',q:it.q,s:it.s,e:it.e});
+const cBuild=it=>({type:'build',q:it.q,t:it.t,e:it.e});
+
+function Stepper(cfg){
+ /* cfg: {title,intro,items,keep,onScore(first),max} */
+ const card=h('div',{class:'card stepper'});
+ card.append(h('h3',{html:cfg.title}));
+ if(cfg.intro)card.append(h('p',{class:'intro',html:cfg.intro}));
+ const bar=h('div',{class:'stepbar'});const info=h('span',{class:'note'});const mini=h('div',{class:'mini'},h('i'));
+ bar.append(info,mini);card.append(bar);
+ const body=h('div',{class:'stepbody'});card.append(body);
+ let S,firstRun=true;
+ const start=list=>{S={items:list||(cfg.keep?cfg.items.slice():shuffle(cfg.items)),i:0,score:0,wrong:[],first:firstRun};show()};
+ const upd=()=>{info.textContent=S.i<S.items.length?`Aufgabe ${S.i+1} von ${S.items.length} · ${S.score} Punkte`:`${S.score} von ${S.items.length} beim ersten Versuch richtig`;mini.firstChild.style.width=(S.i/S.items.length*100)+'%'};
+ let timer=null;
+ const clear=()=>{clearTimeout(timer);timer=null};
+ const next=()=>{clear();S.i++;show();fitEl(card.querySelector('.q')||card)};
+ const api={
+  ok(it,first){if(first)S.score++;else S.wrong.push(it);if(S.first&&cfg.onScore)cfg.onScore(first?1:0);upd()},
+  flowOk(fb,e){
+   clear();
+   if(ST.mode==='auto'){fb.className='fb ok';fb.innerHTML=`<b>Richtig!</b> ${firstSentence(e)}`;timer=setTimeout(next,Math.min(5200,Math.max(1700,firstSentence(e).length*38)))}
+   else{fb.className='fb ok';fb.innerHTML=`<div class="exrow"><b>Richtig!</b><button class="btn small nx" type="button">Weiter →</button></div>${e}`;const b=fb.querySelector('.nx');b.onclick=next;b.focus({preventScroll:true})}
+   fitEl(fb);
+  },
+  flowBad(fb,msg){fb.className='fb no';fb.innerHTML=`<b>Noch nicht.</b> ${msg}`;fitEl(fb)}
+ };
+ function show(){
+  clear();upd();body.innerHTML='';
+  if(S.i>=S.items.length)return finish();
+  const it=S.items[S.i];
+  const r=it.type==='order'?rOrder2:it.type==='mark'?rMark:it.type==='build'?rBuild:rMC2;
+  r(it,body,api);
+ }
+ function finish(){
+  firstRun=false;
+  mini.firstChild.style.width='100%';
+  const pct=Math.round(S.score/S.items.length*100);
+  const box=h('div',{class:'result'});
+  if(cfg.grade){const g=pct>=90?'Sehr gut':pct>=80?'Gut':pct>=65?'Befriedigend':pct>=50?'Genügend':'Nicht genügend';box.append(h('div',{class:'grade'},g))}
+  box.append(h('div',{class:'pct'},`${S.score} von ${S.items.length} beim ersten Versuch richtig · ${pct} %`));
+  const row=h('div',{class:'row',style:'justify-content:center'});
+  if(S.wrong.length){const b=h('button',{class:'btn',type:'button'},'Fehler wiederholen');b.onclick=()=>{start(shuffle(S.wrong))};row.append(b)}
+  const a=h('button',{class:'btn ghost',type:'button'},cfg.grade?'Neue Generalprobe':'Noch einmal');a.onclick=()=>{if(cfg.fresh)cfg.items=cfg.fresh();start()};row.append(a);
+  box.append(row);body.append(box);
+  if(S.wrong.length){
+   const l=h('div',{class:'errlist'},h('div',{class:'lbl',style:'font-weight:600;color:var(--blue);margin-top:.6rem'},'Das solltest du dir noch einmal ansehen:'));
+   S.wrong.forEach(e=>l.append(h('div',{class:'fb no',html:errText(e)})));body.append(l);
+  }
+  fitEl(card);
+ }
+ card._S=()=>S;
+ start();
+ return card;
+}
+function errText(e){
+ if(e.type==='mark')return `${e.q}<br>${e.s.replace(/\[(.+?)\]/g,'<b>$1</b>')}<br>${e.e}`;
+ if(e.type==='build')return `${e.q}<br>${e.t.replace(/\{\{(.+?)\}\}/g,(_,a)=>`<b>${a.split('|')[0]}</b>`)}<br>${e.e}`;
+ if(e.type==='order')return `<b>${e.q}</b><ol style="margin:.3rem 0 .3rem 1.1rem;padding:0">${e.items.map(x=>`<li>${x}</li>`).join('')}</ol>${e.e}`;
+ return `${e.q}<br><b>Richtig:</b> ${e.o[0]}<br>${e.e}`;
+}
+
+/* ---------- Renderer ---------- */
+function rMC2(it,body,api){
+ body.append(h('div',{class:'q',html:it.q}));
+ const opts=it.fixed?it.fixed.slice():shuffle(it.o);
+ const cols=(it.fixed&&it.fixed.length>3)||opts.every(o=>o.replace(/<[^>]+>/g,'').length<34);
+ const wrap=h('div',{class:'opts'+(cols?' cols':'')});const fb=h('div',{class:'fb',style:'display:none'});
+ let miss=false;
+ opts.forEach(o=>{const b=h('button',{class:'opt',type:'button',html:o});
+  b.onclick=()=>{fb.style.display='';
+   if(o!==it.o[0]){b.classList.add('wrong','off');b.disabled=true;miss=true;api.flowBad(fb,'Lies noch einmal genau und wähle eine andere Antwort.');return}
+   wrap.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('correct');api.ok(it,!miss);api.flowOk(fb,it.e)};
+  wrap.append(b)});
+ body.append(wrap,fb);
+}
+function rOrder2(it,body,api){
+ body.append(h('div',{class:'q',html:it.q}),h('div',{class:'note'},'Tippe die Teile der Reihe nach an (zum Zurücklegen noch einmal antippen):'));
+ const pool=h('div',{class:'order-pool'}),seq=h('div',{class:'order-seq'}),fb=h('div',{class:'fb',style:'display:none'});
+ const btn=h('button',{class:'btn small',type:'button'},'Prüfen');btn.disabled=true;
+ let tries=0,done=false;let mixed=shuffle(it.items);if(mixed.every((x,i)=>x===it.items[i]))mixed=mixed.slice().reverse();
+ mixed.forEach(t=>{const b=h('button',{class:'opt',type:'button'},t);b.onclick=()=>{if(done)return;b.classList.remove('wrong','correct');(b.parentNode===pool?seq:pool).append(b);btn.disabled=seq.children.length!==it.items.length};pool.append(b)});
+ btn.onclick=()=>{tries++;let wrong=0;[...seq.children].forEach((b,i)=>{const ok=b.textContent===it.items[i];b.classList.toggle('correct',ok);b.classList.toggle('wrong',!ok);if(!ok)wrong++});fb.style.display='';
+  if(wrong){api.flowBad(fb,`${wrong===1?'Ein Teil steht':wrong+' Teile stehen'} noch an der falschen Stelle. Tippe sie an, um sie zurückzulegen, und ordne neu.`);return}
+  done=true;btn.disabled=true;api.ok(it,tries===1);api.flowOk(fb,it.e)};
+ body.append(pool,seq,h('div',{class:'row'},btn),fb);
+}
+function rMark(it,body,api){
+ body.append(h('div',{class:'q',html:it.q}));
+ const toks=[];it.s.split(/(\[.+?\])/).forEach(seg=>{if(!seg)return;if(seg[0]==='[')toks.push({t:seg.slice(1,-1),k:true});else seg.split(/\s+/).filter(Boolean).forEach(w=>toks.push({t:w,k:false}))});
+ const box=h('div',{class:'sentence'});const btns=[];
+ toks.forEach((tk,i)=>{if(i>0)box.append(' ');const b=h('button',{class:'mw',type:'button'},tk.t);b._k=tk.k;b.onclick=()=>{const was=b.classList.contains('on')||b.classList.contains('good')||b.classList.contains('extra');b.classList.remove('on','good','extra','miss');if(!was)b.classList.add('on')};btns.push(b);box.append(b)});
+ const need=toks.filter(t=>t.k).length;const fb=h('div',{class:'fb',style:'display:none'});const msg=h('span',{class:'note'});
+ const btn=h('button',{class:'btn small',type:'button'},'Prüfen');const tip=h('button',{class:'btn small ghost',type:'button'},'Tipp: Wie viele?');
+ tip.onclick=()=>{msg.textContent=need===1?'Gesucht ist genau 1 Baustein.':`Gesucht sind genau ${need} Bausteine.`};
+ let tries=0;
+ btn.onclick=()=>{tries++;let miss=0,extra=0;
+  btns.forEach(b=>{const on=b.classList.contains('on')||b.classList.contains('good')||b.classList.contains('extra');b.classList.remove('on','good','extra','miss');if(on&&b._k)b.classList.add('good');else if(on&&!b._k){extra++;b.classList.add('extra')}else if(!on&&b._k){miss++;b.classList.add('miss')}});
+  fb.style.display='';
+  if(miss||extra){api.flowBad(fb,`${miss?`Es fehlt noch ${miss===1?'ein Baustein':miss+' Bausteine'} (rot gestrichelt). `:''}${extra?`${extra===1?'Ein Wort ist':extra+' Wörter sind'} zu viel markiert (durchgestrichen). `:''}Tippe zum Korrigieren an und prüfe noch einmal.`);return}
+  btns.forEach(b=>b.disabled=true);btn.disabled=true;tip.disabled=true;api.ok(it,tries===1);api.flowOk(fb,it.e)};
+ body.append(box,h('div',{class:'row'},btn,tip,msg),fb);
+}
+function rBuild(it,body,api){
+ body.append(h('div',{class:'q',html:it.q+' <span class="note">(Wähle in jeder Lücke das passende Wort.)</span>'}));
+ const p=h('div',{class:'sentence'});const sels=[];
+ it.t.split(/\{\{(.+?)\}\}/).forEach((s,i)=>{if(i%2===0){if(s)p.append(s);return}const ops=s.split('|');const sel=h('select',{class:'bsel'});sel.append(h('option',{value:''},'– wählen –'));shuffle(ops).forEach(o=>sel.append(h('option',{value:o},o)));sel._a=ops[0];sel.onchange=()=>sel.classList.remove('bad');sels.push(sel);p.append(sel)});
+ const fb=h('div',{class:'fb',style:'display:none'});const msg=h('span',{class:'note'});const btn=h('button',{class:'btn small',type:'button'},'Prüfen');
+ let tries=0;
+ btn.onclick=()=>{if(sels.some(s=>!s.value)){msg.textContent='Bitte zuerst in jeder Lücke ein Wort wählen.';return}msg.textContent='';tries++;let bad=0;
+  sels.forEach(s=>{const ok=s.value===s._a;s.classList.toggle('good',ok);s.classList.toggle('bad',!ok);if(ok)s.disabled=true;else bad++});
+  fb.style.display='';
+  if(bad){api.flowBad(fb,`${bad===1?'Ein Wort passt':bad+' Wörter passen'} noch nicht zur gesuchten Stimmung (rot). Wähle neu und prüfe noch einmal.`);return}
+  btn.disabled=true;api.ok(it,tries===1);api.flowOk(fb,it.e)};
+ body.append(p,h('div',{class:'row'},btn,msg),fb);
+}
+
 /* =========================================================
    KAPITEL
    ========================================================= */
@@ -764,189 +1462,209 @@ const FX = (arr,opts,lead) => fixedItems(arr, opts, x => (lead?lead+' ':'')+quot
 const DOS_FX = FX(DOS, DOS_OPTS);
 const WO_FX = fixedItems(WO, BILD_OPTS, s => s);
 const FEHL_FX = FX(FEHL, FEHL_OPTS);
+const SP_SORT_FX = FX(SP_SORT, SP_CATS, '<b>Bild 2:</b> Wohin gehört dieser Satz?');
+const ORT_FX = FX(ORT_SORT, ORT_OPTS, 'Was beschreibt dieser Satz?');
+const GG_FX = FX(GG_SORT, GG_OPTS, 'Was ist das?');
+const SA_FX = FX(SA_SORT, SA_OPTS, 'Welche Art von Satzanfang ist das?');
+const SCHL_FX = FX(SCHL_SORT, SCHL_OPTS);
 const SA = {k:'scene', html:STRIP_A};
+const MODEL_A_CARD = {k:'scene', html:'<h3>Mustergeschichte zu Bildergeschichte A</h3><div class="model" style="margin-top:.4rem">'+MODEL_A.replace(/<br><br>/g,'</p><p style="margin:.5rem 0 0">').replace(/^/,'<p style="margin:0">')+'</p></div>'};
 
 const SECTIONS = [
  {id:'b1', title:'Grundlagen', blocks:[
    {k:'theory', html:THEORY_GRUND},
-   {k:'items', type:'mc', title:'Was musst du wissen?', items:GRUNDMC},
-   {k:'items', type:'fixed', title:'Richtig so – oder vermeiden?', items:DOS_FX}
+   {k:'items', title:'Was musst du wissen?', items:GRUNDMC.map(cMC)},
+   {k:'items', title:'Richtig so – oder vermeiden?', items:DOS_FX.map(cFX)}
  ]},
  {id:'b2', title:'Bilder genau lesen', blocks:[
    SA,
-   {k:'items', type:'fixed', title:'Auf welchem Bild …?', intro:'Schau dir die fünf Bilder ganz genau an.', items:WO_FX},
-   {k:'items', type:'mc', title:'Detektivblick: Was genau sieht man?', items:DETAIL}
+   {k:'items', title:'Auf welchem Bild …?', intro:'Schau dir die fünf Bilder ganz genau an.', items:WO_FX.map(cFX)},
+   {k:'items', title:'Detektivblick: Was genau sieht man?', items:DETAIL.map(cMC)}
  ]},
  {id:'b3', title:'Figuren & Stimmungen', blocks:[
    SA,
    {k:'theory', html:THEORY_FIG},
-   {k:'items', type:'mc', title:'Welche Stimmung zeigt das Bild?', intro:'Achte auf Augen, Augenbrauen, Mund, Arme und Tränen.', items:STIMM},
-   {k:'items', type:'order', title:'Die Gefühlskurve', items:[KURVE], keep:true},
-   {k:'items', type:'mc', title:'Welchen Charakter hat jede Figur?', items:CHAR}
+   {k:'items', title:'Welche Stimmung zeigt das Bild?', intro:'Achte auf Augen, Augenbrauen, Mund, Arme und Tränen.', items:STIMM.map(cMC)},
+   {k:'items', title:'Die Gefühlskurve', items:[cOrd(KURVE)], keep:true},
+   {k:'items', title:'Welchen Charakter hat jede Figur?', items:CHAR.map(cMC)}
+ ]},
+ {id:'n1', neu:1, title:'Gefühle zeigen', blocks:[
+   {k:'theory', html:THEORY_GEF},
+   {k:'items', title:'Zeigen statt nennen', items:GEF_ZEIGEN.map(cMC)},
+   {k:'items', title:'Körpersprache lesen', intro:'Welches Gefühl verrät der Körper?', items:GEF_KOERPER.map(cMC)},
+   {k:'items', title:'Gefühlskurven ordnen', intro:'Gefühle entwickeln sich Schritt für Schritt. Ordne die Sätze in die Reihenfolge der Geschichte.', items:GEF_KURVE.map(cOrd)},
+   {k:'items', title:'Gefühl, Gedanke oder Handlung?', items:GG_FX.map(cFX)},
+   {k:'items', title:'Welcher Gedanke passt?', items:GEDANKE_MC.map(cMC)}
  ]},
  {id:'b4', title:'Lücken & Höhepunkt', blocks:[
    SA,
-   {k:'items', type:'mc', title:'Was passiert zwischen den Bildern?', intro:'Nur eine Lösung passt zu allen Bildern davor und danach.', items:LUECK, keep:true},
-   {k:'items', type:'mc', title:'Gedanken und wörtliche Rede', items:GEDANK}
+   {k:'items', title:'Was passiert zwischen den Bildern?', intro:'Nur eine Lösung passt zu allen Bildern davor und danach.', items:LUECK.map(cMC), keep:true},
+   {k:'items', title:'Gedanken und wörtliche Rede', items:GEDANK.map(cMC)},
+   {k:'scene', html:STRIP_B},
+   {k:'items', neu:1, title:'Lücken mit Fantasie füllen', intro:'Fantasie ist erwünscht – solange sie zu allen Bildern passt. Die Bilder von Geschichte B siehst du oben, die vom Geburtstagskuchen im Kapitel „Spannung“.', items:LUECK2.map(cMC)}
+ ]},
+ {id:'n2', neu:1, title:'Schauplatz & Adjektive', blocks:[
+   {k:'theory', html:THEORY_ORT},
+   {k:'items', title:'Schauplatz anschaulich erzählen', items:ORT_MC.map(cMC)},
+   {k:'items', title:'Detail, Sinneseindruck oder Stimmung?', items:ORT_FX.map(cFX)},
+   {k:'items', title:'Adjektiv-Baukasten', intro:'Baue Sätze mit einer bestimmten Stimmung: Wähle in jeder Lücke das Adjektiv, das dazu passt.', items:BUILD.map(cBuild)},
+   {k:'items', title:'Welches Adjektiv passt nicht?', items:ADJ_NICHT.map(cMC)}
+ ]},
+ {id:'n3', neu:1, title:'Spannung: die leise Spur', blocks:[
+   {k:'theory', html:THEORY_SPUR},
+   {k:'scene', html:STRIP_K},
+   {k:'items', title:'Detektivarbeit: Wo beginnt die Spur?', items:SP_FIND.map(cMC), keep:true},
+   {k:'scene', html:VERSIONS_HTML},
+   {k:'items', title:'Was denkt sich der Leser?', items:SP_TEST.map(cMC), keep:true},
+   {k:'items', title:'Spur oder Spoiler?', intro:'Alle Sätze gehören zu <b>Bild 2</b> der Geschichte vom Geburtstagskuchen. <i>sagt zu wenig</i>: Die Katze kommt gar nicht vor. <i>verrät zu viel</i>: Der Satz nennt schon, was die Katze vorhat oder was passieren wird. <i>leise Spur</i>: Der Leser bemerkt etwas und wird neugierig.', items:SP_SORT_FX.map(cFX)},
+   {k:'items', title:'Die Spur wird immer deutlicher', items:[cOrd(SP_ORD),...SP_STEIG.map(cMC)], keep:true},
+   {k:'theory', html:THEORY_BAUK},
+   {k:'items', title:'Welches Werkzeug passt?', items:SP_BAU.map(cMC)}
+ ]},
+ {id:'n4', neu:1, title:'Spur-Werkstatt', blocks:[
+   {k:'scene', html:STRIP_S},
+   {k:'items', title:'Detektivarbeit: Geschichte 2', items:SP_SCHNEE.map(cMC), keep:true},
+   {k:'custom', fn:renderSpurWerkstatt}
+ ]},
+ {id:'n5', neu:1, title:'Satzanfänge', blocks:[
+   {k:'theory', html:THEORY_SA},
+   {k:'items', title:'Zeit, Ort, Art und Weise oder Nebensatz?', items:SA_FX.map(cFX)},
+   {k:'items', title:'Der passende Satzanfang', items:SA_MC.map(cMC)},
+   {k:'items', title:'Wiederholungen finden', intro:'Tippe die Wörter an, mit denen zu viele Sätze beginnen.', items:SA_MARK.map(cMark)}
+ ]},
+ {id:'n6', neu:1, title:'Wörtliche Rede', blocks:[
+   {k:'theory', html:THEORY_WR},
+   {k:'items', title:'Zeichen richtig setzen', items:WR_ZEICHEN.map(cMC)},
+   {k:'items', title:'Das passende Begleitverb', items:WR_VERB.map(cMC)},
+   {k:'items', title:'Wie oft und wo?', items:WR_WO.map(cMC)}
+ ]},
+ {id:'n7', neu:1, title:'Einleitung & Schluss', blocks:[
+   {k:'theory', html:THEORY_ES},
+   {k:'items', title:'Wann und wo? Markieren', items:EIN_MARK.map(cMark)},
+   {k:'items', title:'Die gelungene Einleitung', items:EIN_MC.map(cMC)},
+   {k:'items', title:'Der gelungene Schluss', items:SCHL_MC.map(cMC)},
+   {k:'items', title:'Gehört das in den Schluss?', items:SCHL_FX.map(cFX)}
  ]},
  {id:'b5', title:'Vom Bild zum Text', blocks:[
    SA,
-   {k:'items', type:'mc', title:'Welcher Satz erzählt das Bild am besten?', intro:'Erzählen statt beschreiben, Präteritum, und nichts, was den Bildern widerspricht.', items:SATZ, keep:true},
-   {k:'items', type:'fixed', title:'Fehlerjagd', items:FEHL_FX},
+   {k:'items', title:'Welcher Satz erzählt das Bild am besten?', intro:'Erzählen statt beschreiben, Präteritum, und nichts, was den Bildern widerspricht.', items:SATZ.map(cMC), keep:true},
+   {k:'items', title:'Fehlerjagd', items:FEHL_FX.map(cFX)},
    {k:'custom', fn:renderModelA}
  ]},
+ {id:'n8', neu:1, title:'Mustergeschichte analysieren', blocks:[
+   SA,
+   MODEL_A_CARD,
+   {k:'items', title:'Wie macht es die Mustergeschichte?', intro:'Lies die Mustergeschichte oben und beantworte die Fragen. Du kannst jederzeit im Text nachsehen.', items:ANALYSE_MC.map(cMC), keep:true}
+ ]},
  {id:'b6', title:'Schreibwerkstatt', blocks:[
-   {k:'items', type:'mc', title:'Aufwärmen mit Geschichte B', items:B_MC, keep:true},
+   {k:'items', title:'Aufwärmen mit Geschichte B', items:B_MC.map(cMC), keep:true},
    {k:'write'}
+ ]},
+ {id:'n9', neu:1, title:'Bewertung & Checkliste', blocks:[
+   {k:'theory', html:THEORY_BEW},
+   {k:'items', title:'Woran erkennt die Lehrerin ein Sehr gut?', items:BEW_MC.map(cMC)},
+   {k:'custom', fn:renderBewCheck}
  ]},
  {id:'s6', title:'Generalprobe', blocks:[{k:'test'}]}
 ];
 
-function renderTestShell(){
-  const wrap = h('div');
-  const intro = h('div',{class:'card theory'});
-  intro.innerHTML = '<h3>Generalprobe für die Schularbeit</h3><p>30 zufällig ausgewählte Aufgaben aus allen Kapiteln – jedes Mal neu gemischt. Die Bilder von Geschichte A und B findest du darunter.</p><p class="note">Notenschlüssel: ab 90 % Sehr gut · ab 80 % Gut · ab 65 % Befriedigend · ab 50 % Genügend · darunter Nicht genügend</p>';
-  const start = h('button',{class:'btn berry',type:'button'},'Generalprobe starten');
-  intro.append(h('div',{class:'row'},start));
-  const pics = h('div',{class:'card scene',html:STRIP_A + STRIP_B});
-  const host = h('div');
-  start.onclick = () => { start.textContent = 'Neue Generalprobe starten'; buildTest(host); host.scrollIntoView({behavior:'smooth'}); };
-  wrap.append(intro, pics, host);
-  return wrap;
-}
 function testPlan(){
   return [
-    ...pick(GRUNDMC,4).map(x=>['mc',x]),
-    ...pick(DOS_FX,2).map(x=>['fixed',x]),
-    ...pick(WO_FX,3).map(x=>['fixed',x]),
-    ...pick(DETAIL,3).map(x=>['mc',x]),
-    ...pick(STIMM,3).map(x=>['mc',x]),
-    ...pick(CHAR,2).map(x=>['mc',x]),
-    ...pick(LUECK,2).map(x=>['mc',x]),
-    ...pick(GEDANK,2).map(x=>['mc',x]),
-    ...pick(SATZ,3).map(x=>['mc',x]),
-    ...pick(FEHL_FX,3).map(x=>['fixed',x]),
-    ...pick(B_MC,3).map(x=>['mc',x])
+    ...pick(GRUNDMC,3).map(cMC), ...pick(DOS_FX,2).map(cFX), ...pick(WO_FX,2).map(cFX), ...pick(DETAIL,2).map(cMC),
+    ...pick(STIMM,2).map(cMC), ...pick(CHAR,1).map(cMC), ...pick(LUECK,1).map(cMC), ...pick(GEDANK,1).map(cMC),
+    ...pick(SATZ,2).map(cMC), ...pick(FEHL_FX,2).map(cFX), ...pick(B_MC,2).map(cMC),
+    ...pick(GEF_ZEIGEN,1).map(cMC), ...pick(GEF_KOERPER,1).map(cMC), ...pick(GG_FX,1).map(cFX),
+    ...pick(LUECK2,1).map(cMC), ...pick(ORT_MC,1).map(cMC), ...pick(ORT_FX,1).map(cFX), ...pick(BUILD,1).map(cBuild),
+    ...pick(SP_SORT_FX,2).map(cFX), ...pick(SP_BAU,1).map(cMC),
+    ...pick(SA_FX,1).map(cFX), ...pick(SA_MC,1).map(cMC), ...pick(WR_ZEICHEN,1).map(cMC), ...pick(WR_VERB,1).map(cMC),
+    ...pick(EIN_MC,1).map(cMC), ...pick(SCHL_FX,1).map(cFX), ...pick(ANALYSE_MC,1).map(cMC), ...pick(BEW_MC,1).map(cMC)
   ];
 }
 
 /* =========================================================
-   KAPITEL-AUFBAU & PUNKTE
+   AUFBAU & PUNKTE
    ========================================================= */
 const main = document.getElementById('main');
 const tabsEl = document.getElementById('tabs');
 const STATE = {};
-
 function updateTotals(){
-  let p=0, m=0, a=0, n=0;
-  SECTIONS.forEach(s=>{ const st=STATE[s.id]; if (s.id==='s6' || !st || st.max==null) return; p+=st.p; m+=st.max; a+=st.answered; n+=st.count; });
-  document.getElementById('totalPts').textContent = `Gesamtpunkte: ${p} / ${m}`;
-  document.getElementById('totalPct').textContent = `${n ? Math.round(a/n*100) : 0} % erledigt`;
+  let p=0,m=0,a=0;
+  SECTIONS.forEach(s=>{const st=STATE[s.id];if(s.id==='s6'||!st)return;p+=st.p;m+=st.max;a+=st.answered});
+  document.getElementById('totalPts').textContent=`Gesamtpunkte: ${p} / ${m}`;
+  document.getElementById('totalPct').textContent=`${m?Math.round(a/m*100):0} % erledigt`;
 }
 function updateSec(sec){
-  const st = STATE[sec.id];
-  if (st.pill) st.pill.textContent = `Punkte: ${st.p} / ${st.max}`;
-  if (st.bar) st.bar.style.width = (st.count ? st.answered/st.count*100 : 0) + '%';
-  if (st.tab) st.tab.querySelector('small').textContent = sec.id==='s6' ? 'Schularbeit-Test' : `${st.p} / ${st.max} Punkte`;
+  const st=STATE[sec.id];
+  if(st.pill)st.pill.textContent=`Punkte: ${st.p} / ${st.max}`;
+  if(st.bar)st.bar.style.width=(st.max?st.answered/st.max*100:0)+'%';
+  if(st.tab)st.tab.querySelector('small').textContent=sec.id==='s6'?'Schularbeit-Test':`${st.p} / ${st.max} Punkte`;
   updateTotals();
 }
-
 function buildSection(sec, el){
-  el.innerHTML = '';
-  const st = STATE[sec.id] = Object.assign(STATE[sec.id]||{}, {p:0,max:0,answered:0,count:0});
-  const head = h('div',{class:'sechead'});
+  el.innerHTML='';
+  const st=STATE[sec.id]=Object.assign(STATE[sec.id]||{},{p:0,max:0,answered:0});
+  const head=h('div',{class:'sechead'});
   head.append(h('h2',null,sec.title));
-  if (sec.id !== 's6'){
-    st.pill = h('span',{class:'pill'});
-    const reset = h('button',{class:'btn small ghost',type:'button'},'Kapitel neu mischen');
-    reset.onclick = () => { buildSection(sec, el); window.scrollTo({top:el.offsetTop-70,behavior:'smooth'}); };
+  if(sec.id!=='s6'){
+    st.pill=h('span',{class:'pill'});
+    const reset=h('button',{class:'btn small ghost',type:'button'},'Kapitel neu mischen');
+    reset.onclick=()=>{buildSection(sec,el);fitEl(el)};
     head.append(h('div',{class:'scorebox'},st.pill,reset));
   }
   el.append(head);
-  if (sec.id !== 's6'){ const bar = h('div',{class:'bar'}); st.bar = h('i'); bar.append(st.bar); el.append(bar); }
+  if(sec.id!=='s6'){const bar=h('div',{class:'bar'});st.bar=h('i');bar.append(st.bar);el.append(bar)}
   sec.blocks.forEach(b=>{
-    if (b.k === 'theory'){ el.append(h('div',{class:'card theory',html:b.html})); return; }
-    if (b.k === 'scene'){ el.append(h('div',{class:'card scene',html:b.html})); return; }
-    if (b.k === 'write'){ el.append(renderWrite()); return; }
-    if (b.k === 'custom'){ el.append(b.fn()); return; }
-    if (b.k === 'rally'){ el.append(renderRally()); return; }
-    if (b.k === 'test'){ el.append(renderTestShell()); return; }
-    const card = h('div',{class:'card'});
-    card.append(h('h3',null,b.title));
-    if (b.intro) card.append(h('p',{class:'intro',html:b.intro}));
-    if (b.bank){ const bank = h('div',{class:'bank'}); shuffle(b.bank).forEach(w=>bank.append(h('span',null,w))); card.append(bank); }
-    const items = b.keep ? b.items : shuffle(b.items);
-    items.forEach((it,i)=>{
-      const w = weight(b.type, it);
-      st.max += w; st.count++;
-      const node = renderItem(b.type, it, pts => { st.p += pts; st.answered++; updateSec(sec); });
-      if (items.length > 1){ const q = node.querySelector('.q') || node.firstChild; q.prepend(h('span',{class:'num'},String(i+1))); }
-      card.append(node);
-    });
-    el.append(card);
+    if(b.k==='theory'){el.append(h('div',{class:'card theory',html:b.html}));return}
+    if(b.k==='scene'){el.append(h('div',{class:'card scene',html:b.html}));return}
+    if(b.k==='write'){el.append(renderWrite());return}
+    if(b.k==='custom'){el.append(b.fn());return}
+    if(b.k==='test'){el.append(renderTestShell());return}
+    st.max+=b.items.length;
+    el.append(Stepper({title:b.title+(b.neu?' <span class="neu">neu</span>':''),intro:b.intro,items:b.items,keep:b.keep,onScore:pts=>{st.p+=pts;st.answered++;updateSec(sec)}}));
   });
   updateSec(sec);
 }
-
-/* =========================================================
-   GENERALPROBE
-   ========================================================= */
-function buildTest(host){
-  host.innerHTML = '';
-  const plan = testPlan();
-  const st = {p:0,max:0,n:0,total:plan.length};
-  const card = h('div',{class:'card'});
-  const pill = h('span',{class:'pill'});
-  card.append(h('div',{class:'sechead'},h('h3',null,'Deine Generalprobe'),pill));
-  const result = h('div');
-  const upd = () => { pill.textContent = `${st.n} / ${st.total} beantwortet · ${st.p} / ${st.max} Punkte`; };
-  plan.forEach(([type,it],i)=>{
-    st.max += weight(type,it);
-    const node = renderItem(type, it, pts => {
-      st.p += pts; st.n++; upd();
-      if (st.n === st.total) showResult();
-    });
-    const q = node.querySelector('.q');
-    if (q) q.prepend(h('span',{class:'num'},String(i+1)));
-    else node.prepend(h('span',{class:'num'},String(i+1)));
-    card.append(node);
-  });
-  upd();
-  function showResult(){
-    const pct = Math.round(st.p/st.max*100);
-    const [g,txt] = pct>=90 ? ['Sehr gut','Hervorragend – du beherrschst den Stoff sicher. Mach zur Sicherheit noch eine zweite Generalprobe.']
-      : pct>=80 ? ['Gut','Sehr solide! Schau dir die rot markierten Aufgaben an und wiederhole die passenden Kapitel.']
-      : pct>=65 ? ['Befriedigend','Die Grundlagen sitzen. Arbeite die Kapitel mit den meisten Fehlern noch einmal vollständig durch.']
-      : pct>=50 ? ['Genügend','Da ist noch Luft nach oben. Lies den Regelkompass gründlich und übe Kapitel für Kapitel.']
-      : ['Nicht genügend','Kein Grund zur Sorge – jetzt weißt du genau, wo du ansetzen kannst. Beginne mit dem Regelkompass und den Fachbegriffen.'];
-    const r = h('div',{class:'card result'});
-    r.innerHTML = `<div class="note">Ergebnis der Generalprobe</div><div class="grade">${g}</div><div class="pct">${st.p} von ${st.max} Punkten · ${pct} %</div><p>${txt}</p>`;
-    result.append(r);
-    r.scrollIntoView({behavior:'smooth',block:'center'});
-  }
-  host.append(card, result);
+function renderTestShell(){
+  const wrap=h('div');
+  const intro=h('div',{class:'card theory'});
+  const n=testPlan().length;
+  intro.innerHTML=`<h3>Generalprobe für die Schularbeit</h3><p>${n} zufällig ausgewählte Aufgaben aus allen Kapiteln, auch aus den neuen – jedes Mal neu gemischt. Die Bilder findest du darunter.</p><p class="note">Notenschlüssel: ab 90 % Sehr gut · ab 80 % Gut · ab 65 % Befriedigend · ab 50 % Genügend · darunter Nicht genügend</p>`;
+  const start=h('button',{class:'btn berry',type:'button'},'Generalprobe starten');
+  intro.append(h('div',{class:'row'},start));
+  const pics=h('div',{class:'card scene',html:STRIP_A+STRIP_B+STRIP_K});
+  const host=h('div');
+  start.onclick=()=>{start.textContent='Neue Generalprobe starten';host.innerHTML='';host.append(Stepper({title:'Deine Generalprobe',items:testPlan(),keep:true,grade:true,fresh:testPlan}));fitEl(host)};
+  wrap.append(intro,host,pics);
+  return wrap;
 }
 
-/* =========================================================
-   START
-   ========================================================= */
-const secEls = {};
+/* Umschalter in der Kapitelleiste */
+(function(){
+  const seg=h('div',{class:'modeseg'},h('span',{class:'note'},'Nach der Antwort:'));
+  [['auto','sofort weiter'],['manual','erst Erklärung, dann Weiter']].forEach(([m,l])=>{
+    const b=h('button',{type:'button','data-m':m},l);
+    b.onclick=()=>{ST.mode=m;saveST();seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.m===ST.mode))};
+    seg.append(b);
+  });
+  document.getElementById('modebar').append(seg);
+  seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.m===ST.mode));
+})();
+
+const secEls={};
 SECTIONS.forEach((sec,i)=>{
-  const el = h('section',{class:'sec'+(i===0?' active':''),id:sec.id});
-  main.append(el); secEls[sec.id] = el;
-  STATE[sec.id] = {};
-  const tab = h('button',{class:'tab'+(i===0?' active':''),type:'button'}, h('span',null,(i+1)+' · '+sec.title), h('small',null,''));
-  tab.onclick = () => {
+  const el=h('section',{class:'sec'+(i===0?' active':''),id:sec.id});
+  main.append(el);secEls[sec.id]=el;STATE[sec.id]={};
+  const tab=h('button',{class:'tab'+(i===0?' active':''),type:'button'},h('span',{html:(i+1)+' · '+sec.title+(sec.neu?' <span class="neu">neu</span>':'')}),h('small',null,''));
+  tab.onclick=()=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
     document.querySelectorAll('section.sec').forEach(s=>s.classList.remove('active'));
-    tab.classList.add('active'); el.classList.add('active');
-    window.scrollTo({top: document.querySelector('nav').offsetTop, behavior:'smooth'});
+    tab.classList.add('active');el.classList.add('active');
+    fitEl(el.querySelector('.sechead'));
   };
-  tabsEl.append(tab);
-  STATE[sec.id].tab = tab;
-  buildSection(sec, el);
-  STATE[sec.id].tab = tab; updateSec(sec);
+  tabsEl.append(tab);STATE[sec.id].tab=tab;
+  buildSection(sec,el);
 });
+
 </script>
 </body>
 </html>
