@@ -7,8 +7,11 @@ name: Passwortschutz und Übungsliste
 #
 # 2. Trägt jede HTML-Datei aus daf/interdaf, die in der Übungsliste (daf/index.html)
 #    noch nicht verlinkt ist, dort automatisch ein – mit Titel, Niveau, Thema,
-#    Schlagwörtern, Beschreibung und Datum. Bestehende Einträge werden nie verändert
-#    oder gelöscht.
+#    Schlagwörtern, Beschreibung und Datum. Bestehende Einträge werden nie verändert.
+#
+# 3. Löscht du eine Übung aus daf/interdaf (z. B. eine ältere Fassung), verschwindet ihr
+#    Eintrag beim nächsten Lauf automatisch aus der Übungsliste. Links auf andere Seiten
+#    (https://…) werden dabei nie angefasst.
 #
 #    Die Angaben werden aus der Seite selbst gelesen (Titel, Überschrift, Untertitel).
 #    Wer es ganz genau haben möchte, schreibt diese Zeilen in den <head> der neuen Übung –
@@ -37,7 +40,7 @@ jobs:
   pflegen:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -65,6 +68,45 @@ jobs:
               geaendert += 1
               print("geschützt:", datei)
           print(f"Fertig – {geaendert} Datei(en) neu geschützt.")
+          PY
+
+      - name: Gelöschte Übungen aus der Übungsliste entfernen
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, urllib.parse
+
+          INDEX = pathlib.Path("daf/index.html")
+          index = INDEX.read_text(encoding="utf-8")
+          anfang = index.find("const EX = [")
+          ende = index.find("\n];", anfang)
+          if anfang < 0 or ende < 0:
+              raise SystemExit("Die Liste 'const EX = [' wurde in daf/index.html nicht gefunden – nichts geändert.")
+          liste = index[anfang:ende]
+
+          # Ein Eintrag beginnt mit {nv: und endet mit } am Zeilenende (meist über zwei Zeilen).
+          muster = re.compile(r'\n[ \t]*\{nv:.*?\}[ \t]*,?[ \t]*(?=\n|$)', re.S)
+          weg, behalten = [], liste
+          for m in reversed(list(muster.finditer(liste))):
+              eintrag = m.group(0)
+              h = re.search(r'href:"(interdaf/[^"]+)"', eintrag)
+              if not h:
+                  continue  # externe Links werden nie angefasst
+              pfad = pathlib.Path("daf") / urllib.parse.unquote(h.group(1).split("#")[0].split("?")[0])
+              if pfad.exists():
+                  continue
+              weg.append(h.group(1))
+              behalten = behalten[:m.start()] + behalten[m.end():]
+
+          if not weg:
+              print("Alle Einträge der Übungsliste haben noch ihre Datei – nichts entfernt.")
+          elif len(weg) > 25:
+              raise SystemExit(f"Sicherheitsstopp: {len(weg)} Einträge hätten entfernt werden sollen – das ist "
+                               "ungewöhnlich viel, darum wurde nichts geändert.")
+          else:
+              INDEX.write_text(index[:anfang] + behalten + index[ende:], encoding="utf-8")
+              for h in reversed(weg):
+                  print("aus der Liste entfernt (Datei gelöscht):", h)
+              print(f"Fertig – {len(weg)} Eintrag/Einträge entfernt.")
           PY
 
       - name: Neue Übungen in die Übungsliste eintragen
@@ -294,9 +336,13 @@ jobs:
             git config user.name "Übungspflege"
             git config user.email "actions@users.noreply.github.com"
             git add -A daf
-            git commit -m "Neue Übungen geschützt und in die Übungsliste eingetragen"
-            git pull --rebase
-            git push
+            git commit -m "Übungen geschützt und Übungsliste aktualisiert"
+            for versuch in 1 2 3 4 5; do
+              if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+              echo "Speichern hat nicht geklappt (Versuch $versuch) – neuer Versuch in 10 Sekunden."
+              sleep 10
+            done
+            exit 1
           else
-            echo "Alles ist bereits geschützt und eingetragen."
+            echo "Alles ist bereits geschützt und die Liste ist aktuell."
           fi
