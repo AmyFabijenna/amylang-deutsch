@@ -1,39 +1,51 @@
 name: Übungen zählen
 
+# Zählt die Einträge der Übungsliste (daf/index.html) und schreibt die Zahl
+# nach daf/uebungen-anzahl.json (wird z. B. von preise.html gelesen).
+# Läuft erst, NACHDEM der Workflow "Passwortschutz und Übungsliste" fertig ist –
+# so kommen sich die beiden Workflows beim Speichern nicht mehr in die Quere.
+
 on:
-  push:
-    paths:
-      - 'daf/interdaf/**'
+  workflow_run:
+    workflows: ["Passwortschutz und Übungsliste"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: uebungen-zaehlen
+  group: pflege-interdaf
   cancel-in-progress: false
 
 jobs:
   zaehlen:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
 
-      - name: Übungsseiten zählen
+      - name: Übungen in der Liste zählen
         run: |
-          ANZAHL=$(find daf/interdaf -type f -name '*.html' ! -iname 'index.html' | wc -l | tr -d ' ')
+          ANZAHL=$(grep -o 'href:"' daf/index.html | wc -l | tr -d ' ')
           echo "{\"anzahl\": $ANZAHL, \"stand\": \"$(date -u +%Y-%m-%d)\"}" > daf/uebungen-anzahl.json
           cat daf/uebungen-anzahl.json
 
-      - name: Ergebnis speichern
+      - name: Ergebnis speichern (mit Wiederholung)
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add daf/uebungen-anzahl.json
           if git diff --cached --quiet; then
             echo "Zahl unverändert."
-          else
-            git commit -m "Anzahl der Übungsseiten aktualisiert"
-            git pull --rebase
-            git push
+            exit 0
           fi
+          git commit -m "Anzahl der Übungsseiten aktualisiert"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            echo "Jemand hat gleichzeitig gespeichert – neuer Versuch in 10 Sekunden …"
+            sleep 10
+          done
+          exit 1
