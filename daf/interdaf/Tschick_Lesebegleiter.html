@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script src="passwort.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tschick – Der Lesebegleiter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1EA;--card:#FFFFFF;--ink:#1B1B1F;--muted:#5F6470;--line:#E2DDD2;
+  --night:#24395A;--lada:#5D87A8;--lada-bg:#E6EEF5;--petrol:#2C6670;--petrol-bg:#E2EFF0;
+  --flieder:#5B4A78;--flieder-bg:#ECE7F3;--amber:#A8692F;--amber-bg:#F6EADC;
+  --bad:#A4434F;--bad-bg:#F6E3E5;--ok:#2C6670;--ok-bg:#DDEDEE;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{font-family:'Lexend',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55;font-weight:400;min-height:100vh}
+button{font-family:inherit;font-size:inherit;color:inherit}
+.top{background:var(--night);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(20,30,50,.18)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 16px 0}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:700;letter-spacing:.3px}
+.brand span{font-size:.82rem;opacity:.78;font-weight:300}
+.tabs{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:transparent;border:none;color:rgba(255,255,255,.72);padding:8px 14px 10px;border-radius:12px 12px 0 0;cursor:pointer;font-weight:500;font-size:.92rem;white-space:nowrap}
+.tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tab.on{background:var(--bg);color:var(--night);font-weight:600}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 16px 60px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar label{font-size:.86rem;color:var(--muted)}
+.bar select{font-family:inherit;font-size:.9rem;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer;font-size:.88rem;font-weight:500;display:flex;gap:6px;align-items:center}
+.chip:hover{border-color:var(--lada)}
+.chip.on{background:var(--night);border-color:var(--night);color:#fff}
+.chip.ahead{opacity:.6}
+.chip small{font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--petrol-bg);color:var(--petrol)}
+.chip.on small{background:rgba(255,255,255,.18);color:#fff}
+.card{background:var(--card);border-radius:var(--r);padding:18px 20px;box-shadow:0 1px 6px rgba(30,30,40,.05);margin-bottom:12px}
+.kicker{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--lada);margin-bottom:4px}
+h2{font-size:1.35rem;font-weight:700;line-height:1.25;margin-bottom:8px;color:var(--night)}
+h3{font-size:1.02rem;font-weight:600;margin-bottom:6px;color:var(--night)}
+.intro{font-size:1rem;color:#2c2f36;margin-bottom:12px}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mark{background:var(--lada-bg);border-radius:12px;padding:10px 13px;font-size:.9rem}
+.mark b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--night);margin-bottom:2px}
+.focus{border-left:4px solid var(--amber);background:var(--amber-bg);border-radius:0 12px 12px 0;padding:10px 14px;font-size:.93rem}
+.focus b{color:var(--amber)}
+.note{font-size:.8rem;color:var(--muted);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.vocab{width:100%;border-collapse:collapse;font-size:.9rem}
+.vocab td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.vocab td:first-child{font-weight:600;color:var(--flieder);white-space:nowrap;padding-right:12px}
+.ctx{background:var(--flieder-bg);border-radius:12px;padding:11px 14px;margin-bottom:8px;font-size:.9rem}
+.ctx b{color:var(--flieder);display:block;margin-bottom:2px}
+.task{background:#fff;border-radius:var(--r);padding:16px 18px;margin-bottom:10px;box-shadow:0 1px 6px rgba(30,30,40,.05)}
+.task-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.tag{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px;padding:3px 10px;border-radius:999px;background:var(--petrol-bg);color:var(--petrol)}
+.tnum{font-size:.76rem;color:var(--muted)}
+.task p{font-size:.97rem;margin-bottom:8px}
+details.rm{margin-bottom:8px}
+details.rm summary{cursor:pointer;font-size:.84rem;color:var(--lada);font-weight:500}
+details.rm ul{margin:6px 0 0 18px;font-size:.88rem;color:#333}
+textarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:.95rem;line-height:1.5;background:#FBFAF7;resize:vertical;color:var(--ink)}
+textarea:focus{outline:none;border-color:var(--lada);background:#fff}
+.wc{font-size:.76rem;color:var(--muted);text-align:right;margin-top:3px}
+.btn{border:none;border-radius:12px;padding:10px 18px;font-weight:600;cursor:pointer;background:var(--night);color:#fff;font-size:.95rem}
+.btn:hover{filter:brightness(1.12)}
+.btn.sec{background:#fff;color:var(--night);border:1.5px solid var(--line)}
+.btn.petrol{background:var(--petrol)}
+.btn.wide{width:100%;padding:13px}
+.savemsg{font-size:.85rem;color:var(--petrol);text-align:center;margin-top:6px;min-height:20px}
+/* Quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:none;background:transparent;padding:5px 12px;border-radius:999px;cursor:pointer;font-size:.82rem;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--petrol);color:#fff}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dot.cur{background:var(--lada)}
+.dot.y{background:var(--petrol)}
+.dot.n{background:var(--amber)}
+.qcard{background:#fff;border-radius:var(--r);padding:16px 20px;box-shadow:0 2px 10px rgba(30,30,40,.06);scroll-margin-top:120px}
+.qtype{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--flieder);margin-bottom:4px}
+.qtext{font-size:1.07rem;font-weight:500;margin-bottom:12px;line-height:1.45}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#FBFAF7;border-radius:12px;padding:10px 14px;cursor:pointer;font-size:.95rem;line-height:1.4;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--lada);background:#fff}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg);font-weight:500}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg);opacity:.85}
+.opt.sel{border-color:var(--night);background:var(--lada-bg)}
+.opt:disabled{cursor:default}
+.fbrow{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:44px}
+.fb{flex:1;font-size:.92rem;border-radius:10px;padding:8px 12px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-bg);color:#173f45}
+.fb.bad{background:var(--bad-bg);color:#6b2730}
+.fbrow .btn{flex-shrink:0}
+/* Cloze */
+.cz{display:grid;grid-template-columns:1fr 270px;gap:16px;align-items:start}
+.cz-text{font-size:1rem;line-height:2.15}
+.gap{display:inline-block;min-width:96px;border:none;border-bottom:2px dashed var(--lada);background:var(--lada-bg);border-radius:8px 8px 2px 2px;padding:0 8px;margin:0 2px;cursor:pointer;font-weight:600;color:var(--night);line-height:1.6;vertical-align:baseline}
+.gap sup{font-size:.62rem;color:var(--lada);margin-right:3px;font-weight:600}
+.gap.act{outline:2px solid var(--amber);outline-offset:1px}
+.gap.ok{background:var(--ok-bg);border-bottom:2px solid var(--ok);color:#173f45;cursor:default}
+.gap.bad{background:var(--bad-bg);border-bottom:2px solid var(--bad);color:#6b2730}
+.bank{position:sticky;top:120px;background:var(--bg);border-radius:14px;padding:12px}
+.bank h4{font-size:.76rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.bank-w{display:flex;flex-wrap:wrap;gap:6px}
+.w{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;cursor:pointer;font-size:.92rem;font-weight:500}
+.w:hover{border-color:var(--lada)}
+.w.used{opacity:.3;cursor:default;text-decoration:line-through}
+.bank .hint{font-size:.76rem;color:var(--muted);margin-top:8px;line-height:1.4}
+/* Order */
+.ord{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ord h4{font-size:.76rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.ord-item{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#FBFAF7;border-radius:12px;padding:9px 13px;margin-bottom:6px;cursor:pointer;font-size:.93rem}
+.ord-item:hover{border-color:var(--lada)}
+.ord-item.bad{border-color:var(--bad);background:var(--bad-bg)}
+.slot{border:1.5px dashed var(--line);border-radius:12px;padding:9px 13px;margin-bottom:6px;font-size:.93rem;min-height:42px;color:var(--muted)}
+.slot.f{border-style:solid;border-color:var(--ok);background:var(--ok-bg);color:#173f45}
+.slot b{margin-right:6px}
+/* Result */
+.res{text-align:center;padding:24px 18px}
+.res .big{font-size:2.6rem;font-weight:700;color:var(--night)}
+.res p{margin:6px 0 14px;color:#333}
+.res .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rev{text-align:left;margin-top:16px}
+.rev-item{border-left:4px solid var(--amber);background:#FBFAF7;border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:8px;font-size:.9rem}
+.rev-item .q{font-weight:600;margin-bottom:3px}
+.rev-item .a{color:var(--bad)}
+.rev-item .c{color:var(--petrol);font-weight:500}
+.rev-item .e{color:var(--muted);margin-top:3px}
+/* Figuren */
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.fig{background:#fff;border-radius:var(--r);padding:15px 17px;box-shadow:0 1px 6px rgba(30,30,40,.05)}
+.fig .fn{font-weight:700;color:var(--night);font-size:1.02rem}
+.fig .fr{font-size:.78rem;color:var(--lada);font-weight:600;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.fig p{font-size:.92rem}
+.fig.lock{background:transparent;border:1.5px dashed var(--line);box-shadow:none;color:var(--muted)}
+.spoil{background:var(--amber-bg);border-radius:var(--r);padding:18px 20px;text-align:center}
+.spoil p{margin-bottom:12px}
+.spoil .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.prose p{margin-bottom:10px;font-size:.98rem}
+.prose ul{margin:4px 0 10px 20px;font-size:.96rem}
+.prose li{margin-bottom:5px}
+.setup{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+.setup .f{display:flex;flex-direction:column;gap:4px}
+.setup label{font-size:.82rem;color:var(--muted)}
+footer{text-align:center;font-size:.78rem;color:var(--muted);padding:10px 0 30px}
+@media(max-width:820px){
+  .cz{grid-template-columns:1fr}
+  .bank{position:sticky;top:auto;bottom:0;z-index:5;box-shadow:0 -4px 14px rgba(30,30,40,.12);border-radius:14px 14px 0 0;margin:0 -20px -16px;order:2}
+  .grid2,.marks,.ord{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand"><h1>Tschick</h1><span>Der Lesebegleiter zu Wolfgang Herrndorfs Roman · für alle, die mitfahren</span></div>
+  <div class="tabs" id="tabs"></div>
+</div></div>
+<div class="wrap" id="view"></div>
+<footer>Amy Lang Deutsch-Training · amylang.at</footer>
+
+<script>
+/* =========================================================
+   INHALT
+   Alle Texte sind eigene Formulierungen – keine Zitate aus dem Roman.
+   ========================================================= */
+const RM={
+ inhalt:["In diesem Abschnitt geht es um …","Zuerst …, dann …, danach …","Am Ende des Abschnitts …","Die wichtigsten Personen sind …"],
+ figur:["… wirkt auf mich …, weil …","Das erkennt man daran, dass …","Einerseits ist er/sie …, andererseits …","Am Anfang …, später …"],
+ meinung:["Ich bin der Meinung, dass …","Dafür spricht, dass …","Dagegen spricht, dass …","Insgesamt finde ich …"],
+ perspektive:["Heute ist etwas passiert, das ich nicht vergessen werde: …","Ich habe mich gefühlt, als ob …","Eigentlich wollte ich …, aber …","Was ich niemandem sagen würde: …"],
+ sprache:["Der Ausdruck „…“ bedeutet …","Maik benutzt dieses Wort, um … zu zeigen.","In meiner Sprache sagt man dazu …","Die Wirkung auf mich ist …"],
+ deutung:["Ich glaube, Herrndorf will zeigen, dass …","Diese Szene ist wichtig, weil …","Man kann das als Zeichen für … verstehen.","Für die ganze Geschichte bedeutet das …"]
+};
+
+const SECTIONS=[
+/* ---------------- 1 ---------------- */
+{id:1,title:"Auf der Wache – und davor",
+ start:"Maik sitzt auf einer Polizeiwache an der Autobahn.",
+ end:"Tschick ist neu in der Klasse. Maik beobachtet ihn – Freunde sind sie noch nicht.",
+ intro:"Herrndorf fängt fast am Ende an: ein Junge, eine nasse Hose, zwei Polizisten, viele Fragen. Dann dreht Maik die Zeit zurück und erzählt von vorn – von seiner Schule, seiner Familie, einem Mädchen namens Tatjana und einem neuen Mitschüler, über den alle reden und mit dem keiner redet.",
+ focus:"Achte auf Maiks Ton. Er ist ehrlich, oft hart zu sich selbst – und dabei sehr komisch. Frag dich immer wieder: Meint er das ernst, oder ist das Ironie?",
+ vocab:[["die Wache","Büro der Polizei; hier: die Autobahnpolizei"],["der Rückblick","man erzählt, was früher passiert ist"],["der Außenseiter","jemand, der nicht richtig zur Gruppe gehört"],["der Spitzname","ein Name, den andere einem geben – oft nicht nett"],["verknallt sein in + Akk.","(ugs.) verliebt sein"],["der Aufsatz","ein Text, den man in der Schule schreibt"],["peinlich","so, dass man sich schämt"],["„Alter!“","Jugendsprache: Ausruf wie „Mann!“ oder „Wow!“"]],
+ context:[{h:"Berlin-Marzahn",t:"Stadtteil im Osten Berlins, bekannt für große Plattenbau-Siedlungen aus DDR-Zeiten. Es gibt dort aber auch Viertel mit Einfamilienhäusern – in so einem lebt Maik."},{h:"Ein Ich-Erzähler mit Humor",t:"Maik erzählt alles selbst, im Rückblick. Er weiß also schon, wie es ausgeht – und manchmal merkt man das an kleinen Andeutungen."}],
+ writing:[
+  {tag:"Inhaltsangabe",rm:"inhalt",text:"Fasse diesen Abschnitt in 6–8 Sätzen im Präsens zusammen. Nur Fakten, keine Meinung: Wer? Wo? Was passiert?"},
+  {tag:"Erzähltechnik",rm:"deutung",text:"Das Buch beginnt auf der Polizeiwache, also fast am Ende der Geschichte. Warum macht Herrndorf das? Was bewirkt dieser Anfang bei dir als Leser? (5–6 Sätze)"},
+  {tag:"Figur",rm:"figur",text:"Maik sagt, er sei langweilig. Stimmt das? Sammle Gründe dafür und dagegen – und entscheide dich am Ende. (6–8 Sätze)"},
+  {tag:"Erster Eindruck",rm:"figur",text:"Beschreibe Tschick so, wie Maik ihn am Anfang sieht: Aussehen, Verhalten, Wirkung auf die Klasse. Ist das ein fairer Blick? Warum (nicht)? (6–8 Sätze)"},
+  {tag:"Persönlich",rm:"meinung",text:"Warst du schon einmal „der Neue“ oder „die Neue“ – in einer Klasse, einer Firma, einem Land? Wie hat sich das angefühlt? Vergleiche deine Erfahrung mit Tschicks Situation. (6–8 Sätze)"}
+ ],
+ quiz:[
+  {t:"mc",q:"Wo befindet sich Maik ganz am Anfang des Romans?",o:["Auf einer Polizeiwache an der Autobahn","Im Büro des Schuldirektors","Im Wartezimmer eines Krankenhauses","Bei Tatjana auf der Geburtstagsparty"],e:"Das erste Kapitel spielt fast am Ende der Geschichte: Maik sitzt bei der Autobahnpolizei."},
+  {t:"mc",q:"Wer erzählt die Geschichte?",o:["Maik selbst, in der Ich-Form","Tschick, in der Ich-Form","Ein Erzähler, der nicht zur Geschichte gehört","Maik und Tschick abwechselnd"],e:"Maik ist der Ich-Erzähler. Wir sehen alles durch seine Augen – auch Tschick."},
+  {t:"mc",q:"Wie ist der Anfang des Romans aufgebaut?",o:["Er beginnt fast am Ende und springt dann zurück","Er erzählt streng der Reihe nach, ab Maiks Geburt","Er beginnt mit einem Brief von Tschick","Er beginnt am letzten Tag der Sommerferien"],e:"Erst die Wache, dann der Rückblick: Wir wissen früh, dass etwas schiefgeht – aber nicht, was."},
+  {t:"mc",q:"Wie sieht Maik sich selbst in seiner Klasse?",o:["Als langweilig und unauffällig, ohne echten Freund","Als beliebten Klassensprecher","Als Klassenclown, über den alle lachen","Als besten Schüler, den alle bewundern"],e:"Maik hält sich für langweilig und glaubt, dass sich niemand für ihn interessiert."},
+  {t:"mc",q:"Maiks Mitschüler nennen ihn „Psycho“. Woher kommt dieser Spitzname?",o:["Von einem Aufsatz, in dem Maik sehr offen über seine Mutter geschrieben hat","Von einem Streit, bei dem Maik einen Lehrer angeschrien hat","Von einem Horrorfilm, den Maik in der Schule gezeigt hat","Von einer Schlägerei auf dem Schulhof"],e:"Maik hat ehrlich über das Alkoholproblem seiner Mutter geschrieben – seitdem hängt ihm der Name an."},
+  {t:"mc",q:"In wen ist Maik heimlich verliebt?",o:["In Tatjana aus seiner Klasse","In die Tochter der Nachbarn","In eine Sängerin aus dem Fernsehen","In seine frühere Banknachbarin aus der Grundschule"],e:"Tatjana – sie weiß davon nichts."},
+  {t:"mc",q:"Wie wirkt Tschick, als er neu in die Klasse kommt?",o:["Fremd und rätselhaft: billige Kleidung, wenige Worte, manchmal betrunken","Elegant und höflich – sofort der Liebling der Lehrer","Ängstlich – er traut sich kaum, jemanden anzusehen","Laut und lustig – er erzählt den ganzen Tag Witze"],e:"Tschick passt in kein Schema. Die Klasse weiß nicht, was sie von ihm halten soll."},
+  {t:"mc",q:"Wie heißt Tschick mit vollem Namen?",o:["Andrej Tschichatschow","Andreas Tschick","Andrej Klingenberg","Anatol Tschichow"],e:"„Tschick“ ist die Kurzform von Tschichatschow – den Namen kann in der Klasse kaum jemand aussprechen."},
+  {t:"mc",q:"Was stimmt über Maiks Zuhause?",o:["Die Familie wohnt in einem großen Haus mit Swimmingpool","Die Familie wohnt in einer kleinen Wohnung im Plattenbau","Die Familie wohnt auf einem Bauernhof am Stadtrand","Maik wohnt bei seinen Großeltern"],e:"Von außen sieht alles nach Wohlstand aus. Innen ist es komplizierter."},
+  {t:"mc",q:"„Maik ist in Tatjana verknallt.“ Was bedeutet das?",o:["Er ist in sie verliebt","Er ist wütend auf sie","Er ist mit ihr gut befreundet","Er hat Angst vor ihr"],e:"„Verknallt sein“ ist umgangssprachlich für „verliebt sein“."},
+  {t:"mc",q:"Maik erzählt im Präteritum. Welche Form ist richtig? „Ich ___ vierzehn Jahre alt.“ (Präteritum)",o:["war","bin","bin gewesen","wäre"],e:"Präteritum von „sein“: ich war. In Romanen ist das Präteritum die normale Erzählzeit."},
+  {t:"cloze",title:"Der Anfang in Kurzform",text:"Der Roman beginnt auf einer [Polizeiwache] an der Autobahn. Der [Ich-Erzähler] heißt Maik Klingenberg und ist vierzehn Jahre alt. Dann erzählt er in einem langen [Rückblick], wie es dazu gekommen ist. In der Schule ist Maik eher ein [Außenseiter]: Er hat keinen richtigen Freund. Heimlich ist er in [Tatjana] verliebt. Dann kommt ein neuer Schüler in die Klasse: Andrej Tschichatschow, genannt [Tschick].",extra:["Klassensprecher","Brief"],e:"So beginnt alles: ein Junge, der sich unsichtbar fühlt – und einer, der überall auffällt."}
+ ]},
+/* ---------------- 2 ---------------- */
+{id:2,title:"Ein Sommer ohne alle",
+ start:"Die letzten Schultage vor den Sommerferien.",
+ end:"Ein Auto hält vor Maiks Haus – am Steuer sitzt Tschick.",
+ intro:"Alle sind eingeladen, nur zwei nicht. Die Mutter fährt auf die „Beautyfarm“, der Vater auf „Geschäftsreise“. Und Maik sitzt in einem großen, leeren Haus mit Pool und wartet auf einen Sommer, der nicht kommt. Bis er dann doch kommt – in einem hellblauen Lada.",
+ focus:"Achte auf die Wörter, mit denen Maiks Familie Probleme versteckt. Was wird gesagt – und was ist eigentlich gemeint?",
+ vocab:[["die Einladung","man bittet jemanden, zu einem Fest zu kommen"],["die Entzugsklinik","Klinik, in der man von Alkohol oder Drogen loskommt"],["die Geschäftsreise","Reise für die Arbeit"],["die Assistentin","Mitarbeiterin, die dem Chef hilft"],["klauen","(ugs.) stehlen"],["leihen – geliehen","etwas für kurze Zeit nehmen und zurückgeben"],["einsam","allein und traurig darüber"],["schräg","(ugs.) seltsam, ungewöhnlich"]],
+ context:[{h:"Lada Niva",t:"Ein kleiner, robuster Geländewagen aus der Sowjetunion, gebaut ab 1977. Einfach, laut, fast unkaputtbar – für zwei Vierzehnjährige ohne Führerschein ein ziemlich ehrgeiziges Fahrzeug."},{h:"Wörter als Verstecke",t:"„Beautyfarm“ klingt nach Gesichtsmaske und Gurkenscheiben. In Maiks Familie ist es ein Codewort. Solche schönen Wörter für hässliche Dinge nennt man Euphemismen."}],
+ writing:[
+  {tag:"Inhaltsangabe",rm:"inhalt",text:"Fasse diesen Abschnitt in 6–8 Sätzen im Präsens zusammen."},
+  {tag:"Sprache",rm:"sprache",text:"„Beautyfarm“ statt „Entzugsklinik“, „Geschäftsreise“ statt der Wahrheit: Warum benutzt Maiks Familie solche Wörter? Was sagt das über diese Familie? (6–8 Sätze)"},
+  {tag:"Tagebuch",rm:"perspektive",text:"Maik ist nicht zu Tatjanas Party eingeladen. Schreibe seinen Tagebucheintrag an diesem Abend in der Ich-Form (8–10 Sätze). Versuche, seine Gefühle zu zeigen, ohne sie direkt zu nennen."},
+  {tag:"Figuren",rm:"figur",text:"Beschreibe Maiks Mutter und Maiks Vater. Sind sie einfach „schlechte Eltern“ – oder ist es komplizierter? Begründe mit Beispielen. (6–8 Sätze)"},
+  {tag:"Diskussion",rm:"meinung",text:"Ein Vierzehnjähriger bleibt zwei Wochen allein zu Hause. Ist das Freiheit oder Vernachlässigung? Schreibe deine Meinung mit mindestens zwei Argumenten. (6–8 Sätze)"}
+ ],
+ quiz:[
+  {t:"mc",q:"Tatjana lädt zu ihrer Geburtstagsparty ein. Wer bekommt keine Einladung?",o:["Maik und Tschick","Nur Tschick","Nur die Mädchen der Klasse","Fast alle – nur ihre drei besten Freundinnen kommen"],e:"Fast die ganze Klasse ist eingeladen. Maik und Tschick nicht – das verbindet die beiden."},
+  {t:"mc",q:"Was hat Maik für Tatjana vorbereitet?",o:["Eine Zeichnung von Beyoncé","Ein Liebesgedicht","Einen selbst gebackenen Kuchen","Eine CD mit ihren Lieblingsliedern"],e:"Maik zeichnet gut – und er weiß, dass Tatjana Beyoncé mag."},
+  {t:"mc",q:"Was bedeutet „Beautyfarm“ in Maiks Familie?",o:["Ein Codewort: Die Mutter macht dort einen Alkoholentzug","Ein Wellness-Hotel, in dem die Mutter Urlaub macht","Ein Kosmetikstudio, in dem die Mutter arbeitet","Ein Bauernhof, auf dem die Familie Ferien macht"],e:"Das schöne Wort versteckt das eigentliche Problem: die Alkoholkrankheit der Mutter."},
+  {t:"mc",q:"Wohin fährt Maiks Vater in den Ferien?",o:["Angeblich auf Geschäftsreise – in Wirklichkeit mit seiner jungen Assistentin","Zu Maiks Mutter, um sie in der Klinik zu besuchen","Zu Verwandten aufs Land, um zu helfen","Ins Krankenhaus, weil er krank ist"],e:"Maik durchschaut die Lüge sofort – und sagt trotzdem nichts."},
+  {t:"mc",q:"Wie lange soll Maik ungefähr allein bleiben?",o:["Etwa zwei Wochen","Nur ein Wochenende","Die ganzen zwei Monate Ferien","Eine Nacht"],e:"Zwei Wochen allein im großen Haus – mit etwas Geld und viel Leere."},
+  {t:"mc",q:"Was lässt der Vater Maik da?",o:["Geld für die Zeit allein","Eine Haushälterin, die für ihn kocht","Einen Hund, auf den er aufpassen soll","Eine lange Liste mit Verboten"],e:"Geld statt Zeit – auch das sagt etwas über diese Familie."},
+  {t:"mc",q:"Womit taucht Tschick plötzlich bei Maik auf?",o:["Mit einem alten Lada","Mit einem Moped","Mit dem Fahrrad seines Bruders","Mit einem Taxi"],e:"Ein alter, hellblauer Lada Niva – der Beginn von allem."},
+  {t:"mc",q:"Woher hat Tschick das Auto?",o:["Er hat es gestohlen – er selbst sagt, er hat es nur „geliehen“","Es gehört seinem Vater","Er hat es von seinem Ersparten gekauft","Er hat es ganz offiziell gemietet"],e:"„Geliehen“ – Tschicks freundliches Wort für etwas sehr Unfreundliches."},
+  {t:"mc",q:"„Klauen“ ist Umgangssprache. Welches Wort ist neutral und bedeutet dasselbe?",o:["stehlen","leihen","borgen","verstecken"],e:"Klauen = stehlen. „Leihen“ und „borgen“ bedeuten, dass man es zurückgibt."},
+  {t:"mc",q:"Welche Form passt? „Der Vater ___ mit seiner Assistentin weg.“ (Präteritum)",o:["fuhr","fährt","ist gefahren","war gefahren"],e:"Präteritum von „fahren“: er fuhr. „Ist gefahren“ wäre Perfekt, „war gefahren“ Plusquamperfekt."},
+  {t:"order",q:"Bringe die Ereignisse in die richtige Reihenfolge.",items:["Tatjana lädt fast die ganze Klasse zu ihrer Party ein","Die Sommerferien beginnen","Maik ist allein im großen Haus","Tschick steht mit einem Lada vor der Tür"],e:"Erst ausgeschlossen, dann allein – und dann kommt Tschick."},
+  {t:"cloze",title:"Ein Sommer ohne alle",text:"Vor den Ferien lädt Tatjana fast die ganze Klasse zu ihrer [Party] ein – nur Maik und Tschick nicht. Dabei hat Maik extra eine [Zeichnung] für sie gemacht. In den Ferien fährt seine Mutter auf die [Beautyfarm] – so nennt die Familie die Entzugsklinik. Der Vater fährt angeblich auf [Geschäftsreise], in Wirklichkeit aber mit seiner Assistentin weg. Maik bleibt [allein] in dem großen Haus. Dann steht Tschick mit einem [Lada] vor der Tür.",extra:["Klassenfahrt","Hochzeit"],e:"Ein leeres Haus, ein leerer Sommer – und dann ein Motor vor der Tür."}
+ ]},
+/* ---------------- 3 ---------------- */
+{id:3,title:"Ein hellblauer Lada",
+ start:"Tschick steht mit dem Lada vor Maiks Tür.",
+ end:"Kurz bevor ihnen das Benzin ausgeht.",
+ intro:"Ein gestohlenes Auto, ein Junge, der irgendwie fahren kann, und einer, der zum ersten Mal in seinem Leben einfach Ja sagt. Erst geht es nur auf eine Party, auf der sie gar nicht sein sollten. Dann geht es in die Walachei – wo auch immer die liegt. Unterwegs: Felder, Dörfer, Hitze, Klaviermusik und Menschen, die ganz anders sind als erwartet.",
+ focus:"Beobachte, wie Maik sich verändert: Wann zögert er? Wann macht er einfach mit? Und achte auf die Landschaft – Herrndorf beschreibt sie mit wenigen, sehr genauen Bildern.",
+ vocab:[["kurzschließen","ein Auto ohne Schlüssel starten"],["der Führerschein","Dokument: Man darf Auto fahren"],["die Landkarte","Plan von Straßen und Orten"],["die Kassette","altes Medium für Musik (vor der CD)"],["abhauen","(ugs.) weggehen, fliehen"],["sich trauen","den Mut haben, etwas zu tun"],["beschließen","sich für etwas entscheiden"],["„in der Walachei“","(ugs.) irgendwo weit weg, im Nirgendwo"]],
+ context:[{h:"Die Walachei",t:"Eine echte historische Region im Süden Rumäniens. Im Deutschen sagt man aber auch „in der Walachei“, wenn man „mitten im Nirgendwo“ meint. Maik kennt zuerst nur die Redewendung."},{h:"Richard Clayderman",t:"Französischer Pianist, berühmt seit den 1970er-Jahren für sanfte Klaviermusik wie „Ballade pour Adeline“. Für zwei Jungen auf großer Fahrt eigentlich die falsche Musik – oder gerade die richtige?"}],
+ writing:[
+  {tag:"Inhaltsangabe",rm:"inhalt",text:"Fasse diesen Abschnitt in 6–8 Sätzen im Präsens zusammen."},
+  {tag:"Szene",rm:"deutung",text:"Der Auftritt auf Tatjanas Party dauert nur kurz. Warum ist er für Maik trotzdem so wichtig? (6–8 Sätze)"},
+  {tag:"Entscheidung",rm:"meinung",text:"Maik hätte Nein sagen können. Warum sagt er Ja zu dieser Reise? Nenne mindestens drei Gründe – auch solche, die Maik vielleicht selbst nicht ausspricht. (6–8 Sätze)"},
+  {tag:"Sprache",rm:"sprache",text:"„In die Walachei fahren“ – erkläre, warum das gleichzeitig ein echtes Ziel und ein Witz ist. Gibt es in deiner Sprache einen ähnlichen Ausdruck für „im Nirgendwo“? (5–6 Sätze)"},
+  {tag:"Perspektivwechsel",rm:"perspektive",text:"Schreibe den Moment der Abfahrt aus Tschicks Sicht (Ich-Form, 8–10 Sätze). Was denkt Tschick über Maik? Was erhofft er sich von der Reise?"},
+  {tag:"Begegnung",rm:"figur",text:"Unterwegs essen die beiden bei einer Familie mit, die ganz anders lebt als Maiks Familie. Vergleiche die beiden Familien. Was fällt Maik auf – und was fällt dir auf? (6–8 Sätze)"}
+ ],
+ quiz:[
+  {t:"mc",q:"Was macht Maik auf Tatjanas Party?",o:["Er gibt ihr seine Zeichnung – und dann fahren die beiden gleich wieder weg","Er tanzt den ganzen Abend mit Tatjana","Er traut sich nicht auszusteigen und fährt heim","Er streitet sich mit Tatjanas Freunden"],e:"Ein kurzer, großer Auftritt: Zum ersten Mal ist Maik nicht unsichtbar."},
+  {t:"mc",q:"Wohin wollen Maik und Tschick fahren?",o:["In die Walachei, weil Tschick dort Verwandte hat","An die Ostsee, weil Maik das Meer sehen will","Zu Maiks Mutter in die Klinik","Nach Moskau, wo Tschick geboren ist"],e:"Die Walachei – ein Ziel, das gleichzeitig echt und fast märchenhaft klingt."},
+  {t:"mc",q:"Was ist die Walachei?",o:["Eine echte Region in Rumänien – „in der Walachei“ heißt aber auch „im Nirgendwo“","Ein erfundenes Land aus einem Kinderbuch","Ein Stadtteil von Berlin","Ein See in Brandenburg"],e:"Maik hält es zuerst nur für eine Redewendung. Der Witz: Es gibt sie wirklich."},
+  {t:"mc",q:"Welche Musik hören die beiden im Lada?",o:["Eine Kassette mit Klaviermusik von Richard Clayderman","Lieder von Beyoncé","Russische Volkslieder","Nachrichten im Radio"],e:"Sanfte Klaviermusik zu einer wilden Fahrt – ein typischer Herrndorf-Kontrast."},
+  {t:"mc",q:"Warum hören sie ausgerechnet diese Musik?",o:["Weil es die einzige Kassette im Auto ist","Weil Tschick sie seit Jahren liebt","Weil Maiks Mutter sie ihm mitgegeben hat","Weil Tatjana sie empfohlen hat"],e:"Es gibt nur diese eine. Erst nervt sie – und dann gehört sie zur Reise."},
+  {t:"mc",q:"Wie finden die beiden den Weg?",o:["Ohne richtige Karte – sie fahren ungefähr Richtung Süden","Mit einem Navigationsgerät","Mit einer genauen Karte von Maiks Vater","Sie folgen einem Freund von Tschick"],e:"Kein Plan, nur eine Richtung. Genau das macht die Reise aus."},
+  {t:"mc",q:"Was ist an dieser Fahrt alles verboten?",o:["Das Auto ist gestohlen, und keiner von beiden hat einen Führerschein","Nur, dass sie zu schnell fahren","Nur, dass sie keine Erlaubnis der Eltern haben","Gar nichts – Tschick ist alt genug zum Fahren"],e:"Gestohlen, ohne Führerschein, mit vierzehn – mehr verboten geht kaum."},
+  {t:"mc",q:"Wer sitzt am Anfang der Reise am Steuer?",o:["Tschick","Maik","Sie wechseln sich jede Stunde ab","Ein älterer Bekannter von Tschick"],e:"Tschick fährt – irgendwie hat er es sich selbst beigebracht."},
+  {t:"mc",q:"Unterwegs essen sie bei einer Familie in einem Dorf. Was ist dort besonders?",o:["Beim Essen stellt die Mutter Quizfragen, und die Kinder antworten um die Wette","Die ganze Familie isst schweigend, niemand spricht","Die Kinder dürfen beim Essen fernsehen","Der Vater verbietet den Gästen jedes Wort"],e:"Eine Familie, in der man miteinander redet und lacht – für Maik eine fremde Welt."},
+  {t:"mc",q:"Was bedeutet „ein Auto kurzschließen“?",o:["Ein Auto ohne Schlüssel starten","Ein Auto kurz parken","Ein Auto reparieren lassen","Ein Auto abschließen"],e:"Man verbindet Kabel direkt – so starten Autodiebe einen Wagen ohne Schlüssel."},
+  {t:"mc",q:"Welches Wort passt? „Maik fährt mit, ___ er eigentlich große Angst vor der Polizei hat.“",o:["obwohl","weil","denn","deshalb"],e:"„Obwohl“ zeigt einen Gegensatz: Er hat Angst – und fährt trotzdem."},
+  {t:"cloze",title:"Los geht’s",text:"Mit dem gestohlenen Lada fahren Maik und Tschick zuerst zu Tatjanas Party. Maik schenkt ihr seine [Zeichnung] – und schon sind die beiden wieder weg. Danach beschließen sie, in die [Walachei] zu fahren. Eine [Landkarte] haben sie nicht, sie fahren einfach ungefähr Richtung [Süden]. Im Auto gibt es nur eine einzige [Kassette]: Klaviermusik von Richard Clayderman. Am Steuer sitzt [Tschick] – einen Führerschein hat keiner von beiden.",extra:["Norden","Maik"],e:"Ohne Karte, ohne Erlaubnis, mit Klaviermusik: Die Reise beginnt."}
+ ]},
+/* ---------------- 4 ---------------- */
+{id:4,title:"Isa",
+ start:"Der Tank ist fast leer.",
+ end:"Die drei verabschieden sich voneinander.",
+ intro:"Auf einer Müllkippe rechnet man mit vielem – aber nicht mit Isa. Sie ist schmutzig, frech, ohne Angst, und sie stellt Fragen, auf die Maik keine Antwort hat. Ein Abschnitt über Dreck und Wasser, über Nähe, die verwirrt, und über ein Versprechen, das fünfzig Jahre halten soll.",
+ focus:"Beobachte, wie sich das Gleichgewicht zwischen Maik und Tschick verändert, sobald ein dritter Mensch im Auto sitzt.",
+ vocab:[["die Müllkippe","Ort, an dem Müll abgeladen wird"],["das Benzin","Treibstoff für das Auto"],["der Schlauch","langes, weiches Rohr aus Gummi oder Plastik"],["Benzin abzapfen","Benzin aus einem Tank herausholen"],["frech","ohne Respekt, direkt, ein bisschen provozierend"],["die Halbschwester","Schwester mit nur einem gemeinsamen Elternteil"],["das Versprechen","man sagt fest zu, etwas zu tun"],["sich verabschieden","„Tschüss“ sagen, auseinandergehen"]],
+ context:[{h:"Isa bekommt ihr eigenes Buch",t:"Herrndorf hat Isa nicht vergessen. Sein letzter, unvollendeter Roman „Bilder deiner großen Liebe“ (erschienen 2014) erzählt ihre eigene Reise – aus ihrer Sicht. Ein schöner Lesetipp für nach Tschick."},{h:"Drei sind anders als zwei",t:"Mit Isa wird aus einer Freundschaft ein Dreieck. Achte darauf, wer neben wem sitzt, wer mit wem redet – und wer schweigt."}],
+ writing:[
+  {tag:"Inhaltsangabe",rm:"inhalt",text:"Fasse diesen Abschnitt in 6–8 Sätzen im Präsens zusammen."},
+  {tag:"Charakteristik",rm:"figur",text:"Schreibe eine Charakteristik von Isa: Aussehen, Verhalten, Sprache, Wirkung auf Maik und Tschick. Belege mit Situationen aus dem Buch. (8–10 Sätze)"},
+  {tag:"Deutung",rm:"deutung",text:"Die drei versprechen, sich in fünfzig Jahren wieder zu treffen. Warum gerade fünfzig Jahre? Was sagt dieses Versprechen über diesen Sommer? (5–6 Sätze)"},
+  {tag:"Brief",rm:"perspektive",text:"Schreibe einen Brief von Isa an Maik, ein paar Wochen nach dem Abschied (Ich-Form, 8–10 Sätze). Was erzählt sie? Was verschweigt sie?"},
+  {tag:"Beziehungen",rm:"figur",text:"Wie verändert Isa die Beziehung zwischen Maik und Tschick? Beschreibe mindestens zwei Momente, in denen man das merkt. (6–8 Sätze)"}
+ ],
+ quiz:[
+  {t:"mc",q:"Welches Problem haben Maik und Tschick am Anfang dieses Abschnitts?",o:["Ihnen geht das Benzin aus","Ein Reifen ist platt","Der Lada wird ihnen gestohlen","Die Polizei verfolgt sie"],e:"Ohne Benzin keine Walachei. Das Problem führt sie direkt zu Isa."},
+  {t:"mc",q:"Wo treffen sie Isa zum ersten Mal?",o:["Auf einer Müllkippe","An einer Tankstelle","In einem Supermarkt","An einem Bahnhof"],e:"Ein Ort, an dem man nichts Schönes erwartet – und dann steht da Isa."},
+  {t:"mc",q:"Welchen ersten Eindruck macht Isa?",o:["Schmutzig, frech und sehr direkt","Schüchtern, still und höflich","Elegant und offensichtlich reich","Ängstlich und den Tränen nahe"],e:"Isa sagt, was sie denkt – und das bringt Maik ziemlich aus dem Gleichgewicht."},
+  {t:"mc",q:"Wobei hilft Isa den beiden?",o:["Beim Beschaffen von Benzin – mit einem Schlauch","Sie leiht ihnen Geld für eine Tankstelle","Sie zeigt ihnen den Weg in die Walachei","Sie repariert den Motor des Lada"],e:"Isa weiß, wie man ohne Tankstelle an Benzin kommt."},
+  {t:"mc",q:"Wie verändert sich Maiks Gefühl gegenüber Isa?",o:["Erst findet er sie unangenehm, dann fasziniert sie ihn immer mehr","Er verliebt sich sofort auf den ersten Blick","Er hat die ganze Zeit Angst vor ihr","Sie ist ihm von Anfang bis Ende egal"],e:"Abstoßend, dann irritierend, dann unvergesslich – Maiks Gefühle machen eine eigene kleine Reise."},
+  {t:"mc",q:"Was versprechen sich Maik, Tschick und Isa?",o:["Dass sie sich in fünfzig Jahren an diesem Ort wiedersehen","Dass sie sich jede Woche einen Brief schreiben","Dass sie nächsten Sommer zusammen ans Meer fahren","Dass sie niemandem von der Reise erzählen"],e:"Fünfzig Jahre – ein Versprechen, das so groß ist wie dieser Sommer."},
+  {t:"mc",q:"Wohin will Isa weiter?",o:["Nach Prag, zu ihrer Halbschwester","In die Walachei, zu Tschicks Verwandten","Nach Berlin, zu ihren Eltern","Nach Hamburg, zu einer Freundin"],e:"Prag und eine Halbschwester – Isa hat ihr eigenes Ziel."},
+  {t:"mc",q:"Was ist eine Halbschwester?",o:["Eine Schwester, mit der man nur einen Elternteil gemeinsam hat","Eine Schwester, die halb so alt ist","Eine Freundin, die fast wie eine Schwester ist","Die Schwester des eigenen Vaters"],e:"Halbgeschwister haben nur die Mutter oder nur den Vater gemeinsam."},
+  {t:"mc",q:"Was bedeutet „Benzin abzapfen“?",o:["Benzin aus einem Tank herausholen","Benzin an der Tankstelle bezahlen","Benzin sparen, indem man langsam fährt","Benzin in eine Flasche füllen und verkaufen"],e:"Abzapfen = herausholen, zum Beispiel mit einem Schlauch."},
+  {t:"mc",q:"Welches Hilfsverb ist richtig? „Isa ___ ein Stück mitgefahren.“ (Perfekt)",o:["ist","hat","hatte","war"],e:"„Fahren“ ist ein Bewegungsverb – Perfekt mit „sein“: Sie ist mitgefahren."},
+  {t:"order",q:"Bringe die Ereignisse in die richtige Reihenfolge.",items:["Das Benzin geht zu Ende","Sie treffen Isa auf der Müllkippe","Isa fährt mit den beiden weiter","Die drei geben sich ein Versprechen für die Zukunft","Isa verabschiedet sich"],e:"Ein Zufall, eine Begegnung, ein Versprechen, ein Abschied."},
+  {t:"cloze",title:"Isa",text:"Irgendwann ist der [Tank] fast leer. Auf einer [Müllkippe] treffen Maik und Tschick ein Mädchen: Isa. Sie ist schmutzig, [frech] und hat vor nichts Angst. Mit einem [Schlauch] wollen sie sich Benzin besorgen. Isa fährt ein Stück mit. Sie will nach [Prag], zu ihrer [Halbschwester]. Vor dem Abschied versprechen sich die drei, sich in [fünfzig] Jahren wiederzusehen.",extra:["schüchtern","Wien"],e:"Isa ist nur kurz dabei – und bleibt doch für immer im Buch."}
+ ]},
+/* ---------------- 5 ---------------- */
+{id:5,title:"Schüsse und Geständnisse",
+ start:"Maik und Tschick sind wieder zu zweit.",
+ end:"Nach einem Unfall ist Tschick verletzt.",
+ intro:"Die Landschaft wird leerer, die Gespräche werden tiefer. Ein alter Mann mit Gewehr, eine Nacht, in der Tschick etwas sagt, das er noch niemandem gesagt hat – und dann Blech, Schmerz und ein Krankenhaus. Die Reise ist kein Spiel mehr.",
+ focus:"Achte darauf, wie leise Herrndorf die wichtigsten Momente erzählt. Die größten Sätze sind oft die kürzesten.",
+ vocab:[["das Gewehr","lange Schusswaffe"],["schießen","mit einer Waffe feuern"],["verlassen (Adj.)","leer, niemand wohnt mehr dort"],["gestehen","etwas Wichtiges oder Geheimes zugeben"],["das Geständnis","das, was man gesteht"],["schwul","homosexuell (Mann liebt Männer)"],["verletzt","körperlich beschädigt, mit Wunde oder Schmerz"],["das Vertrauen","man glaubt fest an jemanden"]],
+ context:[{h:"Ein Geständnis ohne Drama",t:"Herrndorf erzählt Tschicks Geständnis ruhig, fast nebenbei – ohne große Musik. Gerade das macht die Szene so stark: Wichtig ist nicht das Geheimnis, sondern was die Freundschaft damit macht."},{h:"Ein Leitmotiv",t:"Maik hat gelernt, dass die Welt schlecht und gefährlich ist. Unterwegs begegnen ihm aber fast nur Menschen, die seltsam, freundlich oder hilfsbereit sind. Sammle diese Begegnungen!"}],
+ writing:[
+  {tag:"Inhaltsangabe",rm:"inhalt",text:"Fasse diesen Abschnitt in 6–8 Sätzen im Präsens zusammen."},
+  {tag:"Begegnung",rm:"deutung",text:"Ein Mann schießt auf die beiden – und später sprechen sie lange mit ihm. Was erfahren sie von ihm? Was nimmt Maik aus dieser Begegnung mit? (6–8 Sätze)"},
+  {tag:"Vertrauen",rm:"deutung",text:"Warum erzählt Tschick gerade Maik sein Geheimnis – und warum gerade jetzt, auf dieser Reise? (6–8 Sätze)"},
+  {tag:"Reaktion",rm:"meinung",text:"Wie reagiert Maik auf Tschicks Geständnis? Findest du seine Reaktion gut? Wie hättest du mit vierzehn reagiert – und wie heute? (6–8 Sätze)"},
+  {tag:"Leitmotiv",rm:"meinung",text:"„Die Welt ist schlecht“ – das hat Maik gelernt. Sammle mindestens vier Begegnungen der Reise und prüfe: Stimmt dieser Satz? (8–10 Sätze)"}
+ ],
+ quiz:[
+  {t:"mc",q:"In einer fast verlassenen Gegend treffen sie einen alten Mann. Was macht er zuerst?",o:["Er schießt mit einem Gewehr auf sie","Er lädt sie sofort zum Essen ein","Er ruft die Polizei","Er will ihnen den Lada abkaufen"],e:"Erst Schüsse, dann ein Gespräch – Menschen sind in diesem Buch selten so, wie sie zuerst wirken."},
+  {t:"mc",q:"Wie geht die Begegnung mit dem alten Mann weiter?",o:["Sie kommen mit ihm ins Gespräch, und er erzählt aus seinem Leben","Sie flüchten sofort und sehen ihn nie wieder","Er hält sie fest, bis die Polizei kommt","Er nimmt ihnen das Auto weg"],e:"Aus der Bedrohung wird eine Begegnung. Ein typisches Muster der Reise."},
+  {t:"mc",q:"Was erzählt Tschick Maik in einer Nacht über sich?",o:["Dass er sich nicht für Mädchen interessiert, sondern für Jungen","Dass er bald nach Russland zurück muss","Dass er das Auto zurückbringen will","Dass er heimlich in Isa verliebt ist"],e:"Ein Geheimnis, das Tschick bisher niemandem gesagt hat."},
+  {t:"mc",q:"Wie reagiert Maik auf Tschicks Geständnis?",o:["Er ist überrascht und unsicher – aber die Freundschaft bleibt","Er beendet sofort die Freundschaft","Er lacht Tschick aus","Er will sofort nach Hause fahren"],e:"Maik weiß nicht genau, was er sagen soll. Aber er bleibt. Das ist die eigentliche Antwort."},
+  {t:"mc",q:"Was passiert Tschick bei dem Unfall?",o:["Er wird am Bein verletzt","Er bleibt völlig unverletzt","Er verliert kurz sein Gedächtnis","Er bricht sich beide Arme"],e:"Die Verletzung verändert alles: Tschick kann nicht mehr richtig fahren."},
+  {t:"mc",q:"Welche Erfahrung macht Maik insgesamt mit fremden Menschen auf der Reise?",o:["Die meisten sind ganz anders als befürchtet – oft freundlich oder hilfsbereit","Alle wollen den beiden schaden","Niemand interessiert sich für sie","Alle Erwachsenen verraten sie an die Polizei"],e:"Eine der wichtigsten Einsichten des Buches: Die Welt ist besser als ihr Ruf."},
+  {t:"mc",q:"Was bedeutet „etwas gestehen“?",o:["Etwas Geheimes oder Schwieriges zugeben","Etwas laut vorlesen","Etwas für später planen","Etwas heimlich verstecken"],e:"Gestehen = zugeben. Das Nomen dazu: das Geständnis."},
+  {t:"mc",q:"Welches Wort passt? „Maik ist überrascht. ___ bleibt Tschick sein bester Freund.“",o:["Trotzdem","Deshalb","Weil","Obwohl"],e:"„Trotzdem“ zeigt einen Gegensatz und steht hier auf Position 1 – danach kommt direkt das Verb."},
+  {t:"cloze",title:"Schüsse und Geständnisse",text:"Ein alter Mann mit einem [Gewehr] schießt auf die beiden – später reden sie lange mit ihm. In einer Nacht erzählt Tschick Maik ein [Geheimnis]: Er interessiert sich nicht für Mädchen, er ist [schwul]. Maik ist überrascht, aber die [Freundschaft] bleibt. Dann haben sie einen [Unfall], und Tschick wird am Bein [verletzt].",extra:["Messer","Streit"],e:"Die Reise wird ernst – und die Freundschaft wird tiefer."}
+ ]},
+/* ---------------- 6 ---------------- */
+{id:6,title:"Schweine, Gericht, Pool",
+ start:"Tschick kann nicht mehr fahren.",
+ end:"Das Ende des Romans.",
+ intro:"Jetzt sitzt Maik am Steuer. Was dann passiert, kennen wir schon aus dem ersten Kapitel – nur verstehen wir es jetzt ganz anders. Danach: ein Vater, der eine bequeme Lüge will, ein Gericht, eine Schule, die plötzlich anders aussieht. Und ein Pool, in dem am Ende mehr schwimmt als Wasser.",
+ focus:"Vergleiche Maik am Ende mit dem Maik vom Anfang. Was ist gleich geblieben? Was hat sich für immer verändert?",
+ vocab:[["der Lastwagen / Lkw","großes Fahrzeug für Waren"],["der Schweinetransporter","Lkw, der Schweine transportiert"],["die Aussage","was man vor Polizei oder Gericht erzählt"],["die Schuld auf jemanden schieben","sagen, dass ein anderer schuld ist"],["das Jugendgericht","Gericht für Jugendliche"],["die Sozialstunden","Strafe: unbezahlte Arbeit für die Gemeinschaft"],["das Heim","Wohnort für Jugendliche, die nicht bei der Familie leben können"],["die Wahrheit","was wirklich passiert ist"]],
+ context:[{h:"Jugendgericht",t:"In Deutschland kommen Jugendliche von 14 bis 17 Jahren vor ein Jugendgericht. Dort geht es weniger um Strafe als um Erziehung – deshalb gibt es oft Sozialstunden statt Gefängnis."},{h:"Der Kreis schließt sich",t:"Das letzte Stück der Reise führt genau zu der Szene, mit der das Buch begonnen hat. Lies das erste Kapitel danach noch einmal – es wirkt jetzt völlig anders."}],
+ writing:[
+  {tag:"Inhaltsangabe",rm:"inhalt",text:"Fasse diesen letzten Abschnitt in 6–8 Sätzen im Präsens zusammen."},
+  {tag:"Der Kreis",rm:"deutung",text:"Lies das erste Kapitel noch einmal. Was verstehst du jetzt, was du am Anfang nicht verstehen konntest? (6–8 Sätze)"},
+  {tag:"Wahrheit",rm:"deutung",text:"Maiks Vater will, dass Maik vor Gericht lügt. Warum sagt Maik trotzdem die Wahrheit? Was kostet ihn das – und was gewinnt er? (6–8 Sätze)"},
+  {tag:"Gesamt-Inhaltsangabe",rm:"inhalt",text:"Schreibe eine Inhaltsangabe des ganzen Romans in 10–12 Sätzen. Sachlich, im Präsens, ohne Meinung: Wer? Wo? Was passiert? Wie endet es?"},
+  {tag:"Entwicklung",rm:"figur",text:"Maik am Anfang – Maik am Ende: Beschreibe, wie er sich verändert hat. Nenne mindestens drei Unterschiede mit Beispielen. (8–10 Sätze)"},
+  {tag:"Brief an den Autor",rm:"meinung",text:"Schreibe einen Brief an Wolfgang Herrndorf (8–10 Sätze): Was hat dich an diesem Buch berührt, überrascht oder zum Lachen gebracht? Was würdest du ihn gern fragen?"}
+ ],
+ quiz:[
+  {t:"mc",q:"Warum muss jetzt Maik fahren?",o:["Weil Tschick verletzt ist","Weil Tschick keine Lust mehr hat","Weil Maik endlich zeigen will, dass er es kann","Weil Isa es so verlangt hat"],e:"Tschicks Verletzung zwingt Maik ans Steuer."},
+  {t:"mc",q:"Warum kann Maik überhaupt Auto fahren?",o:["Tschick hat es ihm unterwegs beigebracht","Er hat heimlich Fahrstunden genommen","Sein Vater hat es ihm im Garten gezeigt","Er hat es in einem Computerspiel gelernt"],e:"Auch das hat die Reise ihm gegeben."},
+  {t:"mc",q:"Womit haben sie auf der Autobahn einen Unfall?",o:["Mit einem Lastwagen voller Schweine","Mit einem Polizeiauto","Mit einem Reisebus","Mit einem Traktor"],e:"Schweine auf der Autobahn – tragisch und komisch zugleich, ganz Herrndorf."},
+  {t:"mc",q:"Welche Szene vom Anfang des Buches verstehen wir jetzt?",o:["Warum Maik mit nasser, schmutziger Hose auf der Polizeiwache sitzt","Warum Tatjana Maik nicht eingeladen hat","Warum Maiks Mutter auf die Beautyfarm fährt","Warum Tschick neu in der Klasse ist"],e:"Der Kreis schließt sich: Wir sind wieder auf der Wache."},
+  {t:"mc",q:"Was verlangt Maiks Vater vor der Gerichtsverhandlung?",o:["Maik soll die ganze Schuld auf Tschick schieben","Maik soll gar nichts sagen","Maik soll sich bei Tschicks Familie entschuldigen","Maik soll das Auto bezahlen"],e:"Eine bequeme Lüge, die nur einem schadet: Tschick."},
+  {t:"mc",q:"Was macht Maik vor Gericht?",o:["Er sagt die Wahrheit","Er schiebt die Schuld auf Tschick","Er schweigt die ganze Zeit","Er behauptet, Isa sei schuld"],e:"Maik bleibt Tschick treu – gegen den Willen seines Vaters."},
+  {t:"mc",q:"Was ist die Folge für Tschick?",o:["Er kommt in ein Heim","Er muss ins Gefängnis","Er wird nach Russland geschickt","Er bekommt gar keine Strafe"],e:"Tschick kommt in ein Heim – die Freundschaft endet damit aber nicht."},
+  {t:"mc",q:"Was ist die Folge für Maik?",o:["Er muss Sozialstunden leisten","Er muss ins Gefängnis","Er muss die Schule wechseln","Er bekommt gar keine Strafe"],e:"Sozialstunden – eine typische Strafe im Jugendstrafrecht."},
+  {t:"mc",q:"Wie verhält sich Tatjana nach den Ferien?",o:["Sie interessiert sich plötzlich für Maik und will wissen, was passiert ist","Sie ignoriert Maik noch mehr als vorher","Sie macht sich vor der Klasse über ihn lustig","Sie wechselt die Schule"],e:"Jetzt ist Maik interessant. Aber Maik ist inzwischen ein anderer."},
+  {t:"mc",q:"Was machen Maik und seine Mutter ganz am Ende?",o:["Sie werfen Möbel in den Pool und tauchen hinein","Sie fahren zusammen in den Urlaub","Sie besuchen Tschick im Heim","Sie verkaufen das große Haus"],e:"Ein verrücktes, trauriges, schönes Schlussbild – Mutter und Sohn, zusammen unter Wasser."},
+  {t:"mc",q:"Was bedeutet „die Schuld auf jemanden schieben“?",o:["Sagen, dass ein anderer schuld ist","Jemandem Geld schulden","Jemandem helfen, seine Schuld zu tragen","Sich für eine Schuld entschuldigen"],e:"Man macht einen anderen verantwortlich – oft, um sich selbst zu schützen."},
+  {t:"order",q:"Das ganze Buch: Bringe die Ereignisse in die richtige Reihenfolge.",items:["Tschick kommt neu in Maiks Klasse","Maik und Tschick fahren mit dem Lada zu Tatjanas Party","Die beiden lernen Isa kennen","Auf der Autobahn passiert der Unfall mit dem Schweinetransporter","Maik steht vor dem Jugendgericht"],e:"Vom Außenseiter zum Freund – eine Reise in fünf Stationen."},
+  {t:"cloze",title:"Das Ende",text:"Weil Tschick verletzt ist, muss [Maik] fahren. Auf der Autobahn gibt es einen Unfall mit einem Lastwagen voller [Schweine]. Maik landet auf der Polizeiwache – genau dort, wo das Buch [begonnen] hat. Sein Vater will, dass er die [Schuld] auf Tschick schiebt. Aber vor Gericht sagt Maik die [Wahrheit]. Tschick kommt in ein [Heim], Maik muss Sozialstunden leisten.",extra:["Kühe","Lüge"],e:"Ein Ende, das wehtut – und trotzdem hell ist."}
+ ]}
+];
+
+const FIGS=[
+ {n:"Maik Klingenberg",r:"Ich-Erzähler",s:1,t:"Vierzehn, aus Berlin-Marzahn. Hält sich für langweilig und unsichtbar. Zeichnet gut, beobachtet genau und erzählt mit trockenem Humor. Im Laufe des Sommers lernt er, Ja zu sagen – und zu sich selbst zu stehen."},
+ {n:"Tschick (Andrej Tschichatschow)",r:"Der Neue",s:1,t:"Kommt neu in die Klasse und passt in kein Schema: billige Kleidung, wenige Worte, manchmal betrunken. Unterwegs zeigt sich: Er ist mutig, klug, loyal – und trägt ein Geheimnis mit sich."},
+ {n:"Tatjana",r:"Mitschülerin",s:1,t:"Maiks heimliche große Liebe. Sie lädt fast die ganze Klasse zu ihrem Geburtstag ein – nur Maik und Tschick nicht."},
+ {n:"Maiks Mutter",r:"Familie",s:1,t:"Liebevoll, witzig, aber alkoholkrank. Fährt regelmäßig auf die „Beautyfarm“ – das Codewort der Familie für die Entzugsklinik."},
+ {n:"Maiks Vater",r:"Familie",s:2,t:"Geschäftsmann, viel unterwegs, wenig da. Fährt in den Ferien angeblich auf Geschäftsreise – in Wirklichkeit mit seiner Assistentin."},
+ {n:"Die Assistentin des Vaters",r:"Nebenfigur",s:2,t:"Die junge Frau, mit der Maiks Vater in den Sommerferien wegfährt."},
+ {n:"Die Quiz-Familie",r:"Begegnung unterwegs",s:3,t:"Eine große Familie in einem Dorf, bei der Maik und Tschick mitessen. Beim Essen werden Quizfragen gestellt – für Maik ein Blick in eine ganz andere Art von Familie."},
+ {n:"Isa",r:"Begegnung unterwegs",s:4,t:"Taucht auf einer Müllkippe auf. Schmutzig, frech, furchtlos. Fährt ein Stück mit, will nach Prag zu ihrer Halbschwester – und verändert Maik mehr, als er zugibt."},
+ {n:"Der alte Mann mit dem Gewehr",r:"Begegnung unterwegs",s:5,t:"Schießt zuerst auf die beiden – und erzählt ihnen dann aus seinem Leben. Eine der rätselhaftesten Begegnungen der Reise."}
+];
+
+/* =========================================================
+   ZUSTAND
+   ========================================================= */
+const LS="tschick_begleiter_v1";
+let S={mode:"lesen",sec:1,progress:1,auto:true,answers:{},scores:{},peek:{}};
+function load(){try{const r=localStorage.getItem(LS);if(r)Object.assign(S,JSON.parse(r));}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+load();
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function words(t){return t&&t.trim()?t.trim().split(/\s+/).length:0;}
+function sents(t){return t&&t.trim()?t.split(/[.!?]+/).filter(x=>x.trim().length>2).length:0;}
+const TYPES={mc:"Frage zur Handlung",cloze:"Lückentext",order:"Reihenfolge"};
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+const MODES=[["lesen","📖 Lesen & Schreiben"],["verstehen","🧭 Verstehen"],["pruefung","🎓 Prüfung"],["figuren","👥 Figuren"],["buch","✒️ Über das Buch"]];
+function renderTabs(){
+  $("#tabs").innerHTML=MODES.map(([k,l])=>`<button class="tab${S.mode===k?" on":""}" data-m="${k}">${l}</button>`).join("");
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();Q=null;P=null;render();window.scrollTo(0,0);});
+}
+function progressBar(){
+  return `<div class="bar"><label for="prog">Ich habe gelesen bis:</label><select id="prog">${SECTIONS.map(s=>`<option value="${s.id}"${S.progress===s.id?" selected":""}>Abschnitt ${s.id} – ${esc(s.title)}</option>`).join("")}</select><span class="note" style="margin:0">So zeigt dir der Begleiter keine Spoiler.</span></div>`;
+}
+function bindProgress(){const p=$("#prog");if(p)p.onchange=()=>{S.progress=+p.value;save();render();};}
+function chips(withScore){
+  return `<div class="chips">${SECTIONS.map(s=>{
+    const sc=S.scores[s.id];const ahead=s.id>S.progress;
+    return `<button class="chip${S.sec===s.id?" on":""}${ahead?" ahead":""}" data-s="${s.id}">${ahead?"🔒 ":""}${s.id} · ${esc(s.title)}${withScore&&sc?`<small>${sc.best}/${sc.total}</small>`:""}</button>`;}).join("")}</div>`;
+}
+function bindChips(){document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{S.sec=+c.dataset.s;save();Q=null;render();});}
+function spoilerGate(sec){
+  if(sec<=S.progress||S.peek[sec])return "";
+  return `<div class="spoil"><p><b>Vorsicht, Spoiler.</b> Du hast angegeben, dass du bis Abschnitt ${S.progress} gelesen hast. Abschnitt ${sec} verrät, wie es weitergeht.</p><div class="btns"><button class="btn petrol" id="sp-read">Ich habe bis hier gelesen</button><button class="btn sec" id="sp-peek">Trotzdem ansehen</button></div></div>`;
+}
+function bindGate(sec){
+  const a=$("#sp-read"),b=$("#sp-peek");
+  if(a)a.onclick=()=>{S.progress=sec;save();render();};
+  if(b)b.onclick=()=>{S.peek[sec]=true;save();render();};
+}
+function render(){
+  renderTabs();
+  ({lesen:renderLesen,verstehen:renderVerstehen,pruefung:renderPruefung,figuren:renderFiguren,buch:renderBuch})[S.mode]();
+}
+
+/* =========================================================
+   MODUS 1: LESEN & SCHREIBEN
+   ========================================================= */
+function renderLesen(){
+  const s=SECTIONS[S.sec-1];const gate=spoilerGate(s.id);
+  let h=progressBar()+chips(false);
+  if(gate){$("#view").innerHTML=h+gate;bindProgress();bindChips();bindGate(s.id);return;}
+  h+=`<div class="card">
+    <div class="kicker">Abschnitt ${s.id} von ${SECTIONS.length}</div>
+    <h2>${esc(s.title)}</h2>
+    <p class="intro">${esc(s.intro)}</p>
+    <div class="marks"><div class="mark"><b>Der Abschnitt beginnt</b>${esc(s.start)}</div><div class="mark"><b>Der Abschnitt endet</b>${esc(s.end)}</div></div>
+    <div class="focus"><b>Lesefokus:</b> ${esc(s.focus)}</div>
+    <p class="note">Die Abschnitte richten sich nach den Ereignissen, nicht nach Seitenzahlen – die sind je nach Ausgabe verschieden.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Wörter für diesen Abschnitt</h3><table class="vocab">${s.vocab.map(([w,m])=>`<tr><td>${esc(w)}</td><td>${esc(m)}</td></tr>`).join("")}</table></div>
+    <div class="card"><h3>Hintergrund</h3>${s.context.map(c=>`<div class="ctx"><b>${esc(c.h)}</b>${esc(c.t)}</div>`).join("")}</div>
+  </div>
+  <div class="card" style="padding:12px 20px"><h3 style="margin:0">✍️ Schreibaufgaben zu Abschnitt ${s.id}</h3><p class="note" style="margin-top:2px">Deine Antworten werden automatisch in diesem Browser gespeichert. Mit dem Knopf unten lädst du sie als Datei herunter.</p></div>`;
+  s.writing.forEach((w,i)=>{
+    const id=`s${s.id}w${i}`;const v=S.answers[id]||"";
+    h+=`<div class="task"><div class="task-head"><span class="tag">${esc(w.tag)}</span><span class="tnum">Aufgabe ${i+1} von ${s.writing.length}</span></div>
+      <p>${esc(w.text)}</p>
+      <details class="rm"><summary>Satzanfänge zur Hilfe</summary><ul>${RM[w.rm].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
+      <textarea data-id="${id}" placeholder="Schreibe hier deine Antwort …">${esc(v)}</textarea>
+      <div class="wc" id="wc-${id}">${words(v)} Wörter · ${sents(v)} Sätze</div></div>`;
+  });
+  h+=`<button class="btn wide" id="dl">💾 Antworten zu Abschnitt ${s.id} herunterladen</button><div class="savemsg" id="savemsg"></div>`;
+  $("#view").innerHTML=h;bindProgress();bindChips();
+  let tmr=null;
+  document.querySelectorAll("textarea[data-id]").forEach(t=>t.oninput=()=>{
+    const id=t.dataset.id;S.answers[id]=t.value;$("#wc-"+id).textContent=`${words(t.value)} Wörter · ${sents(t.value)} Sätze`;
+    clearTimeout(tmr);tmr=setTimeout(save,400);
+  });
+  $("#dl").onclick=()=>download(s);
+}
+function download(s){
+  save();const now=new Date();
+  let out=`TSCHICK – LESEBEGLEITER\n${"=".repeat(70)}\nRoman: Tschick (Wolfgang Herrndorf)\nAbschnitt ${s.id}: ${s.title}\nGespeichert: ${now.toLocaleDateString("de-AT")} ${now.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}\n${"=".repeat(70)}\n\n`;
+  let tw=0;
+  s.writing.forEach((w,i)=>{const a=S.answers[`s${s.id}w${i}`]||"";tw+=words(a);
+    out+=`AUFGABE ${i+1} [${w.tag}]\n${w.text}\n\nAntwort:\n${a||"(keine Antwort)"}\n\n[${words(a)} Wörter · ${sents(a)} Sätze]\n${"-".repeat(70)}\n\n`;});
+  out+=`GESAMT: ${tw} Wörter\n`;
+  const blob=new Blob([out],{type:"text/plain;charset=utf-8"});const u=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=u;a.download=`Tschick_Abschnitt${s.id}_${now.toISOString().slice(0,10)}.txt`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+  $("#savemsg").textContent=`✓ Datei heruntergeladen (${tw} Wörter)`;setTimeout(()=>{const m=$("#savemsg");if(m)m.textContent="";},4000);
+}
+
+/* =========================================================
+   MODUS 2: VERSTEHEN (Quiz)
+   ========================================================= */
+let Q=null;
+function renderVerstehen(){
+  const s=SECTIONS[S.sec-1];const gate=spoilerGate(s.id);
+  let h=progressBar()+chips(true);
+  if(gate){$("#view").innerHTML=h+gate;bindProgress();bindChips();bindGate(s.id);return;}
+  h+=`<div class="qhead"><div><div class="kicker" style="margin:0">Abschnitt ${s.id} · ${esc(s.title)}</div><div class="dots" id="dots"></div></div>
+     <div class="seg" title="Was passiert nach einer richtigen Antwort?"><button data-a="1" class="${S.auto?"on":""}">⚡ sofort weiter</button><button data-a="0" class="${S.auto?"":"on"}">📖 erst Erklärung, dann Weiter</button></div></div>
+     <div id="qbox"></div>`;
+  $("#view").innerHTML=h;bindProgress();bindChips();
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{S.auto=b.dataset.a==="1";save();document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));});
+  if(!Q||Q.sec!==s.id)Q={sec:s.id,i:0,items:s.quiz,first:s.quiz.map(()=>null),tried:false,busy:false};
+  renderQ();
+}
+function renderDots(){
+  const d=$("#dots");if(!d)return;
+  d.innerHTML=Q.items.map((_,k)=>`<span class="dot${k===Q.i?" cur":""}${Q.first[k]===true?" y":Q.first[k]===false?" n":""}"></span>`).join("");
+}
+function keepInView(){const c=$(".qcard")||$("#qbox");if(!c)return;const r=c.getBoundingClientRect();if(r.top<110||r.top>window.innerHeight*0.6)window.scrollTo({top:window.scrollY+r.top-130});}
+function renderQ(){
+  renderDots();Q.busy=false;Q.tried=false;
+  if(Q.i>=Q.items.length)return finishQ();
+  const it=Q.items[Q.i];const box=$("#qbox");
+  const head=`<div class="qtype">${TYPES[it.t]} · Aufgabe ${Q.i+1} von ${Q.items.length}</div>`;
+  const fbrow=`<div class="fbrow"><div class="fb" id="fb"></div><span id="nx"></span></div>`;
+  if(it.t==="mc"){
+    const opts=shuffle(it.o.map((t,k)=>({t,ok:k===0})));
+    box.innerHTML=`<div class="qcard">${head}<div class="qtext">${esc(it.q)}</div><div class="opts">${opts.map(o=>`<button class="opt" data-ok="${o.ok?1:0}">${esc(o.t)}</button>`).join("")}</div>${fbrow}</div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(Q.busy)return;
+      if(b.dataset.ok==="1"){b.classList.add("ok");box.querySelectorAll(".opt").forEach(x=>x.disabled=true);success(it.e);}
+      else{b.classList.add("bad");b.disabled=true;Q.tried=true;showFb("bad","Noch nicht. Lies die Frage noch einmal genau – und denk an die Szene im Buch.");}
+    });
+  }
+  else if(it.t==="cloze")renderCloze(it,head,fbrow);
+  else if(it.t==="order")renderOrder(it,head,fbrow);
+}
+function showFb(kind,txt){const f=$("#fb");f.className="fb show "+kind;f.textContent=txt;}
+function success(expl){
+  Q.busy=true;if(Q.first[Q.i]===null)Q.first[Q.i]=!Q.tried;renderDots();
+  showFb("ok","✓ "+expl);
+  if(S.auto){const ms=Math.min(3800,1300+expl.length*22);setTimeout(()=>{if(Q&&Q.busy){Q.i++;renderQ();keepInView();}},ms);}
+  else{$("#nx").innerHTML=`<button class="btn petrol" id="nbtn">Weiter →</button>`;$("#nbtn").onclick=()=>{Q.i++;renderQ();keepInView();};$("#nbtn").focus({preventScroll:true});}
+}
+/* Lückentext: Text links, Wörter rechts */
+function renderCloze(it,head,fbrow){
+  const ans=[];const text=it.text.replace(/\[([^\]]+)\]/g,(_,w)=>{ans.push(w);return `§${ans.length-1}§`;});
+  if(!Q.cz||Q.cz.item!==it)Q.cz={item:it,ans,fill:{},ok:{},bad:{},active:0,bank:shuffle(ans.concat(it.extra||[]))};
+  const cz=Q.cz;const box=$("#qbox");
+  const draw=()=>{
+    const used=Object.values(cz.fill);
+    const html=esc(text).replace(/§(\d+)§/g,(_,k)=>{k=+k;const f=cz.fill[k];
+      return `<button class="gap${cz.ok[k]?" ok":cz.bad[k]?" bad":""}${cz.active===k&&!cz.ok[k]?" act":""}" data-k="${k}"><sup>${k+1}</sup>${f?esc(f):"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"}</button>`;});
+    const usedCount={};used.forEach(w=>usedCount[w]=(usedCount[w]||0)+1);
+    const seen={};
+    box.innerHTML=`<div class="qcard">${head}<div class="qtext">${esc(it.title)}: Setze die passenden Wörter ein.</div>
+      <div class="cz"><div class="cz-text">${html}</div>
+      <div class="bank"><h4>Wörter</h4><div class="bank-w">${cz.bank.map((w,bi)=>{seen[w]=(seen[w]||0)+1;const isUsed=seen[w]<=(usedCount[w]||0);return `<button class="w${isUsed?" used":""}" data-w="${esc(w)}"${isUsed?" disabled":""}>${esc(w)}</button>`;}).join("")}</div>
+      <div class="hint">Lücke antippen, dann Wort wählen. Ein eingesetztes Wort nimmst du durch Antippen der Lücke wieder heraus. Zwei Wörter bleiben übrig.</div>
+      <button class="btn petrol wide" id="czcheck" style="margin-top:10px">Prüfen</button></div></div>${fbrow}</div>`;
+    box.querySelectorAll(".gap").forEach(g=>g.onclick=()=>{const k=+g.dataset.k;if(cz.ok[k]||Q.busy)return;
+      if(cz.fill[k]){delete cz.fill[k];delete cz.bad[k];}cz.active=k;draw();});
+    box.querySelectorAll(".w").forEach(b=>b.onclick=()=>{if(Q.busy)return;const w=b.dataset.w;
+      let k=cz.active;if(k===null||k===undefined||cz.fill[k]!==undefined||cz.ok[k]){k=cz.ans.findIndex((_,i)=>cz.fill[i]===undefined);}
+      if(k<0)return;cz.fill[k]=w;delete cz.bad[k];
+      const nxt=cz.ans.findIndex((_,i)=>cz.fill[i]===undefined);cz.active=nxt<0?null:nxt;draw();});
+    $("#czcheck").onclick=()=>{if(Q.busy)return;
+      if(cz.ans.some((_,i)=>cz.fill[i]===undefined)){showFb("bad","Es sind noch Lücken frei. Fülle zuerst alle aus.");return;}
+      let wrong=0;cz.ans.forEach((a,i)=>{if(cz.fill[i]===a){cz.ok[i]=true;delete cz.bad[i];}else{cz.bad[i]=true;wrong++;}});
+      cz.active=cz.ans.findIndex((_,i)=>!cz.ok[i]);if(cz.active<0)cz.active=null;
+      draw();
+      if(wrong===0){$("#czcheck").disabled=true;success(it.e);}
+      else{Q.tried=true;showFb("bad",`${wrong} ${wrong===1?"Lücke stimmt":"Lücken stimmen"} noch nicht. Die richtigen Wörter bleiben stehen.`);}
+    };
+  };
+  draw();
+}
+/* Reihenfolge */
+function renderOrder(it,head,fbrow){
+  const box=$("#qbox");const pool=shuffle(it.items.map((_,k)=>k));const placed=[];
+  const draw=(badK)=>{
+    box.innerHTML=`<div class="qcard">${head}<div class="qtext">${esc(it.q)} Tippe die Ereignisse nacheinander an.</div>
+      <div class="ord"><div><h4>Ereignisse</h4>${pool.filter(k=>!placed.includes(k)).map(k=>`<button class="ord-item${badK===k?" bad":""}" data-k="${k}">${esc(it.items[k])}</button>`).join("")||`<p class="note">Fertig!</p>`}</div>
+      <div><h4>Deine Reihenfolge</h4>${it.items.map((_,i)=>`<div class="slot${placed[i]!==undefined?" f":""}"><b>${i+1}.</b>${placed[i]!==undefined?esc(it.items[placed[i]]):""}</div>`).join("")}</div></div>${fbrow}</div>`;
+    box.querySelectorAll(".ord-item").forEach(b=>b.onclick=()=>{if(Q.busy)return;const k=+b.dataset.k;
+      if(k===placed.length){placed.push(k);draw();if(placed.length===it.items.length)success(it.e);}
+      else{Q.tried=true;draw(k);showFb("bad","Das kommt noch nicht. Was passiert davor?");}
+    });
+  };
+  draw();
+}
+function finishQ(){
+  const s=SECTIONS[Q.sec-1];const n=Q.first.filter(x=>x===true).length;const tot=Q.items.length;
+  const prev=S.scores[s.id];if(!prev||n>prev.best)S.scores[s.id]={best:n,total:tot};save();
+  const next=s.id<SECTIONS.length?SECTIONS[s.id]:null;
+  $("#qbox").innerHTML=`<div class="qcard res"><div class="kicker">Abschnitt ${s.id} geschafft</div><div class="big">${n} / ${tot}</div>
+    <p>${n===tot?"Alles beim ersten Versuch richtig. Du warst wirklich mit im Lada.":n>=tot*0.7?"Gut verstanden. Die orangen Punkte zeigen, wo ein zweiter Blick ins Buch lohnt.":"Die große Linie ist da. Lies die Stellen zu den orangen Punkten noch einmal nach – das Buch lohnt sich zweimal."}</p>
+    <div class="btns"><button class="btn sec" id="again">Noch einmal</button><button class="btn sec" id="towrite">Zu den Schreibaufgaben</button>${next?`<button class="btn petrol" id="nextsec">Weiter zu Abschnitt ${next.id} →</button>`:""}</div></div>`;
+  $("#again").onclick=()=>{Q=null;renderVerstehen();};
+  $("#towrite").onclick=()=>{S.mode="lesen";save();Q=null;render();window.scrollTo(0,0);};
+  if(next)$("#nextsec").onclick=()=>{S.sec=next.id;save();Q=null;render();window.scrollTo(0,0);};
+}
+
+/* =========================================================
+   MODUS 3: PRÜFUNG
+   ========================================================= */
+let P=null;
+function renderPruefung(){
+  if(P&&P.i<P.items.length)return renderP();
+  if(P&&P.done)return resultP();
+  let h=progressBar()+`<div class="card"><div class="kicker">Prüfungsmodus</div><h2>Wie gut kennst du Tschick?</h2>
+   <p class="intro">Hier gibt es keine Hilfe und keine Erklärungen während der Prüfung – wie bei einem echten Test. Erst am Ende siehst du dein Ergebnis und kannst jede falsche Antwort mit Erklärung nachlesen.</p>
+   <div class="setup"><div class="f"><label for="prange">Fragen aus</label><select id="prange">${SECTIONS.map(s=>`<option value="${s.id}"${s.id===S.progress?" selected":""}>Abschnitt 1 bis ${s.id}${s.id===SECTIONS.length?" (ganzes Buch)":""}</option>`).join("")}</select></div>
+   <div class="f"><label for="pcount">Anzahl</label><select id="pcount"><option value="10">10 Fragen</option><option value="20" selected>20 Fragen</option><option value="999">alle Fragen</option></select></div>
+   <button class="btn petrol" id="pstart">Prüfung starten</button></div>
+   <p class="note">Die Auswahl richtet sich nach deinem Lesestand – so verrät dir die Prüfung nichts, was du noch nicht gelesen hast.</p></div>`;
+  $("#view").innerHTML=h;bindProgress();
+  $("#pstart").onclick=()=>{
+    const r=+$("#prange").value,c=+$("#pcount").value;
+    let pool=[];SECTIONS.filter(s=>s.id<=r).forEach(s=>s.quiz.forEach(q=>{if(q.t==="mc")pool.push({...q,sec:s.id,opts:shuffle(q.o)});}));
+    pool=shuffle(pool).slice(0,c);
+    P={items:pool,i:0,picks:[],range:r,done:false};renderP();window.scrollTo(0,0);
+  };
+}
+function renderP(){
+  const it=P.items[P.i];
+  $("#view").innerHTML=`<div class="qhead"><div><div class="kicker" style="margin:0">Prüfung · Frage ${P.i+1} von ${P.items.length}</div>
+    <div class="dots">${P.items.map((_,k)=>`<span class="dot${k===P.i?" cur":k<P.i?" y":""}"></span>`).join("")}</div></div>
+    <button class="btn sec" id="pabort">Abbrechen</button></div>
+    <div class="qcard"><div class="qtype">Abschnitt ${it.sec}</div><div class="qtext">${esc(it.q)}</div>
+    <div class="opts">${it.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>
+    <div class="fbrow"><div class="fb show" style="background:transparent;color:var(--muted);padding-left:0">Wähle eine Antwort. Du kannst sie ändern, bis du auf „Weiter“ klickst.</div><button class="btn petrol" id="pnext" disabled>${P.i===P.items.length-1?"Prüfung abgeben":"Weiter →"}</button></div></div>`;
+  let sel=null;
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{document.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.k;$("#pnext").disabled=false;});
+  $("#pnext").onclick=()=>{P.picks[P.i]=it.opts[sel];P.i++;if(P.i>=P.items.length){P.done=true;resultP();}else renderP();keepInView();};
+  $("#pabort").onclick=()=>{P=null;renderPruefung();};
+}
+function resultP(){
+  const wrong=[];let n=0;P.items.forEach((it,k)=>{if(P.picks[k]===it.o[0])n++;else wrong.push({it,pick:P.picks[k]});});
+  const pc=Math.round(n/P.items.length*100);
+  const msg=pc>=90?"Ausgezeichnet. Du hast das Buch verstanden – auch zwischen den Zeilen.":pc>=75?"Sehr gut. Ein paar Details lohnen noch einen zweiten Blick.":pc>=55?"Die große Linie sitzt. Lies die unten genannten Stellen noch einmal nach.":"Noch einmal in Ruhe lesen – und dann wieder antreten. Das Buch lohnt sich zweimal.";
+  $("#view").innerHTML=`<div class="qcard res"><div class="kicker">Ergebnis</div><div class="big">${n} / ${P.items.length}</div><div style="font-size:1.1rem;font-weight:600;color:var(--petrol)">${pc} %</div><p>${msg}</p>
+    <div class="btns"><button class="btn petrol" id="pnew">Neue Prüfung</button><button class="btn sec" id="pver">Zum Verständnis-Training</button></div>
+    ${wrong.length?`<div class="rev"><h3>Das solltest du dir noch einmal ansehen</h3>${wrong.map(w=>`<div class="rev-item"><div class="q">Abschnitt ${w.it.sec}: ${esc(w.it.q)}</div><div class="a">Deine Antwort: ${esc(w.pick)}</div><div class="c">Richtig: ${esc(w.it.o[0])}</div><div class="e">${esc(w.it.e)}</div></div>`).join("")}</div>`:""}</div>`;
+  $("#pnew").onclick=()=>{P=null;renderPruefung();window.scrollTo(0,0);};
+  $("#pver").onclick=()=>{P=null;S.mode="verstehen";save();render();window.scrollTo(0,0);};
+}
+
+/* =========================================================
+   FIGUREN & ÜBER DAS BUCH
+   ========================================================= */
+function renderFiguren(){
+  let h=progressBar()+`<div class="card" style="padding:12px 20px"><h3 style="margin:0">Wer ist wer?</h3><p class="note" style="margin-top:2px">Es erscheinen nur Figuren, die bis zu deinem Lesestand schon aufgetaucht sind.</p></div><div class="figs">`;
+  FIGS.forEach(f=>{h+=f.s<=S.progress?`<div class="fig"><div class="fr">${esc(f.r)} · ab Abschnitt ${f.s}</div><div class="fn">${esc(f.n)}</div><p>${esc(f.t)}</p></div>`:`<div class="fig lock"><div class="fr">ab Abschnitt ${f.s}</div><div class="fn" style="color:var(--muted)">🔒 Taucht später auf</div><p>Lies weiter – diese Figur wartet schon auf dich.</p></div>`;});
+  $("#view").innerHTML=h+"</div>";bindProgress();
+}
+function renderBuch(){
+  $("#view").innerHTML=`<div class="card prose"><div class="kicker">Der Autor</div><h2>Wolfgang Herrndorf (1965–2013)</h2>
+   <p>Herrndorf wurde 1965 in Hamburg geboren und studierte zuerst Malerei. Lange arbeitete er als Maler und Illustrator, bevor er zu schreiben begann. „Tschick“ erschien 2010 und wurde sofort zu einem der erfolgreichsten deutschen Romane der letzten Jahrzehnte: 2011 bekam er den Deutschen Jugendliteraturpreis, das Buch wurde in viele Sprachen übersetzt, auf unzähligen Bühnen gespielt und 2016 von Fatih Akin verfilmt.</p>
+   <p>Im selben Jahr, in dem „Tschick“ erschien, erfuhr Herrndorf, dass er einen unheilbaren Hirntumor hatte. Er schrieb weiter, so viel und so genau er konnte, und führte ein öffentliches Tagebuch mit dem Titel „Arbeit und Struktur“. Er starb im August 2013 in Berlin.</p>
+   <p>Vielleicht erklärt das ein wenig, warum „Tschick“ so leicht und so ernst zugleich ist: ein Buch über einen einzigen Sommer, in dem man lernt, dass die Welt größer, seltsamer und freundlicher ist, als man dachte.</p></div>
+  <div class="grid2">
+   <div class="card prose"><h3>Warum dieses Buch so besonders ist</h3><ul>
+    <li><b>Die Stimme:</b> Maik klingt wie ein echter Vierzehnjähriger – witzig, unsicher, ehrlich. Herrndorf macht sich nie über ihn lustig.</li>
+    <li><b>Der Humor:</b> Viele Szenen sind gleichzeitig komisch und traurig. Das ist kein Widerspruch, das ist das Leben.</li>
+    <li><b>Die Menschen:</b> Fast jede Begegnung zeigt: Menschen sind anders, als man befürchtet.</li>
+    <li><b>Die Kürze:</b> Die wichtigsten Dinge stehen oft in einem einzigen, schlichten Satz.</li></ul></div>
+   <div class="card prose"><h3>Tipps zum Lesen auf Deutsch</h3><ul>
+    <li>Schlag nicht jedes Wort nach. Wenn du den Sinn eines Satzes verstehst, lies weiter.</li>
+    <li>Sammle Jugendsprache in einer eigenen Liste – „Alter“, „abhauen“, „klauen“ … So lernst du echtes, gesprochenes Deutsch.</li>
+    <li>Lies die Dialoge laut. Maik und Tschick reden kurz und direkt – das ist perfektes Sprechtraining.</li>
+    <li>Arbeite pro Abschnitt so: erst lesen, dann „Verstehen“, dann die Schreibaufgaben.</li></ul></div>
+  </div>
+  <div class="card prose"><h3>Wenn du fertig bist</h3><p><b>„Bilder deiner großen Liebe“</b> (2014) – Herrndorfs letzter, unvollendeter Roman. Isa erzählt ihre eigene Reise. Wer Isa in „Tschick“ nicht vergessen kann, sollte dieses Buch lesen.</p><p><b>„Sand“</b> (2011) – ein ganz anderer Herrndorf: ein komplexer, rätselhafter Roman für Erwachsene, 2012 mit dem Preis der Leipziger Buchmesse ausgezeichnet. Eher etwas für später, wenn das Deutsch sicherer ist.</p></div>`;
+}
+
+render();
+</script>
+</body>
+</html>
