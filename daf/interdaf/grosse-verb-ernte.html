@@ -259,6 +259,15 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .bird.nope svg{animation:headshake .6s ease}
 @keyframes headshake{0%,100%{rotate:0deg}20%{rotate:-9deg}40%{rotate:8deg}60%{rotate:-6deg}80%{rotate:4deg}}
 
+/* Lachender Vogel (Gießkannen) */
+.lbird{position:fixed;left:0;top:0;width:80px;pointer-events:none;will-change:transform;z-index:90}
+.lbird svg{width:100%;height:auto;display:block;overflow:visible}
+.lbird.left svg{scale:-1 1}
+.lbird .wing{transform-box:view-box;transform-origin:56px 42px;animation:flap .13s ease-in-out infinite alternate}
+.lbird.sit .wing{animation-duration:.6s}
+.lbird.laugh svg{animation:giggle .2s ease-in-out infinite alternate}
+@keyframes giggle{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(8deg) translateY(-5px)}}
+.flower.giggle svg{animation:headshake .6s ease}
 /* ---------- Ballons ---------- */
 .balloon{position:absolute;left:0;top:0;width:150px;cursor:pointer;will-change:transform;z-index:3;touch-action:manipulation}
 .balloon svg{width:100%;height:auto;display:block;overflow:visible}
@@ -580,6 +589,7 @@ const SND = {
   plop:()=>sweep(320,140,.18,.07,'sine'),
   pop:()=>{ sweep(1400,300,.09,.06,'square'); },
   drip:()=>tone([1320,1568,1760],.06,'sine',.025,1.2),
+  giggle:()=>tone([1568,1318,1568,1318,1568,1175],.09,'triangle',.035,1.15),
   chirp:()=>tone([1760,2093,2349,2093],.07,'sine',.03,1),
   grain:()=>tone([988],.06,'sine',.03),
 };
@@ -703,6 +713,44 @@ function birdSVG(col,dark){
     <path class="wing" d="M38 42 Q55 12 74 40 Q56 52 38 42Z" fill="${dark}"/>
     <path d="M44 66 l-3 8 M58 67 l-1 8" stroke="#c98c3a" stroke-width="2.4" stroke-linecap="round"/>
   </svg>`;
+}
+function laughBirdSVG(col,dark){
+  return `<svg viewBox="0 0 120 80" aria-hidden="true">
+    <path d="M24 44 L4 32 L9 52 Z" fill="${dark}"/>
+    <ellipse cx="52" cy="46" rx="32" ry="22" fill="${col}"/>
+    <ellipse cx="58" cy="55" rx="20" ry="11" fill="#fff" opacity=".45"/>
+    <circle cx="84" cy="30" r="16" fill="${col}"/>
+    <path d="M84 27 q5 -6 10 0" stroke="#1d1a26" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M95 33 q2 5 -1 7 q-3 -2 1 -7z" fill="#a9d3f0"/>
+    <circle cx="85" cy="36" r="4" fill="#f2a2ad" opacity=".7"/>
+    <path d="M99 26 L114 28 L100 32 Z" fill="#e7a43b"/>
+    <path d="M100 33 L110 39 L99 38 Z" fill="#d4892a"/>
+    <path d="M100 32 L108 35 L100 34 Z" fill="#8a3b4f"/>
+    <path class="wing" d="M38 42 Q55 12 74 40 Q56 52 38 42Z" fill="${dark}"/>
+    <path d="M44 66 l-3 8 M58 67 l-1 8" stroke="#c98c3a" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`;
+}
+async function laughingBird(fEl, tok){
+  const hr=fEl.querySelector('.head').getBoundingClientRect();
+  const right = hr.right+120 < window.innerWidth;
+  const [col,dark]=BIRDCOL[rnd(BIRDCOL.length)];
+  const b=document.createElement('div'); b.className='lbird'+(right?' left':'');
+  b.innerHTML=laughBirdSVG(col,dark); fx.appendChild(b); b._w=b.offsetWidth; b._h=b.offsetHeight;
+  const land={x: right? hr.right+b._w*.45 : hr.left-b._w*.45, y: hr.top+hr.height*.35};
+  place(b, right? window.innerWidth+60 : -60, Math.max(20, hr.top-180));
+  await arc(b, land, 700, 40);
+  if(tok!==G.tok){ b.remove(); return; }
+  b.classList.add('sit','laugh'); SND.giggle();
+  particles(land.x, land.y-30, ['ha','ha','hi','ha!'], '#a1761c', 4, 45);
+  setTimeout(()=>{ if(tok!==G.tok) return; SND.giggle(); particles(land.x, land.y-30, ['hihi','ha','ha'], '#ab3a83', 3, 45); }, 700);
+  setTimeout(()=>{ if(tok!==G.tok) return; particles(land.x, land.y-30, ['ha','ha'], '#2d5c9c', 2, 40); }, 1400);
+  (async()=>{
+    await wait(2100);
+    b.classList.remove('laugh','sit');
+    b.classList.toggle('left', !right);
+    await arc(b, {x: right? -80 : window.innerWidth+80, y: Math.max(-60, land.y-260)}, 1100, 60);
+    b.remove();
+  })();
 }
 function balloonSVG(col){
   return `<svg viewBox="0 0 140 196" aria-hidden="true">
@@ -1132,10 +1180,11 @@ async function flowerAnswer(c){
     else { fbShow('ok', explainOK(it)); await wait(350); }
     G.busy=false; markCan(null); selectNextFlower();
   } else {
-    fEl.classList.remove('bud','bloom'); fEl.classList.add('wilt');
-    SND.no(); slotShake(slotEl(c));
+    restartClass(fEl,'giggle'); setTimeout(()=>fEl.classList.remove('giggle'),650);
+    await laughingBird(fEl, tok); if(tok!==G.tok) return;
+    slotShake(slotEl(c));
     if(!it.tried){ record(it,'no'); it.tried=true; }
-    fbShow('no', explainNO(it, 'Oh, die Blume lässt den Kopf hängen! ', `Nimm die <b style="color:${CAT[it.c].canC}">${CAT[it.c].can} Gießkanne</b> (${CAT[it.c].key}).`));
+    fbShow('no', explainNO(it, 'Da muss der kleine Vogel herzlich lachen – probier es noch einmal! ', `Nimm die <b style="color:${CAT[it.c].canC}">${CAT[it.c].can} Gießkanne</b> (${CAT[it.c].key}).`));
     G.busy=false;
   }
 }
