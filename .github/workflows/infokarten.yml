@@ -1,0 +1,216 @@
+name: Infokarten-Liste
+
+# Läuft, sobald etwas im Ordner infokarten/ hochgeladen, ersetzt oder gelöscht wird
+# (und auf Knopfdruck unter "Actions" → "Infokarten-Liste" → "Run workflow").
+#
+# Was passiert:
+# 1. Alle Bilder (png, jpg, jpeg, webp) und PDFs im Ordner infokarten/ werden gesucht.
+#    Ein Bild und ein PDF mit GLEICHEM Dateinamen (z. B. Perfekt-mit-sein.png und
+#    Perfekt-mit-sein.pdf) werden zu EINER Infokarte zusammengefasst.
+# 2. Für jede Karte entsteht ein kleines Vorschaubild in infokarten/vorschau/
+#    (damit die Übersicht schnell lädt). Wird eine Datei ersetzt, wird die Vorschau erneuert.
+# 3. Die Liste infokarten/karten.json wird neu geschrieben – die Seite infokarten/index.html
+#    liest sie und zeigt alle Karten sortiert an. Gelöschte Dateien verschwinden automatisch.
+#
+# Titel und Thema werden aus dem Dateinamen erraten:
+#   Infokarte-alle-Verben-mit-sein.png  →  „Alle Verben mit sein“, Thema „Verben & Zeiten“
+# Wer es genau haben möchte, trägt in infokarten/angaben.json ein (Schlüssel = Dateiname
+# ohne Endung):
+#   "Infokarte-machen-oder-tun": {"t": "machen oder tun?", "th": "wortschatz",
+#                                 "nv": "A2 B1", "desc": "Wann man welches Verb verwendet."}
+
+on:
+  push:
+    paths:
+      - "infokarten/**"
+      - ".github/workflows/infokarten.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pflege-interdaf
+  cancel-in-progress: false
+
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Werkzeuge installieren
+        run: |
+          pip install --quiet pillow
+          if ls infokarten/*.pdf infokarten/*.PDF >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          fi
+
+      - name: Vorschaubilder und Liste erstellen
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, json, hashlib, subprocess, datetime, tempfile, shutil
+          from PIL import Image
+
+          ORDNER = pathlib.Path("infokarten")
+          VORSCHAU = ORDNER / "vorschau"
+          LISTE = ORDNER / "karten.json"
+          ANGABEN = ORDNER / "angaben.json"
+          VORSCHAU.mkdir(exist_ok=True)
+
+          BILD = {".png", ".jpg", ".jpeg", ".webp"}
+          THEMEN = [
+              ("artikel", r"artikel|genus|der.die.das"),
+              ("kasus", r"akkusativ|dativ|genitiv|nominativ|kasus|fälle|faelle"),
+              ("pronomen", r"pronomen|person.einzahl|3.person"),
+              ("adjektive", r"adjektiv|steiger|komparativ|superlativ"),
+              ("verben", r"(?<!ad)verb|perfekt|präteritum|praeteritum|präsens|plusquamperfekt|futur|konjunktiv|passiv|zeiten|partizip|imperativ|machen.oder.tun|\bsein\b"),
+              ("praepositionen", r"präposition|praeposition"),
+              ("konnektoren", r"konnektor|konjunktion|bindew"),
+              ("satzbau", r"satzbau|nebensatz|nebensätze|relativ|wortstellung|\bsich\b"),
+              ("negation", r"negation|vernein"),
+              ("wortbildung", r"wortbildung|komposit|suffix|präfix|praefix"),
+              ("wortschatz", r"wortschatz|vokabel|synonym|redemittel|redewendung|vermutung|adverb"),
+              ("rechtschreibung", r"rechtschreib|zeichensetzung|beistrich|komma|das.dass"),
+              ("aufsatz", r"krimi|aufsatz|essay|bildergeschichte|bericht|erzählung|schreiben"),
+              ("sprechen", r"sprechen|aussprache|dialog"),
+              ("gemischt", r"prüfung|pruefung|ösd|oesd|test|schularbeit"),
+          ]
+
+          def titel_aus(stamm):
+              t = re.sub(r"^(infokarte|infotafel|merktafel|merkblatt|karte)[-_ ]+", "", stamm, flags=re.I)
+              t = re.sub(r"[-_]+", " ", t).strip()
+              t = re.sub(r"\b(Ae|Oe|Ue)", lambda m: {"Ae": "Ä", "Oe": "Ö", "Ue": "Ü"}[m.group(1)], t)
+              return t[:1].upper() + t[1:] if t else stamm
+
+          def themen_aus(text):
+              low = text.lower()
+              return [k for k, muster in THEMEN if re.search(muster, low)][:3]
+
+          def datum(datei):
+              try:
+                  aus = subprocess.run(["git", "log", "--diff-filter=A", "--follow", "--format=%as", "--", str(datei)],
+                                       capture_output=True, text=True).stdout.split()
+                  if aus:
+                      return aus[-1]
+              except Exception:
+                  pass
+              return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).strftime("%Y-%m-%d")
+
+          def hashwert(datei):
+              return hashlib.sha1(datei.read_bytes()).hexdigest()[:12]
+
+          def vorschau_machen(quelle, ziel):
+              tmp = None
+              try:
+                  if quelle.suffix.lower() == ".pdf":
+                      tmp = pathlib.Path(tempfile.mkdtemp())
+                      subprocess.run(["pdftoppm", "-png", "-f", "1", "-l", "1", "-scale-to", "900",
+                                      str(quelle), str(tmp / "seite")], check=True)
+                      quelle = sorted(tmp.glob("seite*.png"))[0]
+                  im = Image.open(quelle)
+                  im = im.convert("RGBA")
+                  hinten = Image.new("RGBA", im.size, (255, 255, 255, 255))
+                  hinten.alpha_composite(im)
+                  im = hinten.convert("RGB")
+                  breite = 560
+                  if im.width > breite:
+                      im = im.resize((breite, round(im.height * breite / im.width)), Image.LANCZOS)
+                  im.save(ziel, "WEBP", quality=82, method=6)
+                  return True
+              except Exception as fehler:
+                  print("Vorschau nicht möglich für", quelle, "–", fehler)
+                  return False
+              finally:
+                  if tmp:
+                      shutil.rmtree(tmp, ignore_errors=True)
+
+          angaben = {}
+          if ANGABEN.exists():
+              try:
+                  angaben = {k: v for k, v in json.loads(ANGABEN.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+              except Exception as fehler:
+                  print("angaben.json konnte nicht gelesen werden:", fehler)
+
+          alt = {}
+          if LISTE.exists():
+              try:
+                  alt = {k["id"]: k for k in json.loads(LISTE.read_text(encoding="utf-8")).get("karten", [])}
+              except Exception:
+                  alt = {}
+
+          gruppen = {}
+          for datei in sorted(ORDNER.iterdir()):
+              if not datei.is_file():
+                  continue
+              endung = datei.suffix.lower()
+              if endung not in BILD and endung != ".pdf":
+                  continue
+              gruppen.setdefault(datei.stem, []).append(datei)
+
+          karten, behalten = [], set()
+          for stamm, dateien in gruppen.items():
+              bild = next((d for d in dateien if d.suffix.lower() == ".png"), None) or \
+                     next((d for d in dateien if d.suffix.lower() in BILD), None)
+              pdf = next((d for d in dateien if d.suffix.lower() == ".pdf"), None)
+              haupt = bild or pdf
+              h = hashwert(haupt)
+              ziel = VORSCHAU / (stamm + ".webp")
+              behalten.add(ziel.name)
+              frueher = alt.get(stamm, {})
+              if not ziel.exists() or frueher.get("h") != h:
+                  ok = vorschau_machen(haupt, ziel)
+                  print("Vorschau:", ziel, "neu" if ok else "FEHLER")
+              a = angaben.get(stamm, {})
+              titel = a.get("t") or titel_aus(stamm)
+              th = a.get("th")
+              th = th.split() if isinstance(th, str) else (th or themen_aus(stamm + " " + titel))
+              nv = a.get("nv", "")
+              nv = nv.split() if isinstance(nv, str) else nv
+              eintrag = {
+                  "id": stamm,
+                  "t": titel,
+                  "desc": a.get("desc", ""),
+                  "th": th,
+                  "nv": nv,
+                  "d": a.get("d") or datum(haupt),
+                  "bild": bild.name if bild else None,
+                  "pdf": pdf.name if pdf else None,
+                  "v": "vorschau/" + ziel.name if ziel.exists() else None,
+                  "kb": {d.suffix.lower().lstrip("."): round(d.stat().st_size / 1024) for d in dateien},
+                  "h": h,
+              }
+              if a.get("tip"):
+                  eintrag["tip"] = 1
+              karten.append(eintrag)
+
+          for alte in VORSCHAU.glob("*.webp"):
+              if alte.name not in behalten:
+                  alte.unlink()
+                  print("alte Vorschau entfernt:", alte.name)
+
+          karten.sort(key=lambda k: (k["d"], k["t"]), reverse=True)
+          LISTE.write_text(json.dumps({"stand": datetime.date.today().isoformat(), "anzahl": len(karten), "karten": karten},
+                                      ensure_ascii=False, indent=1), encoding="utf-8")
+          print(f"Fertig – {len(karten)} Infokarte(n) in der Liste.")
+          PY
+
+      - name: Ergebnis speichern (mit Wiederholung)
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A infokarten/karten.json infokarten/vorschau
+          if git diff --cached --quiet; then
+            echo "Liste unverändert."
+            exit 0
+          fi
+          git commit -m "Infokarten-Liste aktualisiert"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            echo "Jemand hat gleichzeitig gespeichert – neuer Versuch in 10 Sekunden …"
+            sleep 10
+          done
+          exit 1
