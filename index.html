@@ -1978,7 +1978,7 @@
             <span class="pool-ticker-window">
                 <span class="pool-ticker-track">
                     <span class="pool-ticker-item">
-                        <strong>180+ interaktive Übungen</strong> von A1 bis C2<span class="pool-ticker-sep">✦</span>
+                        <strong><span class="ueb-zahl">230</span> interaktive Übungen</strong> von A1 bis C2<span class="pool-ticker-sep">✦</span>
                         Niveau und Thema wählen – passende Übungen erscheinen sofort<span class="pool-ticker-sep">✦</span>
                         Zu jeder Antwort die passende <strong>Erklärung</strong><span class="pool-ticker-sep">✦</span>
                         Erklärungen auch in Ihrer Sprache<span class="pool-ticker-sep">✦</span>
@@ -1988,7 +1988,7 @@
                         Jetzt entdecken →<span class="pool-ticker-sep">✦</span>
                     </span>
                     <span class="pool-ticker-item" aria-hidden="true">
-                        <strong>180+ interaktive Übungen</strong> von A1 bis C2<span class="pool-ticker-sep">✦</span>
+                        <strong><span class="ueb-zahl">230</span> interaktive Übungen</strong> von A1 bis C2<span class="pool-ticker-sep">✦</span>
                         Niveau und Thema wählen – passende Übungen erscheinen sofort<span class="pool-ticker-sep">✦</span>
                         Zu jeder Antwort die passende <strong>Erklärung</strong><span class="pool-ticker-sep">✦</span>
                         Erklärungen auch in Ihrer Sprache<span class="pool-ticker-sep">✦</span>
@@ -2635,7 +2635,7 @@
                     <p class="pool-lead">Zwischen den Stunden geht das Lernen einfach weiter: In meinem Übungspool wählen Sie Ihr Niveau und Ihr Thema, und schon erscheinen die passenden Übungen. Jede Aufgabe habe ich als Linguistin selbst entwickelt – mit klaren Erklärungen, die genau dort ansetzen, wo die typischen Stolpersteine liegen.</p>
 
                     <div class="pool-stats">
-                        <div class="pool-stat"><b>180+</b><span>interaktive Übungen</span></div>
+                        <div class="pool-stat"><b class="ueb-zahl" id="poolZahl">230</b><span>interaktive Übungen</span></div>
                         <div class="pool-stat"><b>A1–C2</b><span>alle Niveaustufen</span></div>
                         <div class="pool-stat"><b>fast täglich</b><span>neue Aufgaben</span></div>
                     </div>
@@ -3279,6 +3279,29 @@ function checkStudentPassword() {
         }
 
 
+
+        // Live-Zahl der Übungen (schreibt der Workflow „Übungen zählen“ nach daf/uebungen-anzahl.json)
+        fetch('daf/uebungen-anzahl.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
+            const n = j && parseInt(j.anzahl, 10);
+            if (!n) return;
+            document.querySelectorAll('.ueb-zahl').forEach(el => { if (el.id !== 'poolZahl') el.textContent = n; });
+            const stat = document.getElementById('poolZahl');
+            if (!stat) return;
+            const hochzaehlen = () => {
+                let start = null;
+                const schritt = t => {
+                    if (!start) start = t;
+                    const f = Math.min((t - start) / 1400, 1);
+                    stat.textContent = Math.round(n * (1 - Math.pow(1 - f, 3)));
+                    if (f < 1) requestAnimationFrame(schritt);
+                };
+                requestAnimationFrame(schritt);
+            };
+            if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); hochzaehlen(); } }, {threshold: .4});
+                io.observe(stat);
+            } else { stat.textContent = n; }
+        }).catch(() => {});
 
         // Zahl der Infokarten (aus infokarten/karten.json)
         fetch('infokarten/karten.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
