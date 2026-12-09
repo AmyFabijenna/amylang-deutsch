@@ -253,6 +253,27 @@ button.mode:active{transform:translateY(2px);box-shadow:0 1px 0 #cfc5dc}
 .fig.cur:not(.done) svg{animation:nod 2.2s ease-in-out infinite}
 @keyframes nod{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 .flycan{position:fixed;left:0;top:0;width:110px;pointer-events:none;will-change:transform}
+/* Lachvogel bei falscher Kanne */
+.lbird{position:fixed;left:0;top:0;width:96px;pointer-events:none;will-change:transform;z-index:2}
+.lbird svg{width:100%;height:auto;display:block;overflow:visible}
+.lbird.flip svg{scale:-1 1}
+.lbird .lwing{transform-box:view-box;transform-origin:52px 44px;animation:flap .16s ease-in-out infinite alternate}
+.lbird.perch .lwing{animation:lwave .5s ease-in-out infinite alternate}
+@keyframes lwave{from{transform:rotate(-30deg)}to{transform:rotate(4deg)}}
+.lbird .beakT,.lbird .beakB{transform-box:view-box;transition:transform .08s}
+.lbird .beakT{transform-origin:98px 30px}.lbird .beakB{transform-origin:98px 32px}
+.lbird.laugh .beakT{animation:bT .19s ease-in-out infinite alternate}
+.lbird.laugh .beakB{animation:bB .19s ease-in-out infinite alternate}
+@keyframes bT{from{transform:rotate(0)}to{transform:rotate(-16deg)}}
+@keyframes bB{from{transform:rotate(0)}to{transform:rotate(22deg)}}
+.lbird.laugh svg{animation:lbounce .19s ease-in-out infinite alternate}
+@keyframes lbounce{from{translate:0 0;rotate:-3deg}to{translate:0 -6px;rotate:4deg}}
+.lbubble{position:fixed;left:0;top:0;pointer-events:none;z-index:2;background:#fffaf0;border:2px solid var(--ol);border-radius:16px;padding:4px 12px;font-weight:800;font-size:1.15rem;color:#2b2540;box-shadow:0 3px 0 var(--ol);white-space:nowrap;transform-origin:50% 100%;animation:bubIn .25s cubic-bezier(.3,1.6,.5,1)}
+.lbubble::after{content:"";position:absolute;left:22px;bottom:-9px;width:14px;height:14px;background:#fffaf0;border-right:2px solid var(--ol);border-bottom:2px solid var(--ol);transform:rotate(45deg)}
+@keyframes bubIn{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
+.flower.splash svg{animation:fsplash .7s ease}
+@keyframes fsplash{0%,100%{rotate:0deg}20%{rotate:-7deg}45%{rotate:6deg}70%{rotate:-3deg}}
+
 .flycan svg{width:100%;height:auto;display:block;transition:rotate .3s ease;transform-origin:40% 60%}
 .flycan.tilt svg{rotate:32deg}
 .drop{position:fixed;left:0;top:0;width:9px;height:13px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:var(--dc,#8fbbe6);border:1.5px solid var(--ol);pointer-events:none}
@@ -1162,8 +1183,53 @@ MODES.giessen={tool:'can', sc:'sc-flower', title:'Blumen gießen', unit:{name:'W
   async act(i,o,slot,tok){ await pour(o.col, slot, figEl(i), tok); },
   async good(i){ const f=figEl(i); f.classList.remove('bud','wilt','cur'); f.classList.add('bloom','done','k-'+PAGE.colOf(G.items[i]));
     const r=f.querySelector('svg').getBoundingClientRect(); particles(r.left+r.width/2, r.top+r.height*.3, ['✦','✧','✦'], '#c99a35', 9, 70); },
-  async bad(i,o,slot,tok){ const f=figEl(i); f.classList.remove('bud'); f.classList.add('wilt'); await wait(1150); if(tok!==G.tok) return; f.classList.remove('wilt'); f.classList.add('bud'); },
+  async bad(i,o,slot,tok){ const f=figEl(i); f.classList.remove('wilt'); restartClass(f,'splash'); setTimeout(()=>f.classList.remove('splash'),750); await laughBird(f,tok); },
 };
+
+/* ---------- Lachvogel (statt Verwelken) ---------- */
+function laughBirdSVG(){
+  const col=['#7fa3d6','#c98fb4','#e3b35c','#6fb3b8'][Math.floor(Math.random()*4)];
+  const dark={'#7fa3d6':'#4f6fa8','#c98fb4':'#94608a','#e3b35c':'#b5832f','#6fb3b8':'#3f8489'}[col];
+  return `<svg viewBox="0 0 120 84" aria-hidden="true">
+    <path d="M22 46 L2 34 L7 56 Z" fill="${dark}" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="48" rx="31" ry="22" fill="${col}" stroke="${OL}" stroke-width="2.8"/>
+    <ellipse cx="56" cy="57" rx="18" ry="9" fill="#fff" opacity=".5"/>
+    <circle cx="82" cy="30" r="17" fill="${col}" stroke="${OL}" stroke-width="2.8"/>
+    <path d="M81 25 Q86 19 91 25" stroke="${OL}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <circle cx="82" cy="37" r="3.8" fill="#f2a2ad" opacity=".75"/>
+    <path d="M78 14 q3 -7 8 -4 M84 13 q4 -6 8 -2" stroke="${dark}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path class="beakB" d="M97 32 L112 35 L98 40 Z" fill="#d98c2b" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M98 32 L108 34 L98 37 Z" fill="#b8434f" opacity=".85"/>
+    <path class="beakT" d="M97 24 L115 30 L97 32 Z" fill="#e7a43b" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path class="lwing" d="M36 44 Q53 14 72 42 Q54 54 36 44Z" fill="${dark}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M42 68 l-3 9 M56 69 l-1 9" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/></svg>`; }
+function laughSound(){
+  if(!S.sound) return;
+  const base=760+Math.random()*120;
+  [0,1,2,3,4].forEach(k=>setTimeout(()=>{ sweep(base*(1-k*.04)*1.18, base*(1-k*.04)*.82, .13, .045, 'triangle'); }, k*150));
+}
+const LAUGHS=['Hihihi!','Hahaha!','Hihi, falsche Kanne!','Hoho, nochmal!','Kicher-kicher!','Haha, das kitzelt!'];
+async function laughBird(fEl, tok){
+  const sr=stage.getBoundingClientRect(), hr=fEl.querySelector('.head').getBoundingClientRect();
+  const leftSide = (hr.left+hr.width/2) > sr.left+sr.width/2;
+  const b=document.createElement('div'); b.className='lbird'+(leftSide?'':' flip'); b.innerHTML=laughBirdSVG();
+  const w=Math.max(92,Math.min(124,hr.width*1.6)); b.style.width=w+'px'; fx.appendChild(b); b._w=b.offsetWidth; b._h=b.offsetHeight;
+  const tx = leftSide ? hr.left - w*.30 : hr.right + w*.30, ty = Math.max(sr.top + b._h*.6, hr.top - b._h*.35);
+  const sx = leftSide ? sr.left - w : sr.right + w;
+  place(b, sx, sr.top + 10); SND.chirp();
+  await arc(b, {x:tx, y:ty}, 520, -40);
+  if(tok!==G.tok){ b.remove(); return; }
+  b.classList.add('perch','laugh'); laughSound();
+  const bub=document.createElement('div'); bub.className='lbubble'; bub.textContent=LAUGHS[Math.floor(Math.random()*LAUGHS.length)];
+  fx.appendChild(bub); bub._w=bub.offsetWidth; bub._h=bub.offsetHeight;
+  let bx = tx + (leftSide?-1:1)*bub._w*.15; bx=Math.min(Math.max(bx, bub._w/2+6), innerWidth-bub._w/2-6);
+  place(bub, bx, ty - b._h*.55 - bub._h/2);
+  const br=b.getBoundingClientRect(); particles(br.left+br.width*(leftSide?.15:.85), br.top+br.height*.3, ['ha','hi','ha'], '#8a5aa0', 5, 55);
+  await wait(1400);
+  bub.style.transition='opacity .25s'; bub.style.opacity='0'; setTimeout(()=>bub.remove(),280);
+  b.classList.remove('laugh','perch');
+  arc(b, {x: leftSide ? sr.left - w*1.4 : sr.right + w*1.4, y: sr.top - 20}, 560, 30).then(()=>b.remove());
+}
 
 /* ---------- Vögel füttern ---------- */
 const BSPEED=[40,60,84,112,145], BMAX=[2,2,3,3,4], BGAP=[1800,1400,1100,850,650];
