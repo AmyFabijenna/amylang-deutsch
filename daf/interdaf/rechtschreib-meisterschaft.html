@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script src="/daf/interdaf/passwort.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rechtschreib-Meisterschaft</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3efe7; --card:#fffdf9; --ink:#1c1b22; --ink2:#4a4752;
+  --blue:#3d5a80; --blue-soft:#e3e9f2;
+  --petrol:#1f6f78; --petrol-soft:#dcedee;
+  --lilac:#6b4f7a; --lilac-soft:#ece4f0;
+  --rose:#a34a5c; --rose-soft:#f6e3e6;
+  --gold:#b8893a; --gold-soft:#f5ead3;
+  --line:#e2dccf; --shadow:0 6px 22px rgba(40,35,50,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Lexend',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45;overflow-x:hidden}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bubble{position:absolute;bottom:-60px;border-radius:50%;opacity:.22;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(30px)}}
+.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:14px 16px 24px}
+.screen{display:none}.screen.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Start */
+.head{text-align:center;margin:6px 0 14px}
+.head h1{font-size:1.75rem;font-weight:700;color:var(--blue);letter-spacing:.3px}
+.head p{color:var(--ink2);font-size:.95rem;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.disc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s}
+.disc:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(40,35,50,.13)}
+.disc b{display:block;font-size:1.02rem;font-weight:600}
+.disc span{display:block;font-size:.83rem;color:var(--ink2);margin-top:2px}
+.disc em{display:inline-block;font-style:normal;font-size:.72rem;margin-top:6px;padding:2px 8px;border-radius:20px;background:var(--gold-soft);color:#7a5a1f}
+.disc.master{border-left-color:var(--gold);background:linear-gradient(135deg,#fffdf9,#f7efdc)}
+.settings{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* Toggle */
+.toggle{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:3px;font-size:.8rem}
+.toggle button{border:0;background:transparent;font-family:inherit;font-size:.8rem;padding:5px 11px;border-radius:30px;cursor:pointer;color:var(--ink2)}
+.toggle button.on{background:var(--blue);color:#fff}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:30px;padding:5px 12px;font-family:inherit;font-size:.8rem;cursor:pointer;color:var(--ink2)}
+
+/* Spiel */
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tag{background:var(--c,var(--blue));color:#fff;border-radius:30px;padding:5px 13px;font-size:.82rem;font-weight:500}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:4px 12px;font-size:.82rem;color:var(--ink2)}
+.stat b{color:var(--ink);font-weight:600}
+.spacer{flex:1}
+.prog{height:7px;background:#e7e1d4;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c,var(--blue)),var(--gold));transition:width .4s}
+.task{background:var(--card);border-radius:20px;padding:18px 22px 16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.kicker{font-size:.78rem;color:var(--ink2);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px}
+.sentence{font-size:1.32rem;line-height:1.6;font-weight:400;min-height:2.2em}
+.blank{display:inline-block;min-width:90px;border-bottom:2.5px solid var(--c,var(--blue));text-align:center;font-weight:600;color:var(--c,var(--blue));padding:0 4px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}
+.opt{font-family:inherit;font-size:1.12rem;font-weight:500;background:#faf7f1;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;color:var(--ink);transition:all .15s;position:relative}
+.opt:hover:not(:disabled){border-color:var(--c,var(--blue));background:#fff;transform:translateY(-1px)}
+.opt .k{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:.7rem;color:#a29d92}
+.opt.ok{background:var(--petrol-soft);border-color:var(--petrol);color:#0f4a50}
+.opt.no{background:var(--rose-soft);border-color:var(--rose);color:#7b2c3c;animation:shake .35s}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.45}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{margin-top:12px;min-height:3.4em;border-radius:12px;padding:9px 13px;font-size:.95rem;display:flex;gap:10px;align-items:flex-start}
+.fb.empty{background:transparent}
+.fb.ok{background:var(--petrol-soft);color:#0f3f44}
+.fb.no{background:var(--rose-soft);color:#6a2433}
+.fb strong{white-space:nowrap}
+.timer{height:3px;background:var(--petrol);border-radius:3px;margin-top:6px;width:0}
+.ctrl{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.btn{font-family:inherit;font-size:.88rem;border-radius:30px;padding:8px 18px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink2)}
+.btn.main{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:500}
+.btn.main:disabled{opacity:.35;cursor:default}
+.btn:hover:not(:disabled){filter:brightness(1.05)}
+
+/* Ergebnis */
+.res{background:var(--card);border-radius:20px;padding:22px;box-shadow:var(--shadow);border:1px solid var(--line);text-align:center}
+.res h2{color:var(--blue);font-size:1.5rem;font-weight:600;margin-bottom:12px}
+.rs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.rs div{background:#faf7f1;border-radius:14px;padding:10px;border:1px solid var(--line)}
+.rs small{display:block;font-size:.72rem;color:var(--ink2);text-transform:uppercase;letter-spacing:1px}
+.rs b{font-size:1.4rem;color:var(--lilac)}
+.miss{text-align:left;background:var(--lilac-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:.92rem;max-height:34vh;overflow:auto}
+.miss h3{font-size:.95rem;color:var(--lilac);margin-bottom:6px;font-weight:600}
+.miss li{margin:3px 0 3px 18px}
+.record{font-size:.9rem;color:var(--ink2);margin-bottom:12px}
+
+.pop{position:fixed;font-weight:700;color:var(--petrol);font-size:1.3rem;pointer-events:none;z-index:50;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-55px);opacity:0}}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .sentence{font-size:1.15rem}
+  .opt{font-size:1rem;padding:10px 8px}
+  .opt .k{display:none}
+  .rs{grid-template-columns:repeat(2,1fr)}
+  .task{padding:14px 14px 12px}
+}
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubbles"></div>
+<div class="wrap">
+
+  <!-- START -->
+  <section id="start" class="screen active">
+    <div class="head">
+      <h1>Rechtschreib-Meisterschaft</h1>
+      <p>Die echten Stolpersteine der deutschen Rechtschreibung – dort, wo auch gute Schreiber ins Grübeln kommen.</p>
+    </div>
+    <div class="grid" id="discGrid"></div>
+    <div class="settings">
+      <div class="toggle" id="modeToggle">
+        <button data-m="auto">sofort weiter</button>
+        <button data-m="manual">erst Erklärung, dann Weiter</button>
+      </div>
+      <button class="iconbtn" id="soundBtn" onclick="toggleSound()">🔇 Ton aus</button>
+    </div>
+  </section>
+
+  <!-- SPIEL -->
+  <section id="game" class="screen">
+    <div class="bar">
+      <span class="tag" id="gTag">Disziplin</span>
+      <span class="stat">Punkte <b id="gPts">0</b></span>
+      <span class="stat">Serie <b id="gStreak">0</b></span>
+      <span class="stat"><b id="gDone">0</b> / <b id="gTotal">0</b></span>
+      <span class="spacer"></span>
+      <div class="toggle" id="modeToggle2">
+        <button data-m="auto">sofort weiter</button>
+        <button data-m="manual">Erklärung + Weiter</button>
+      </div>
+    </div>
+    <div class="prog"><i id="gProg"></i></div>
+    <div class="task">
+      <div class="kicker" id="gKicker">Welche Schreibweise ist richtig?</div>
+      <div class="sentence" id="gSentence"></div>
+      <div class="opts" id="gOpts"></div>
+      <div class="fb empty" id="gFb"></div>
+      <div class="timer" id="gTimer"></div>
+      <div class="ctrl">
+        <button class="btn" onclick="toMenu()">Übersicht</button>
+        <button class="btn" onclick="finish()">Runde beenden</button>
+        <button class="btn main" id="gNext" onclick="next()" disabled>Weiter ⏎</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ERGEBNIS -->
+  <section id="result" class="screen">
+    <div class="res">
+      <h2 id="rTitle">Runde geschafft</h2>
+      <div class="rs">
+        <div><small>Punkte</small><b id="rPts">0</b></div>
+        <div><small>Treffsicherheit</small><b id="rAcc">0%</b></div>
+        <div><small>Beste Serie</small><b id="rStreak">0</b></div>
+        <div><small>Zeit</small><b id="rTime">0:00</b></div>
+      </div>
+      <div class="record" id="rRecord"></div>
+      <div class="miss" id="rMiss"></div>
+      <div class="ctrl">
+        <button class="btn main" onclick="start(state.key)">Noch einmal</button>
+        <button class="btn" onclick="toMenu()">Zur Übersicht</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================
+   DATEN – Format: [Satz mit ___, "richtig|falsch|falsch", Erklärung]
+   Die richtige Lösung steht in den Daten zuerst und wird beim
+   Anzeigen jedes Mal neu gemischt.
+   ============================================================ */
+const D = {
+gk:{name:"Groß oder klein?",desc:"im Allgemeinen, des Weiteren, die beiden, das Gleiche, ernst/Ernst",c:"#3d5a80",
+tip:"Ist es hier ein Nomen? Achte auf Begleiter wie das, beim, im, des, etwas, nichts, alles, sein – und darauf, ob es ein Zahlwort, Adverb oder Teil einer festen Wendung ist.",
+items:[
+["Er hat uns leider ___ erzählt.","nichts Neues|nichts neues","Nach nichts, etwas, viel, alles wird das Adjektiv zum Nomen → groß."],
+["Wir treffen uns ___ vor dem Kino.","heute Abend|heute abend","Nach heute, gestern, morgen ist die Tageszeit ein Nomen → heute Abend."],
+["Er trainiert ___ im Hallenbad.","dienstags|Dienstags","Mit -s am Ende ein Adverb (wann?) → klein. Aber: am Dienstag."],
+["Wir sehen uns am ___.","Freitagabend|Freitag Abend|freitagabend","Wochentag + Tageszeit nach „am“ → ein Nomen, zusammen und groß."],
+["___ wachte er viel früher auf als sonst.","Eines Morgens|Eines morgens","„eines Morgens“ – Nomen im Genitiv → groß. Aber: morgens (Adverb)."],
+["Bei der Schularbeit hat er sein ___ gegeben.","Bestes|bestes","„sein“ ist ein Begleiter → nominalisiert, groß."],
+["Diese Lösung gefällt mir ___.","am besten|am Besten","Superlativ mit „am“ (Frage: wie?) → klein."],
+["Er bestellt genau das ___ wie ich.","Gleiche|gleiche","„das Gleiche“ ist nominalisiert → groß."],
+["Die ___ haben das Turnier gewonnen.","beiden|Beiden","Zahlwörter wie beide, viele, wenige bleiben klein – auch mit Artikel."],
+["Die ___ waren schon nach Hause gegangen.","meisten|Meisten","„die meisten“ – Zahlwort → klein, trotz Artikel."],
+["Es tut mir wirklich ___.","leid|Leid","„leidtun“ → klein. Groß nur als Nomen: großes Leid."],
+["Wir haben noch ___ Minuten Zeit.","ein paar|ein Paar","„ein paar“ = einige → klein. „ein Paar“ = zwei Zusammengehörige."],
+["Die Lehrerin sagt: „Nehmt bitte ___ Hefte heraus!“","eure|Eure","Nur die Höflichkeitsform (Sie, Ihr) ist groß. ihr/euer bleibt klein."],
+["Haben Sie ___ Heft schon abgegeben?","Ihr|ihr","Besitzwort der Höflichkeitsform → groß."],
+["Am Ende war wieder er an allem ___.","schuld|Schuld","„schuld sein“ → klein. Groß: Schuld haben, die Schuld geben."],
+["Gib mir bitte ___, wenn du ankommst.","Bescheid|bescheid","„der Bescheid“ ist ein Nomen → groß."],
+["Er nimmt die Sache sehr ___.","ernst|Ernst","„ernst nehmen“ – Adjektiv (wie?) → klein."],
+["Jetzt macht er ___ mit seinem Plan.","Ernst|ernst","„Ernst machen“ – hier ist Ernst ein Nomen → groß."],
+["Im ___ ist er sehr pünktlich.","Allgemeinen|allgemeinen","„im Allgemeinen“ – nominalisiert → groß."],
+["Des ___ fehlen noch zwei Bücher.","Weiteren|weiteren","„des Weiteren“ – Artikel + Adjektiv → groß."],
+["Danke schon im ___!","Voraus|voraus","„im Voraus“ → groß."],
+["Im ___ erkläre ich die Spielregeln.","Folgenden|folgenden","„im Folgenden“ → groß."],
+["Er schreibt den Aufsatz noch einmal ins ___.","Reine|reine","„ins Reine schreiben“ → groß."],
+["Bei einem Unfall muss man ___ leisten.","Erste Hilfe|erste Hilfe","Feste Verbindung mit eigener Bedeutung → groß."],
+["___ von uns muss mithelfen.","Jeder Einzelne|Jeder einzelne","„jeder Einzelne“ → groß."],
+["Im ___ war der Ausflug gelungen.","Großen und Ganzen|großen und ganzen","Feste Wendung mit „im“ → beide groß."],
+["Beim ___ hat er sich den Knöchel verstaucht.","Fußballspielen|Fußball spielen|fußballspielen","„beim“ macht die Wortgruppe zum Nomen → zusammen und groß."],
+["Er hat ___ versucht, aber nichts half.","alles Mögliche|alles mögliche","Nach „alles“ nominalisiert → groß."],
+["Als ___ räumen wir die Bücher weg.","Letztes|letztes","„als Letztes“ → groß."]
+]},
+
+gz:{name:"Zusammen oder getrennt?",desc:"x-mal, umso, zuliebe, Schifffahrt, Brennnessel",c:"#1f6f78",
+tip:"Ein Wort mit eigener Bedeutung oder eine Wortgruppe? Bei Zusammensetzungen: Treffen drei gleiche Buchstaben aufeinander, bleiben alle drei stehen.",
+items:[
+["Er verpasst ___ den Bus.","jedes Mal|jedesmal","„Mal“ ist hier ein Nomen mit Begleiter → getrennt und groß."],
+["Er hat es schon ___ versucht.","x-mal|x mal|xmal","Mit Buchstabe oder Ziffer: Bindestrich – x-mal, 3-mal."],
+["Heuer war ich zum ___ in Paris.","ersten Mal|ersten mal|erstenmal","„zum ersten Mal“ – Mal ist Nomen → getrennt, groß."],
+["___ kostet die Eintrittskarte?","Wie viel|Wieviel","„wie viel“ wird immer getrennt geschrieben."],
+["___ ist sie auf Urlaub in Italien.","Zurzeit|Zur Zeit","„zurzeit“ = momentan → ein Wort."],
+["___ der Römer führte hier eine Straße vorbei.","Zur Zeit|Zurzeit","„zur Zeit der Römer“ = in der Epoche → getrennt."],
+["Am Wochenende wollen wir am Donaukanal ___.","Rad fahren|radfahren|Radfahren","Nomen + Verb: Rad fahren (ich fahre Rad)."],
+["Hast du ___ gehört?","irgendetwas|irgend etwas","Mit „irgend-“ immer ein Wort."],
+["___ ich weiß, beginnt der Test um acht.","Soviel|So viel","Als Bindewort (= soweit) → zusammen."],
+["Er hat ___ gegessen, dass ihm schlecht wurde.","so viel|soviel","Mengenangabe (so viel wie) → getrennt."],
+["Je mehr er übt, ___ sicherer wird er.","umso|um so","„umso“ wird zusammengeschrieben."],
+["Er sollte lernen, ___ hat er gespielt.","stattdessen|statt dessen","Ein Wort – wie trotzdem, außerdem."],
+["Beim Turnier möchte ich unbedingt ___.","dabei sein|dabeisein","Verbindungen mit „sein“ immer getrennt."],
+["Seiner Oma ___ ist er mitgekommen.","zuliebe|zu Liebe","„zuliebe“ ist ein Wort."],
+["Der Film ist gleich ___.","zu Ende|zuende","„zu Ende“ – Präposition + Nomen → getrennt."],
+["Ein Passant kam ihr sofort ___.","zu Hilfe|zuhilfe","„zu Hilfe kommen“ → getrennt."],
+["Wir müssen uns mit dem Thema genauer ___.","auseinandersetzen|auseinander setzen","„auseinandersetzen“ (= beschäftigen) → zusammen."],
+["Der Weg führt steil ___.","bergauf|Berg auf","Ein Adverb → zusammen, klein."],
+["Ein ___ hat den Wettbewerb gewonnen.","12-Jähriger|12-jähriger|12jähriger","Ziffer + Bindestrich; als Nomen groß."],
+["Sie ist eine ___ Schülerin.","12-jährige|12-Jährige|12jährige","Adjektiv vor „Schülerin“ → klein, mit Bindestrich."],
+["Am Wegrand wachsen ___.","Brennnesseln|Brennesseln","brennen + Nessel: alle drei n bleiben."],
+["Die ___ auf der Donau ruht im Winter.","Schifffahrt|Schiffahrt","Schiff + Fahrt: drei f."],
+["Im Auto leuchtet die ___ für den Tank.","Kontrollleuchte|Kontrolleuchte","Kontroll + Leuchte: drei l."],
+["Sie träumt davon, ___ zu werden.","Balletttänzerin|Ballettänzerin","Ballett + Tänzerin: drei t."],
+["Er zieht einen ___ unter die Sache.","Schlussstrich|Schlusstrich","Schluss + Strich: drei s."],
+["___ hat er weitergemacht.","Nichtsdestotrotz|Nichts desto trotz","Ein einziges Wort."]
+]},
+
+dd:{name:"das, dass oder was?",desc:"die Fallen nach „ich glaube“, „sie meinte“, „alles“, „das Schönste“",c:"#6b4f7a",
+tip:"Probe: Lässt sich „dies“, „dieses“ oder „welches“ einsetzen? Dann „das“. Achte auf das Verb: An zweiter Stelle → oft Hauptsatz mit „das“; am Ende → oft „dass“. Nach alles, nichts, etwas und nach einem Superlativ heißt es „was“.",
+items:[
+["Das Buch, ___ du mir geliehen hast, ist spannend.","das|dass","Relativpronomen: „welches du mir geliehen hast“."],
+["Ich hoffe, ___ du morgen kommst.","dass|das","Bindewort, Nebensatz → dass."],
+["___ er gewonnen hat, wundert niemanden.","Dass|Das","Auch am Satzanfang kann ein dass-Satz stehen."],
+["___ hat er wirklich gut gemacht.","Das|Dass","„Dies hat er gut gemacht.“"],
+["Ich finde, ___ ist eine gute Idee.","das|dass","Falle! Hauptsatz mit Verb an 2. Stelle: „dies ist eine gute Idee“."],
+["Ich glaube, ___ war ein Fehler.","das|dass","Falle! „dies war ein Fehler“ → das."],
+["Ich glaube, ___ es ein Fehler war.","dass|das","Verb am Ende, keine Ersatzprobe → dass."],
+["Er hat gesagt, ___ Fenster sei offen gewesen.","das|dass","Falle! „das Fenster“ – hier ist es der Artikel."],
+["Sie meinte, ___ sei nicht so schlimm.","das|dass","Indirekte Rede mit Verb an 2. Stelle: „dies sei nicht so schlimm“."],
+["Das Wichtigste ist, ___ du ruhig bleibst.","dass|das","Bindewort, Nebensatz → dass."],
+["Es ist wichtig, ___ man einander zuhört.","dass|das","Bindewort → dass."],
+["Das Problem, ___ uns beschäftigt, ist neu.","das|dass","„welches uns beschäftigt“."],
+["Er war so müde, ___ er sofort einschlief.","dass|das","„so …, dass“ → Folge."],
+["Ich kenne das Lied, ___ gerade im Radio läuft.","das|dass","„welches gerade läuft“."],
+["Sie fragt, ob ___ wirklich stimmt.","das|dass","„ob dies stimmt“."],
+["Kaum zu glauben, ___ schon wieder Dezember ist.","dass|das","Bindewort → dass."],
+["Das Ergebnis zeigt, ___ wir besser geworden sind.","dass|das","Bindewort → dass."],
+["Ohne ___ er es merkte, war der Bus schon weg.","dass|das","„ohne dass“ ist ein Bindewort."],
+["Wir üben, damit ___ beim Test klappt.","das|dass","„damit dies klappt“ – „das“ ist Subjekt."],
+["Glaubst du, ___ er die Wahrheit sagt?","dass|das","Nebensatz, Verb am Ende → dass."],
+["Er weiß, ___ er das schaffen kann.","dass|das","Das erste leitet den Nebensatz ein → dass."]
+]},
+
+hom:{name:"Gleich klingend, anders geschrieben",desc:"erwidern, widerspiegeln, tödlich, Lerche/Lärche, Urgroßeltern",c:"#8a5a6e",
+tip:"Gleicher Klang, andere Bedeutung. Welche Bedeutung passt hier – und zu welcher Wortfamilie gehört sie?",
+items:[
+["___ wann wohnst du in Wien?","Seit|Seid","„seit“ = Zeitangabe. „seid“ = ihr seid."],
+["Ihr ___ heute aber früh dran!","seid|seit","Form von sein: ihr seid."],
+["Sie ___ der Lehrerin höflich.","widerspricht|wiederspricht","„wider“ = gegen."],
+["Auf seine Frage ___ sie kein Wort.","erwiderte|erwiederte","„erwidern“ = antworten, gehört zu „wider“ (dagegen)."],
+["Sein Fleiß spiegelt sich im Ergebnis ___.","wider|wieder","„widerspiegeln“ – zurückwerfen wie ein Spiegel → wider."],
+["Morgen gibt es eine ___ der Vokabeln.","Wiederholung|Widerholung","„wieder“ = noch einmal → Wiederholung."],
+["Nach dem Lauf war er ___.","todmüde|totmüde","Verstärkende Adjektive mit Tod: todmüde, todernst, todsicher."],
+["Bei dem Film haben wir uns fast ___.","totgelacht|todgelacht","Verben mit tot: totlachen, totschweigen."],
+["Bei Gefahr stellt sich der Käfer ___.","tot|tod","„sich tot stellen“ – Adjektiv tot."],
+["Der Biss dieser Schlange kann ___ sein.","tödlich|tötlich","Kommt vom Nomen Tod → d."],
+["Sie schreibt in einem eleganten ___.","Stil|Stiel","„Stil“ = Art und Weise."],
+["Die Rose hat einen langen ___.","Stiel|Stil","„Stiel“ = Stängel, Griff."],
+["Er machte eine finstere ___.","Miene|Mine","„Miene“ = Gesichtsausdruck."],
+["Der Bleistift braucht eine neue ___.","Mine|Miene","„Mine“ = Einlage im Stift."],
+["Ihr zuckt nervös das ___.","Augenlid|Augenlied","„Lid“ = Augendeckel."],
+["Die Gitarre hat sechs ___.","Saiten|Seiten","„Saite“ = gespannter Faden am Instrument."],
+["In der Mühle wird das Korn ___.","gemahlen|gemalen","„mahlen“ = zerkleinern."],
+["Er kauft beim Bäcker einen ___ Brot.","Laib|Leib","„Laib“ = ganzes Brot. „Leib“ = Körper."],
+["___ ins Kino zu gehen, trainiert er.","Statt|Stadt","„statt“ = anstelle von."],
+["Sie ___ den Text in drei Sätzen zusammen.","fasst|fast","fassen → sie fasst."],
+["Sie ___ Mathematik an einem Gymnasium.","lehrt|leert","„lehren“ = unterrichten."],
+["Er ___ den Mistkübel aus.","leert|lehrt","„leeren“ = leer machen."],
+["Er macht eine ___ als Tischler.","Lehre|Leere","„Lehre“ = Ausbildung."],
+["Er hat sich beim Laufen die ___ verletzt.","Ferse|Verse","„Ferse“ = Teil des Fußes."],
+["Das ___ lebt bei seinen Großeltern.","Waisenkind|Weisenkind","„Waise“ = Kind ohne Eltern."],
+["Das festliche ___ dauerte zwei Stunden.","Mahl|Mal","„Mahl“ = Essen (Mahlzeit)."],
+["Hoch über dem Feld singt eine ___.","Lerche|Lärche","„Lerche“ = Singvogel."],
+["Die ___ verliert im Herbst ihre Nadeln.","Lärche|Lerche","„Lärche“ = Nadelbaum."],
+["Er hat ein Loch in der ___.","Schuhsohle|Schuhsole","„Sohle“ = Unterseite des Schuhs. „Sole“ = Salzwasser."],
+["Meine ___ wurden vor über hundert Jahren geboren.","Urgroßeltern|Uhrgroßeltern","„Ur-“ = ursprünglich, ganz alt – nichts mit der Uhr."]
+]},
+
+s:{name:"s, ss oder ß?",desc:"Missverständnis, Ausmaß, du reist/reißt, hasst/hast",c:"#4c6a92",
+tip:"Langer Vokal oder Zwielaut (au, ei, eu) → ß. Kurzer Vokal → ss. Bei Verben ändert sich die Schreibung mit der Form: gießen – goss.",
+items:[
+["Sie ___ gestern die Blumen.","goss|goß","gießen (lang → ß), aber goss (kurz → ss)."],
+["Der Hund hat ihn ins Bein ___.","gebissen|gebißen","beißen, aber gebissen (kurzes i → ss)."],
+["Sie ___ ihn nicht allein gehen.","ließ|liess|lies","lassen → ließ (langes ie → ß). „lies“ ist die Befehlsform von lesen."],
+["___ den Text bitte laut vor!","Lies|Ließ","Befehlsform von lesen: lies! (wie gib! nimm!)"],
+["Wohin ___ du im Sommer?","reist|reißt","reisen (Reise) → du reist."],
+["Pass auf, dass du den Zettel nicht ___!","zerreißt|zerreist","reißen (ei → ß) → du zerreißt."],
+["Warum ___ du Brokkoli so sehr?","hasst|hast","hassen → du hasst. „hast“ kommt von haben."],
+["Er ___ gerade einen Apfel.","isst|ist","essen → er isst. „ist“ kommt von sein."],
+["Das war ___ ein Witz.","bloß|bloss|blos","Langes o → ß."],
+["Das ___ des Schadens war riesig.","Ausmaß|Ausmass","Maß – langes a → ß."],
+["Das war nur ein ___.","Missverständnis|Mißverständnis|Missverständniss","miss- immer mit ss; -nis in der Einzahl mit einem s."],
+["Am Ende einigen sie sich auf einen ___.","Kompromiss|Kompromiß|Kompromis","Kurzes i → ss."],
+["Ich habe ein ___ Hunger.","bisschen|bißchen|bischen","Kurzes i → ss."],
+["Am ___ der Geschichte wird alles klar.","Schluss|Schluß","Kurzes u → ss (obwohl verwandt mit schließen)."],
+["Er trainiert dreimal pro Woche im ___.","Fitnessstudio|Fitnesstudio","Fitness + Studio: drei s bleiben."],
+["Das ___ der Umfrage ist eindeutig.","Ergebnis|Ergebniss","-nis in der Einzahl mit einem s."],
+["Die ___ der Umfragen sind eindeutig.","Ergebnisse|Ergebnise","In der Mehrzahl: -nisse."],
+["Er hat sehr gute ___ in Geschichte.","Kenntnisse|Kentnisse","kennen (nn) + -nisse."],
+["Die ___ der Linie 13A sind heute voll.","Busse|Buße","der Bus – die Busse."],
+["Er ___ sich nicht beirren.","lässt|läßt|läst","Kurzes ä → ss."],
+["Das Wasser ___ langsam ins Tal.","fließt|fliest","Langes ie → ß, s der Endung -t dazu."],
+["Sie ___ die Antwort genau.","weiß|weis","Zwielaut ei → ß."]
+]},
+
+v:{name:"Dehnung: h, ie, aa – oder nicht?",desc:"allmählich, selig, Säle, Bötchen, Märchen, Rohheit",c:"#3e7d87",
+tip:"Hat die Grundform ein h, bleibt es erhalten. Doppelvokale (aa, oo) werden beim Umlaut nie verdoppelt. Fremdwörter haben oft nur ein i.",
+items:[
+["Die ___ in der Fabrik läuft Tag und Nacht.","Maschine|Maschiene","Fremdwort → nur i, trotz langem Laut."],
+["Die ___ meines Handys ist leer.","Batterie|Baterie","Doppel-t; Endung -ie wie Energie."],
+["Sie ___ uns diesen Film.","empfiehlt|empfielt","empfehlen hat ein h → bleibt: empfiehlt."],
+["Wer ___ mein Pausenbrot?","stiehlt|stielt","stehlen → stiehlt."],
+["Er ___ mir das Buch zurück.","gibt|giebt","„gibt“ – trotz langem i ohne e."],
+["Er wohnt ___ gleich ums Eck.","nämlich|nähmlich","Kommt von Name → kein h."],
+["Heute ist es ___ kalt.","ziemlich|ziehmlich","ie, aber kein h."],
+["___ wurde es dunkel.","Allmählich|Allmälich","„allmählich“ – mit h."],
+["Es waren ___ zwanzig Leute da.","ungefähr|ungefär","„ungefähr“ – mit h."],
+["Der Hund ist sein treuer ___.","Gefährte|Gefärte","Kommt von fahren → h bleibt."],
+["Die Bären überwintern in einer ___.","Höhle|Hölle|Höle","Kommt von hohl → h bleibt, langes ö."],
+["Die Großmutter erzählt ein ___.","Märchen|Mährchen","„Märchen“ – kein h (von Mär = Kunde)."],
+["Das Baby schläft ___.","selig|seelig","Kommt nicht von „Seele“ → nur ein e."],
+["Die ___ im Schloss sind festlich geschmückt.","Säle|Sääle|Sähle","der Saal – die Säle: Umlaut wird nie verdoppelt."],
+["Wir fahren mit dem ___ über den Teich.","Bötchen|Bootchen|Böötchen","Boot → Bötchen: aus oo wird ein einfaches ö."],
+["Auf der Bank sitzt ein verliebtes ___.","Pärchen|Paarchen","Paar → Pärchen: einfaches ä."],
+["Unter der Lupe sieht man jedes ___.","Härchen|Häärchen|Haarchen","Haar → Härchen: einfaches ä."],
+["Der Zaun ist aus ___.","Draht|Drat","„Draht“ – mit h."],
+["Der Stoff fühlt sich ___ an.","rau|rauh","Alle Wörter auf -au ohne h: blau, grau, rau."],
+["Im Tiergarten hüpft ein ___.","Känguru|Känguruh","Ohne h am Ende."],
+["Seine ___ gegenüber Tieren schockierte alle.","Rohheit|Roheit","roh + -heit → beide h bleiben."],
+["Die Königin wurde mit „Ihre ___“ angesprochen.","Hoheit|Hohheit","Ausnahme! Nur ein h."],
+["Kannst du ___ beim Tragen helfen?","ihm|im","„ihm“ = Fürwort. „im“ = in dem."],
+["In der ___ hilft Zusammenhalt.","Krise|Kriese","Fremdwort → nur i."],
+["Die bestellte ___ wird morgen geliefert.","Ware|Wahre","„Ware“ ohne h. „wahr“ = richtig."]
+]},
+
+abl:{name:"Wortfamilie & Ableitung",desc:"Entgelt, unentgeltlich, versehentlich, Papst, hübsch, Pfirsich",c:"#7a5a8a",
+tip:"Suche das verwandte Wort (Stange → Stängel) oder verlängere es, um den Endlaut zu hören (Käfige, Jagden). Ent- ist eine Vorsilbe, end- kommt von Ende.",
+items:[
+["Die Sonnenblume hat einen dicken ___.","Stängel|Stengel","Kommt von Stange → ä."],
+["Bitte ___ die Seiten deines Hefts.","nummeriere|numeriere","Kommt von Nummer → mm."],
+["Der Ball war perfekt ___.","platziert|plaziert","Kommt von Platz → tz."],
+["Danke für den guten ___!","Tipp|Tip","Kommt von tippen → pp."],
+["Kurz vor Linz machte der Zug einen ___.","Stopp|Stop","Das Nomen heißt Stopp (stoppen)."],
+["Beim Tennis gelingt ihm ein ___.","Ass|As","Kurzes a → ss: das Ass."],
+["Er ist ein liebenswerter ___.","Tollpatsch|Tolpatsch","Kommt von toll → ll."],
+["Sie bedankte sich ___.","überschwänglich|überschwenglich","Kommt von Überschwang → ä."],
+["Er muss sich dringend die Nase ___.","schnäuzen|schneuzen","Kommt von Schnauze → äu."],
+["Im Geschichtsbuch liest er über die ___ des Mittelalters.","Gräuel|Greuel","Kommt von Grauen → äu."],
+["Mit einem ___ Glück schaffen wir es.","Quäntchen|Quentchen","Kommt von Quantum → ä."],
+["Halte dich am ___ fest!","Geländer|Gelender","Gehört zu „Land/Gelände“ → ä."],
+["Die ___ zu Ungarn liegt im Burgenland.","Grenze|Gränze","Kein verwandtes Wort mit a → e."],
+["Er will sich für die Niederlage ___.","rächen|rechen","Kommt von Rache → ä."],
+["Das alte ___ wird renoviert.","Gebäude|Gebeude","Kommt von bauen → äu."],
+["Meine ___ kommen zum Elternsprechtag.","Eltern|Ältern","Ausnahme: trotz „alt“ mit E."],
+["Das Spiel ist ___ verloren.","endgültig|entgültig","Kommt von Ende → end-."],
+["Er kommt ___ pünktlich.","hoffentlich|hoffendlich","-entlich wie eigentlich, wesentlich."],
+["___ wollte ich früher gehen.","Eigentlich|Eigendlich","eigen + t + lich → -entlich."],
+["Er hat ___ das falsche Heft eingepackt.","versehentlich|versehendlich","-entlich, nicht von Ende."],
+["Für das Rasenmähen bekommt er ein kleines ___.","Entgelt|Endgeld|Entgeld","Vorsilbe ent- + gelten → Entgelt."],
+["Sie hilft im Verein ___ mit.","unentgeltlich|unendgeltlich","Von Entgelt → ent-, mit t."],
+["Wir spazieren den Fluss ___.","entlang|endlang","Vorsilbe ent-."],
+["Die Reise war ein echtes ___.","Abenteuer|Abendteuer","Hat nichts mit „Abend“ zu tun."],
+["Die ___ dauerte bis zum Abend.","Jagd|Jagt","Nomen: die Jagd, die Jagden → d."],
+["Die Katze ___ den Schmetterling.","jagt|jagd","Verb: jagen → sie jagt."],
+["Der ___ formt das glühende Eisen.","Schmied|Schmiet","Verlängern: die Schmiede → d."],
+["Der ___ lebt im Vatikan.","Papst|Pabst","„Papst“ – mit p."],
+["Das ist ein sehr ___ Kleid.","hübsches|hüpsches","„hübsch“ – mit b."],
+["Zum Mittagessen gibt es ___.","Erbsen|Erpsen","„Erbse“ – mit b."],
+["Der Vogel sitzt im ___.","Käfig|Käfich","Verlängern: die Käfige → g."],
+["Auf dem Boden liegt ein bunter ___.","Teppich|Teppig","Verlängern: die Teppiche → ch."],
+["In die Marinade kommt ein Schuss ___.","Essig|Essich","Verlängern: die Essige → g."],
+["Am liebsten isst sie einen reifen ___.","Pfirsich|Pfirsig","Verlängern: die Pfirsiche → ch."],
+["Die Jacke kostet ___ Euro.","dreißig|dreisig","Zwielaut ei → ß."],
+["Er ___ das Glas ganz vorsichtig.","hält|hällt","halten → er hält: nur ein l."],
+["Er ___ seine Freunde zur Feier ein.","lädt|läd","laden → er lädt: d + t."]
+]},
+
+fw:{name:"Fremdwörter & Fachbegriffe",desc:"Reflexion, Ressource, Reparatur, Detektiv, Museen, Silhouette",c:"#5a4f86",
+tip:"Fremdwörter behalten oft die Schreibung ihrer Herkunft: th, ph, rh, y, x. Denk an verwandte Wörter derselben Familie.",
+items:[
+["Im Satz „Der Chor singt“ ist „singt“ das ___.","Prädikat|Predikat|Prädikad","Lateinisch praedicatum → ä, am Ende t."],
+["„Auf“, „unter“ und „neben“ sind ___.","Präpositionen|Prepositionen","ä wie in Präsident."],
+["In „Ich sehe den Hund“ steht „den Hund“ im ___.","Akkusativ|Akusativ","Doppel-k."],
+["In „das rote Auto“ ist „rote“ ein ___.","Attribut|Atribut","Doppel-t."],
+["Das Lied hat einen mitreißenden ___.","Rhythmus|Rythmus|Rhytmus","Zweimal h: Rh-y-th-mus."],
+["Ein Handy mit Kamera ist heute ___.","Standard|Standart","Endet auf d – ein Klassiker unter den Fehlern."],
+["Das Fahrrad muss zur ___.","Reparatur|Reperatur","Von reparieren: Re-pa-ra-tur."],
+["Nach dem Projekt folgt eine kurze ___.","Reflexion|Reflektion","Trotz „reflektieren“: Reflexion mit x."],
+["Wasser ist eine kostbare ___.","Ressource|Resource|Ressurce","Französisch: Doppel-s, -ource."],
+["Schreib die ___ deutlich auf das Kuvert.","Adresse|Addresse|Adrese","Ein d, Doppel-s (englisch: address!)."],
+["Im Prater fahren wir mit dem ___.","Karussell|Karussel|Karrussell","Ein r, Doppel-s, Doppel-l."],
+["Ein ___ umkreist die Erde.","Satellit|Sattelit|Satelit","Ein t, Doppel-l: Sa-tel-lit."],
+["Er hat viele verschiedene ___.","Hobbys|Hobbies","Englische Wörter auf -y: im Deutschen nur -s."],
+["Am Wochenende gibt es gleich zwei ___.","Partys|Parties","Deutsche Mehrzahl: Partys."],
+["In Wien gibt es viele ___.","Gymnasien|Gymnasiums","Lateinische Mehrzahl: Gymnasien."],
+["Im Museumsquartier stehen gleich mehrere ___.","Museen|Museums","Mehrzahl: Museen."],
+["Der neue Lehrer ist sehr ___.","sympathisch|symphatisch|sympatisch","Sym-pa-thisch."],
+["Wir leihen Bücher in der ___ aus.","Bibliothek|Bibliotek","-thek wie Apotheke."],
+["In der Klasse herrscht eine gute ___.","Atmosphäre|Athmosphäre","h nur nach dem p."],
+["Nach dem Film gibt es eine ___.","Diskussion|Diskusion","Doppel-s vor -ion."],
+["Das Thema ist wirklich ___.","interessant|interresant","Ein r, Doppel-s: Interesse."],
+["Die Post bringt ein ___.","Paket|Packet","Trotz „packen“: einfaches k."],
+["Sie gewinnt eine ___ beim Schwimmen.","Medaille|Medallie","Französisch: -aille."],
+["Im Schlosspark gibt es ein ___ aus Hecken.","Labyrinth|Labyrint|Labirinth","y in der Mitte, th am Ende."],
+["Er macht ___ als Fußballer.","Karriere|Kariere","Doppel-r."],
+["Die Hauptfigur hat einen schwierigen ___.","Charakter|Karakter|Charackter","Ch am Anfang, einfaches k."],
+["Das deutsche ___ hat 26 Buchstaben.","Alphabet|Alphabeth","ph in der Mitte, am Ende nur t."],
+["Zum Kuchen gibt es Kompott aus ___.","Rhabarber|Rabarber","Rh am Anfang."],
+["Im Abendlicht sieht man nur die ___ der Berge.","Silhouette|Silouette|Silhuette","Französisch: h nach l, -ouette."],
+["Der ___ glüht in der Sommerhitze.","Asphalt|Asfalt","Griechisch: ph."],
+["Ein ___ plant das Schulfest.","Komitee|Kommitee|Komittee","Ein m, ein t, Doppel-e."],
+["Für das Zeichnen brauchst du ein ___.","Lineal|Linial","Von Linie: Li-ne-al."],
+["Wer ist der beste ___ für die Wahl?","Kandidat|Kanditat","d – t: Kan-di-dat."],
+["Der ___ sucht nach Spuren.","Detektiv|Dedektiv|Detektif","Von detektieren: t – t, Endung -iv."],
+["Ihre Tante arbeitet als ___.","Ingenieurin|Ingeneurin","Französisch: Ingen-ieur."]
+]}
+};
+
+
+const ADD = {
+gk:[
+["Wir wünschen dir alles ___!","Gute|gute","Nach „alles“ nominalisiert → groß."],
+["Er hat etwas sehr ___ entdeckt.","Interessantes|interessantes","Nach „etwas“ nominalisiert → groß."],
+["Sie hat im Urlaub viel ___ erlebt.","Schönes|schönes","Nach „viel“ nominalisiert → groß."],
+["Heute ___ hat es geschneit.","Nacht|nacht","Tageszeit nach heute → Nomen, groß."],
+["Wir sprechen uns morgen ___.","Nachmittag|nachmittag","Tageszeit nach morgen → groß."],
+["Sie kommt meistens erst ___ nach Hause.","spätabends|Spätabends|spät Abends","Adverb mit -s → zusammen und klein."],
+["Er wartet schon seit ___ Tagen auf Antwort.","vielen|Vielen","„viel“ ist ein Zahlwort → klein."],
+["Der ___ Abend ist für viele der schönste Tag im Jahr.","Heilige|heilige","Feste Benennung eines Feiertags → groß."],
+["Nach dem Sturm hilft das ___ Kreuz.","Rote|rote","Name einer Organisation → groß."],
+["___ ist Silber, Schweigen ist Gold.","Reden|reden","Nominalisiertes Verb als Subjekt → groß."],
+["Zum ___ ist es heute zu kalt.","Baden|baden","„zum“ = zu dem → nominalisiert, groß."],
+["Im ___ hätte er anders entschieden.","Nachhinein|nachhinein","„im Nachhinein“ → groß."],
+["Trotz aller Vorschläge bleibt er beim ___.","Alten|alten","„beim Alten bleiben“ → groß."],
+["Er erklärt es jetzt zum ___ Mal.","x-ten|X-ten|xten","„zum x-ten Mal“: x klein, mit Bindestrich."]
+],
+gz:[
+["Er hat sein Handy ___ verloren.","irgendwann|irgend wann","„irgend-“ + Fragewort → zusammen."],
+["Die beiden haben sich ___ verliebt.","ineinander|in einander","Wörter mit -einander → zusammen."],
+["Die Kinder spielen friedlich ___.","miteinander|mit einander","-einander → zusammen."],
+["Wir haben ___ auf den Bus gewartet.","stundenlang|Stunden lang","Ein Adjektiv → zusammen, klein."],
+["Er war ___ krank.","wochenlang|Wochen lang","Ein Adjektiv → zusammen, klein."],
+["Das war ___ so schlimm.","gar nicht|garnicht","„gar nicht“ wird immer getrennt geschrieben."],
+["Er steht ___ früh auf.","viel zu|vielzu","„viel zu“ → getrennt."],
+["In Brasilien beginnt bald die ___.","Kaffeeernte|Kaffeernte","Kaffee + Ernte: drei e."],
+["Im Zoo schwimmt ein ___.","Seeelefant|Seelefant","See + Elefant: drei e."],
+["Am Ärmel hängt ein kleiner ___.","Stofffetzen|Stoffetzen","Stoff + Fetzen: drei f."],
+["Nach langem ___ fand er die Lösung.","Hin und Her|hin und her|Hinundher","Hier ein Nomen („nach langem“) → groß und getrennt."],
+["Der Hund läuft im Garten ___.","hin und her|Hin und Her","Hier Adverbien (wie läuft er?) → klein."]
+],
+dd:[
+["Ich hoffe, ___ das klappt.","dass|das","Bindewort; das zweite „das“ ist „dies“."],
+["___ das stimmt, bezweifle ich.","Dass|Das","dass-Satz am Satzanfang."],
+["Er behauptet, ___ ihm niemand geholfen habe.","dass|das","Verb am Ende → dass."],
+["Das ist genau das, ___ ich gemeint habe.","was|das|dass","Nach dem hinweisenden „das“ → was."],
+["Alles, ___ er sagt, stimmt.","was|das|dass","Nach alles, nichts, etwas → was."],
+["Das war das Schönste, ___ ich je gesehen habe.","was|das|dass","Nach einem nominalisierten Superlativ → was."],
+["Nichts, ___ er versucht, gelingt ihm heute.","was|das|dass","Nach nichts → was."],
+["Er hat mir ein Geschenk gegeben, ___ ich nie vergessen werde.","das|was|dass","Bezieht sich auf ein Nomen (das Geschenk) → das."],
+["Wir hatten Glück, ___ es nicht regnete.","dass|das","Bindewort → dass."],
+["Er war so nett, ___ Fenster zu öffnen.","das|dass","Artikel: das Fenster."],
+["Ich bin froh, ___ du da bist.","dass|das","Bindewort → dass."]
+],
+hom:[
+["Er hat ___ Erwarten gewonnen.","wider|wieder","„wider Erwarten“ = gegen die Erwartung."],
+["Das Pferd ist sehr ___.","widerspenstig|wiederspenstig","„wider“ = gegen."],
+["Im Saal war es ___.","totenstill|todenstill","Von „die Toten“ → t."],
+["Die ___ der Klassensprecherin ist am Montag.","Wahl|Wal","„Wahl“ (wählen)."],
+["Kannst du mir einen guten ___ geben?","Rat|Rad","„Rat“ = Ratschlag."],
+["Sie ___ ein Bild für ihre Oma.","malt|mahlt","„malen“ = mit Farbe."],
+["Auf diese ___ geht es schneller.","Weise|Waise","„Weise“ = Art."],
+["Der Apfel ___ vom Baum.","fiel|viel","„fallen“ → er fiel."],
+["Im Grammatikbuch lernt er die vier ___.","Fälle|Felle","„Fall“ → Fälle."],
+["Die Kühe stehen in den ___.","Ställen|Stellen","„Stall“ → Ställe."],
+["Ein riesiges ___ zog über die Berge.","Heer|Herr","„Heer“ = Armee."]
+],
+s:[
+["Er ___ die Tür hinter sich ab.","schloss|schloß|schlos","schließen, aber schloss (kurz)."],
+["Wir besichtigen ___ Schönbrunn.","Schloss|Schloß","Kurzes o → ss."],
+["Sie ___ jeden Abend ein Buch.","liest|ließt|liesst","lesen → sie liest (s des Stamms + t)."],
+["Er ___ gestern stundenlang am Schreibtisch.","saß|sass|sas","Langes a → ß."],
+["Sie ___ ihren Schlüssel zu Hause.","vergaß|vergass|vergas","Langes a → ß."],
+["Am Flughafen zeigt er seinen ___.","Pass|Paß|Pas","Kurzes a → ss."],
+["Im Keller steht ein altes ___.","Fass|Faß","Kurzes a → ss."],
+["In die Suppe kommen ___.","Grießnockerl|Griessnockerl|Griesnockerl","Langes ie → ß."],
+["Er ___ ihr den Ball zu.","schmeißt|schmeisst|schmeist","Zwielaut ei → ß."],
+["Er kommt ___ zu spät.","meistens|meißtens","„meist“ – s, kein ß."],
+["___ fehlt noch ein Heft.","Außerdem|Ausserdem","Zwielaut au → ß."],
+["Es ___ in Strömen.","gießt|giesst","Langes ie → ß."]
+],
+v:[
+["Er ___ dem Hund, sich zu setzen.","befiehlt|befielt","befehlen → befiehlt."],
+["Die ___ des Löwen ist prächtig.","Mähne|Mäne","„Mähne“ – mit h."],
+["Er stellt sich auf die ___.","Waage|Wage","„Waage“ – Doppel-a (wiegen)."],
+["Auf der Alm weidet das ___.","Vieh|Vie","„Vieh“ – mit h am Ende."],
+["Zum Frühstück trinkt er einen ___.","Kaffee|Kaffe|Kafee","Doppel-f und Doppel-e."],
+["Die ___ im Wald sind schon reif.","Beeren|Beren","„Beere“ – Doppel-e."],
+["Auf dem Feld blüht roter ___.","Mohn|Mon","„Mohn“ – mit h."],
+["Das war eine ___ Ausrede.","dämliche|dähmliche","„dämlich“ – kein h."],
+],
+abl:[
+["Diese Redewendung ist heute kaum noch ___.","gebräuchlich|gebreuchlich","Kommt von Brauch → äu."],
+["Der ___ schläft in der Wiege.","Säugling|Seugling","Kommt von saugen → äu."],
+["Auf dem Felsen steht eine ___.","Gämse|Gemse","Kommt von Gams → ä."],
+["Nach der Niederlage schaute er ___ drein.","belämmert|belemmert","Kommt von Lamm → ä, mm."],
+["Die Katze springt ___ auf den Zaun.","behände|behende","Kommt von Hand → ä."],
+["Zum Abendessen gibt es ___.","Hering|Häring","Kein verwandtes Wort mit a → e."],
+["Die Diskussion war ___.","endlos|entlos","Kommt von Ende → end-."],
+["Das Unwetter war ___.","entsetzlich|endsetzlich","Vorsilbe ent-."],
+["Das Gerät ist leider ___.","kaputt|kaput","Doppel-t."],
+["Die Schuhe sind ganz ___.","dreckig|dreckich","Verlängern: dreckige → g."],
+["Sie kauft am Markt frisches ___.","Obst|Opst","„Obst“ – mit b."],
+["Er ___ sich über die Note.","ärgert|ergert","„Ärger“ – ä."],
+["___ war er weg.","Plötzlich|Plözlich","Kurzes ö → tz."]
+],
+fw:[
+["Der ___ operiert am Herzen.","Chirurg|Chirug|Schirurg","Ch am Anfang, r vor dem g."],
+["In ___ schreiben wir morgen einen Test.","Mathematik|Mathemathik","Nur ein h: Ma-the-ma-tik."],
+["Unser Klassenvorstand schreibt einen langen ___.","Kommentar|Komentar","Doppel-m."],
+["Ohne ___ funktioniert kein Team.","Kommunikation|Komunikation","Doppel-m."],
+["Sein Großvater spielt ___.","Akkordeon|Akordeon","Doppel-k."],
+["Händewaschen gehört zur ___.","Hygiene|Hygene","y, dann -giene."],
+["Zur Pasta gibt es gebratene ___.","Zucchini|Zuccini","Italienisch: cch."],
+["Auf der Pizza sind ___.","Champignons|Schampignons|Champions","Französisch: Ch, -gnon."],
+["Die Firma hat starke ___.","Konkurrenz|Konkurenz","Doppel-r, z am Ende."],
+["Die beiden Linien verlaufen ___.","parallel|paralell|parralel","Doppel-l in der Mitte, einfaches l am Ende."],
+["Ein Schmetterling ist fast perfekt ___.","symmetrisch|symetrisch","Doppel-m."],
+["In der ___ hängen moderne Bilder.","Galerie|Gallerie","Nur ein l."],
+["Die Idee war ___.","brillant|brilliant","Französisch: brillant – kein i vor dem a."],
+["Vor „aber“ steht immer ein ___.","Komma|Koma","Doppel-m (Koma ist ein medizinischer Begriff)."],
+["Vor dem Spiel ertönt die ___.","Hymne|Hymme","y, einfaches m."],
+["Der Autor schreibt unter einem ___.","Pseudonym|Pseudonim","Griechisch: -onym mit y."],
+["Wir lesen jetzt das dritte ___.","Kapitel|Kapittel","Nur ein t."],
+]
+};
+for(const k in ADD) D[k].items.push(...ADD[k]);
+
+const MASTER_SIZE = 50;
+
+/* ===== Zustand ===== */
+let state = {};
+let settings = { mode:"auto", sound:false };
+try{ const s = JSON.parse(localStorage.getItem("rsm_settings")||"{}"); Object.assign(settings,s); }catch(e){}
+function saveSettings(){ try{ localStorage.setItem("rsm_settings",JSON.stringify(settings)); }catch(e){} }
+
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function $(id){ return document.getElementById(id); }
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); $(id).classList.add("active"); }
+
+/* ===== Start ===== */
+function buildMenu(){
+  const g = $("discGrid"); g.innerHTML="";
+  let total=0;
+  Object.keys(D).forEach(k=>{
+    const d=D[k]; total+=d.items.length;
+    const b=document.createElement("button");
+    b.className="disc"; b.style.setProperty("--c",d.c);
+    b.innerHTML=`<b>${d.name}</b><span>${d.desc}</span><em>${d.items.length} Aufgaben${recordText(k)}</em>`;
+    b.onclick=()=>start(k); g.appendChild(b);
+  });
+  const m=document.createElement("button");
+  m.className="disc master";
+  m.innerHTML=`<b>Meisterprüfung</b><span>${MASTER_SIZE} gemischte Aufgaben aus allen ${Object.keys(D).length} Disziplinen</span><em>Pool: ${total} Aufgaben${recordText("master")}</em>`;
+  m.onclick=()=>start("master"); g.appendChild(m);
+}
+function getRecords(){ try{return JSON.parse(localStorage.getItem("rsm_records")||"{}");}catch(e){return {};} }
+function recordText(k){ const r=getRecords()[k]; return r?` · Bestwert ${r}%`:""; }
+
+function syncToggles(){
+  document.querySelectorAll(".toggle button").forEach(b=>b.classList.toggle("on",b.dataset.m===settings.mode));
+  $("soundBtn").textContent = settings.sound ? "🔊 Ton an" : "🔇 Ton aus";
+}
+document.querySelectorAll(".toggle button").forEach(b=>b.onclick=()=>{ settings.mode=b.dataset.m; saveSettings(); syncToggles(); });
+function toggleSound(){ settings.sound=!settings.sound; saveSettings(); syncToggles(); }
+
+/* ===== Spiel ===== */
+function start(key){
+  let pool;
+  if(key==="master"){
+    pool=[]; Object.keys(D).forEach(k=>D[k].items.forEach(it=>pool.push({it,cat:k})));
+    pool=shuffle(pool).slice(0,MASTER_SIZE);
+  } else pool=shuffle(D[key].items.map(it=>({it,cat:key})));
+  state={ key, queue:pool, total:pool.length, done:0, pts:0, streak:0, best:0,
+          firstTry:0, shown:0, missed:[], t0:Date.now(), cur:null, wrongNow:false, solved:false, timer:null };
+  const color = key==="master" ? "#b8893a" : D[key].c;
+  document.documentElement.style.setProperty("--c", color);
+  $("gTag").textContent = key==="master" ? "Meisterprüfung" : D[key].name;
+  $("gTotal").textContent = state.total;
+  show("game"); load();
+}
+
+function load(){
+  clearTimeout(state.timer); $("gTimer").style.transition="none"; $("gTimer").style.width="0";
+  if(state.queue.length===0){ finish(); return; }
+  state.cur = state.queue.shift(); state.wrongNow=false; state.solved=false; state.shown++;
+  const [s,opts] = state.cur.it;
+  const parts = s.split("___");
+  const sen=$("gSentence"); sen.innerHTML="";
+  sen.append(parts[0]); const bl=document.createElement("span"); bl.className="blank"; bl.id="gBlank"; bl.textContent=" "; sen.append(bl); sen.append(parts[1]||"");
+  $("gKicker").textContent = state.key==="master" ? D[state.cur.cat].name : "Welche Schreibweise ist richtig?";
+  const correct = opts.split("|")[0];
+  const box=$("gOpts"); box.innerHTML="";
+  let list = shuffle(opts.split("|"));
+  // richtige Lösung nie zweimal hintereinander an derselben Stelle als einfache Wiederholung
+  if(state.lastPos!==undefined && list.length>1 && list.indexOf(correct)===state.lastPos && Math.random()<0.6) list = shuffle(list);
+  state.lastPos = list.indexOf(correct);
+  box.style.gridTemplateColumns = list.length===3 ? "repeat(3,1fr)" : "repeat(2,1fr)";
+  list.forEach((o,i)=>{
+    const b=document.createElement("button"); b.className="opt";
+    b.innerHTML=`<span class="k">${i+1}</span>`; b.append(o);
+    b.dataset.v=o; b.onclick=()=>answer(b,o,correct); box.appendChild(b);
+  });
+  const fb=$("gFb"); fb.className="fb empty"; fb.innerHTML="";
+  $("gNext").disabled=true;
+  updateBar();
+}
+
+function answer(btn,val,correct){
+  if(state.solved) return;
+  if(val!==correct){
+    btn.classList.add("no"); btn.disabled=true;
+    if(!state.wrongNow){
+      state.wrongNow=true; state.streak=0;
+      state.missed.push(state.cur);
+    }
+    const fb=$("gFb"); fb.className="fb no";
+    fb.innerHTML=`<strong>Noch nicht.</strong><span>${D[state.cur.cat].tip}</span>`;
+    beep(false); updateBar(); return;
+  }
+  // richtig
+  state.solved=true;
+  document.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; if(b!==btn && !b.classList.contains("no")) b.classList.add("dim"); });
+  btn.classList.add("ok");
+  $("gBlank").textContent=correct;
+  if(!state.wrongNow){
+    state.firstTry++; state.streak++; state.best=Math.max(state.best,state.streak);
+    const p = state.streak>=3 ? 15 : 10; state.pts+=p; popup(btn,"+"+p);
+    state.done++;
+  } else {
+    // Aufgabe kommt später noch einmal
+    const pos=Math.min(4,state.queue.length);
+    state.queue.splice(pos,0,state.cur);
+  }
+  const fb=$("gFb"); fb.className="fb ok";
+  fb.innerHTML=`<strong>${state.wrongNow?"Jetzt stimmt’s.":"Richtig!"}</strong><span>${state.cur.it[2]}${state.wrongNow?" <i>(Diese Aufgabe kommt gleich noch einmal.)</i>":""}</span>`;
+  beep(true); updateBar();
+  $("gNext").disabled=false;
+  if(settings.mode==="auto"){
+    const ms = Math.max(2200, Math.min(4200, state.cur.it[2].length*38));
+    const t=$("gTimer"); t.style.transition="none"; t.style.width="0"; void t.offsetWidth;
+    t.style.transition=`width ${ms}ms linear`; t.style.width="100%";
+    state.timer=setTimeout(load,ms);
+  } else {
+    $("gNext").focus({preventScroll:true});
+  }
+}
+function next(){ if(state.solved) load(); }
+
+function updateBar(){
+  $("gPts").textContent=state.pts;
+  $("gStreak").textContent=state.streak>=3?`🔥 ${state.streak}`:state.streak;
+  $("gDone").textContent=state.done;
+  $("gProg").style.width=(state.total?state.done/state.total*100:0)+"%";
+}
+
+function popup(el,txt){
+  const r=el.getBoundingClientRect(); const p=document.createElement("div");
+  p.className="pop"; p.textContent=txt; p.style.left=(r.left+r.width/2-15)+"px"; p.style.top=(r.top-10)+"px";
+  document.body.appendChild(p); setTimeout(()=>p.remove(),900);
+}
+
+function beep(ok){
+  if(!settings.sound) return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = ok?660:200; o.type = ok?"sine":"triangle"; g.gain.value=.08;
+    o.start(); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);
+    setTimeout(()=>ctx.close(),260);
+  }catch(e){}
+}
+
+/* ===== Ergebnis ===== */
+function finish(){
+  clearTimeout(state.timer);
+  const sec=Math.floor((Date.now()-state.t0)/1000);
+  const answered = state.firstTry + uniqueMissed().length;
+  const acc = answered ? Math.round(state.firstTry/answered*100) : 0;
+  $("rPts").textContent=state.pts; $("rAcc").textContent=acc+"%";
+  $("rStreak").textContent=state.best; $("rTime").textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
+  const complete = state.done===state.total;
+  $("rTitle").textContent = complete ? "Runde geschafft" : "Runde beendet";
+  let recTxt="";
+  if(complete){
+    const rec=getRecords(); const old=rec[state.key]||0;
+    if(acc>old){ rec[state.key]=acc; try{localStorage.setItem("rsm_records",JSON.stringify(rec));}catch(e){} recTxt = old? `Neuer Bestwert! Vorher: ${old} %` : "Erster Bestwert in dieser Disziplin gespeichert."; }
+    else recTxt=`Bestwert in dieser Disziplin: ${old} %`;
+  } else recTxt="Bestwerte werden nur für vollständige Runden gespeichert.";
+  $("rRecord").textContent=recTxt;
+  const m=uniqueMissed(), box=$("rMiss");
+  if(m.length){
+    box.style.display="block";
+    box.innerHTML=`<h3>Diese Stolpersteine lohnen einen zweiten Blick (${m.length})</h3><ul>`+
+      m.map(x=>`<li><b>${x.it[1].split("|")[0]}</b> – ${x.it[2]}</li>`).join("")+"</ul>";
+  } else { box.style.display="block"; box.innerHTML=`<h3>Alles beim ersten Versuch richtig.</h3>Das ist Meisterniveau.`; }
+  show("result"); buildMenu();
+}
+function uniqueMissed(){ const seen=new Set(); return state.missed.filter(x=>{ if(seen.has(x.it))return false; seen.add(x.it); return true; }); }
+
+function toMenu(){ clearTimeout(state.timer); buildMenu(); show("start"); }
+
+/* ===== Tastatur ===== */
+document.addEventListener("keydown",e=>{
+  if(!$("game").classList.contains("active")) return;
+  if(e.key==="Enter"){ e.preventDefault(); if(state.solved) load(); return; }
+  const n=parseInt(e.key,10);
+  if(n>=1){ const b=document.querySelectorAll(".opt")[n-1]; if(b && !b.disabled) b.click(); }
+});
+
+/* ===== Hintergrund ===== */
+(function(){
+  const cols=["#3d5a80","#1f6f78","#6b4f7a","#b8893a"]; const c=$("bubbles");
+  for(let i=0;i<14;i++){ const b=document.createElement("div"); b.className="bubble";
+    const s=Math.random()*40+18; b.style.width=b.style.height=s+"px"; b.style.left=Math.random()*100+"vw";
+    b.style.background=cols[i%4]; b.style.animationDuration=(Math.random()*20+26)+"s"; b.style.animationDelay=(-Math.random()*40)+"s";
+    c.appendChild(b); }
+})();
+
+buildMenu(); syncToggles();
+</script>
+</body>
+</html>
