@@ -180,6 +180,45 @@ td:first-child{font-weight:600;white-space:nowrap;padding-right:10px;color:var(-
 .reset{border:1.5px solid var(--line);background:transparent;border-radius:99px;padding:5px 13px;font-size:14px;cursor:pointer;margin-top:6px}
 .reset.armed{background:var(--rose-soft);border-color:var(--rose)}
 .merk{font-size:15.5px;background:var(--vt-soft);border-radius:14px;padding:12px 14px;margin-top:10px}
+/* Lexikon */
+.grid.lexmode{grid-template-columns:minmax(0,1fr)}
+.grid.lexmode aside{display:none}
+.lexbar{display:grid;gap:10px;margin-bottom:12px}
+.lexsearch{width:100%;font-family:var(--font);font-size:19px;padding:11px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.lexsearch:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.lexrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lexrow .lt{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px;min-width:72px}
+.lc{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:14.5px;font-weight:500;cursor:pointer}
+.lc[aria-pressed="true"]{background:var(--vt);border-color:var(--vt);color:#fff}
+.lc.lang[aria-pressed="true"]{background:var(--ang);border-color:var(--ang)}
+.lexsel{font-family:var(--font);font-size:14.5px;border:1.5px solid var(--line);border-radius:99px;padding:5px 10px;background:#fff;color:var(--ink)}
+.lexinfo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px;color:var(--muted)}
+.lexinfo b{color:var(--ink);font-variant-numeric:tabular-nums}
+.lexlist{display:grid;gap:8px}
+.lx{display:grid;grid-template-columns:minmax(200px,290px) minmax(0,1fr);gap:6px 18px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:11px 15px}
+@media (max-width:720px){.lx{grid-template-columns:minmax(0,1fr)}}
+.lx .de{font-size:19px;font-weight:600;line-height:1.3}
+.lx .de .n{color:var(--vt)}.lx .de .v{color:var(--verb)}
+.lx .mn{font-size:14.5px;color:var(--muted);margin-top:2px}
+.lx .tg{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--card2);color:var(--muted);margin:4px 4px 0 0}
+.lx .tg.F{background:var(--vt-soft);color:var(--vt)}.lx .tg.R{background:var(--ang-soft);color:var(--ang)}.lx .tg.N{background:var(--akk-soft);color:#7d5a14}
+.lx .ex{font-size:14.5px;margin-top:5px;font-style:italic;color:#3a3d47}
+.lx .tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:4px 14px;align-content:start}
+.lx .tr div{font-size:15.5px;line-height:1.35;padding:2px 0;border-bottom:1px dashed var(--line)}
+.lx .tr small{display:inline-block;min-width:26px;font-size:11.5px;font-weight:700;color:var(--ang);letter-spacing:.04em;margin-right:4px}
+.lx .tr .ar{direction:rtl;text-align:right;font-size:17px}
+.lx .tr .ar small{float:left}
+.lx mark{background:var(--gold-soft);border-radius:4px;padding:0 1px;color:inherit}
+.lexmore{margin-top:10px}
+.lexempty{padding:18px;background:var(--card2);border-radius:14px;font-size:16px}
+@media print{
+  body{background:#fff!important;font-size:12px}
+  #bubbles,.head .controls,.head .intro,.head .sub,.chips,aside,.lexbar .lexrow,.lexsearch,.lexmore,.lexinfo button{display:none!important}
+  .panel{box-shadow:none!important;border-radius:0}
+  main.panel{padding:0}
+  .lx{break-inside:avoid;border-radius:6px;padding:6px 8px;grid-template-columns:200px 1fr}
+  .lx .de{font-size:13px}.lx .tr div{font-size:11px}.lx .ex,.lx .mn{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -201,6 +240,7 @@ td:first-child{font-weight:600;white-space:nowrap;padding-right:10px;color:var(-
         <button data-mode="vw" aria-pressed="false">2 · Verb-Wahl</button>
         <button data-mode="werk" aria-pressed="false">3 · Werkstatt</button>
         <button data-mode="puz" aria-pressed="false">4 · Puzzle</button>
+        <button data-mode="lex" aria-pressed="false">📖 Lexikon</button>
       </div>
     </div>
     <details class="intro">
@@ -215,7 +255,7 @@ td:first-child{font-weight:600;white-space:nowrap;padding-right:10px;color:var(-
 
   <div class="chips" id="chips"></div>
 
-  <div class="grid">
+  <div class="grid" id="grid">
     <main class="panel" id="main" aria-live="polite"></main>
 
     <aside>
@@ -1630,6 +1670,8 @@ function renderProg(){const n=list().length;const k=Object.keys(solved()).length
 function render(){
   document.querySelectorAll('[data-lvl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===ST.lvl));
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===ST.mode));
+  $('grid').classList.toggle('lexmode',ST.mode==='lex');
+  if(ST.mode==='lex'){$('chips').style.display='none';renderLex();return;}
   renderChips();renderProg();
   if(ST.mode==='ms')renderMS();else if(ST.mode==='det')renderDet();else if(ST.mode==='vw')renderVW();else renderWerk();}
 
@@ -1814,6 +1856,363 @@ function renderMS(){
       renderMS();};}
   if(M.phase==='done')$('mnext').onclick=()=>setIndex(curIndex()+1);
   bindNav();}
+
+
+/* ===================== LEXIKON =====================
+Verbgefüge|Kategorie (F/N/R)|Niveau (b1/c1)|Bedeutung|en|pl|hu|it|fi|bs|ar|ro */
+const LEX_TXT = `
+Abschied nehmen|N|b1|sich verabschieden|to say goodbye|pożegnać się|búcsút vesz|congedarsi, dire addio|hyvästellä|oprostiti se|ودّع|a-și lua rămas-bun
+Abstand nehmen von|N|c1|verzichten|to refrain from|odstąpić od|eláll vmitől|desistere da, rinunciare a|luopua jostakin|odustati od|عدل عن|a renunța la
+Anerkennung finden|N|c1|anerkannt werden|to gain recognition|zyskać uznanie|elismerést arat|ottenere riconoscimento|saada tunnustusta|naići na priznanje|نال التقدير|a se bucura de recunoaștere
+Anerkennung genießen|N|c1|geachtet werden|to enjoy recognition|cieszyć się uznaniem|elismertségnek örvend|godere di stima|nauttia arvostusta|uživati ugled|حظي بالتقدير|a se bucura de prețuire
+Angst haben|N|b1|sich fürchten|to be afraid|bać się|fél|avere paura|pelätä|bojati se|خاف|a-i fi frică
+Angst machen|N|b1|ängstigen|to scare sb|napędzać strachu|megijeszt|fare paura|pelottaa|plašiti|أخاف|a speria
+Anklage erheben|N|c1|anklagen|to press charges|wnieść akt oskarżenia|vádat emel|sporgere accusa|nostaa syyte|podići optužnicu|وجّه اتهامًا|a pune sub acuzare
+(großen) Anklang finden|N|c1|gut ankommen|to be well received|spotkać się z (dużym) uznaniem|(nagy) tetszést arat|riscuotere (grande) successo|saada (suuri) suosio|naići na (veliki) odjek|لاقى استحسانًا|a avea (mare) succes
+Anspruch erheben (auf)|N|c1|beanspruchen|to lay claim (to)|rościć sobie prawo (do)|igényt tart (vmire)|rivendicare|esittää vaatimus|polagati pravo (na)|طالب بحقّ في|a revendica
+Anspruch haben (auf)|N|b1|ein Recht haben|to be entitled (to)|mieć prawo (do)|jogosult (vmire)|avere diritto (a)|olla oikeutettu|imati pravo (na)|كان له الحقّ في|a avea dreptul (la)
+Anstrengungen unternehmen|N|c1|sich bemühen|to make efforts|podejmować wysiłki|erőfeszítéseket tesz|compiere sforzi|ponnistella|ulagati napore|بذل جهودًا|a depune eforturi
+Assoziationen wecken|N|c1|an etwas denken lassen|to evoke associations|wywoływać skojarzenia|asszociációkat ébreszt|suscitare associazioni|herättää mielleyhtymiä|budi asocijacije|أثار تداعيات|a trezi asocieri
+auf Ablehnung stoßen|F|c1|abgelehnt werden|to meet with rejection|spotkać się z odrzuceniem|elutasításba ütközik|incontrare un rifiuto|kohdata torjuntaa|naići na odbijanje|قوبل بالرفض|a fi respins
+auf Kritik stoßen|F|c1|kritisiert werden|to meet with criticism|spotkać się z krytyką|kritikába ütközik|incontrare critiche|kohdata arvostelua|naići na kritiku|قوبل بالانتقاد|a fi criticat
+auf Resonanz stoßen|F|c1|gut ankommen|to meet with a response|spotkać się z odzewem|visszhangra talál|trovare riscontro|saada vastakaikua|naići na odjek|لقي صدى|a avea ecou
+auf Unverständnis stoßen|F|c1|nicht verstanden werden|to meet with incomprehension|spotkać się z niezrozumieniem|értetlenségbe ütközik|incontrare incomprensione|kohdata ymmärtämättömyyttä|naići na nerazumijevanje|قوبل بعدم الفهم|a fi întâmpinat cu neînțelegere
+auf Zustimmung stoßen|F|c1|befürwortet werden|to meet with approval|spotkać się z aprobatą|egyetértésre talál|incontrare consenso|saada kannatusta|naići na odobravanje|لقي موافقة|a fi aprobat
+auf die Nerven gehen|F|b1|stören|to get on sb's nerves|działać na nerwy|az idegeire megy|dare sui nervi|käydä hermoille|ići na živce|أثار الأعصاب|a călca pe nervi
+auf den Tisch legen|R|b1|hinlegen|to put on the table|położyć na stół|az asztalra tesz|mettere sul tavolo|laittaa pöydälle|staviti na sto|وضع على الطاولة|a pune pe masă
+aufs Land ziehen|R|b1|umziehen|to move to the country|przeprowadzić się na wieś|vidékre költözik|trasferirsi in campagna|muuttaa maalle|preseliti se na selo|انتقل إلى الريف|a se muta la țară
+Auswirkungen haben (auf)|N|c1|sich auswirken|to have an impact (on)|mieć wpływ (na)|kihatással van (vmire)|avere ripercussioni (su)|vaikuttaa|imati posljedice (na)|كان له تأثير على|a avea efecte (asupra)
+Auto fahren|N|b1|mit dem Auto unterwegs sein|to drive (a car)|jeździć samochodem|autót vezet|guidare la macchina|ajaa autoa|voziti auto|قاد السيارة|a conduce mașina
+außer Acht lassen|F|c1|ignorieren|to disregard|pominąć, nie brać pod uwagę|figyelmen kívül hagy|non tenere conto di|jättää huomiotta|zanemariti|أغفل|a lăsa deoparte
+Beachtung finden|N|c1|beachtet werden|to receive attention|zyskać uwagę|figyelmet kap|ricevere attenzione|saada huomiota|dobiti pažnju|لقي اهتمامًا|a primi atenție
+Beachtung schenken|N|c1|beachten|to pay attention to|zwracać uwagę na|figyelmet szentel|prestare attenzione a|kiinnittää huomiota|obratiti pažnju na|أولى اهتمامًا|a acorda atenție
+Beifall finden|N|c1|gelobt werden|to win applause|zyskać poklask|tetszést arat|riscuotere applausi|saada kiitosta|dobiti pljesak|نال الاستحسان|a fi aplaudat
+Beifall spenden|N|b1|klatschen|to applaud|bić brawo|tapsol|applaudire|taputtaa|aplaudirati|صفّق|a aplauda
+Bemühungen unternehmen|N|c1|sich bemühen|to make efforts|podejmować starania|fáradozik|fare tentativi|nähdä vaivaa|ulagati trud|بذل مساعي|a face demersuri
+Bescheid geben|N|b1|informieren|to let sb know|dać znać|szól, értesít|far sapere|ilmoittaa|javiti|أبلغ|a da de știre
+Bescheid sagen|N|b1|informieren|to let sb know|dać znać|szól|avvisare|kertoa, ilmoittaa|reći, javiti|أخبر|a anunța
+Bescheid wissen|N|b1|informiert sein|to know (about sth)|wiedzieć, orientować się|tud róla, képben van|essere al corrente|olla perillä|biti upućen|كان على علم|a fi la curent
+Bezug nehmen auf|N|c1|sich beziehen auf|to refer to|nawiązywać do|hivatkozik vmire|fare riferimento a|viitata johonkin|pozvati se na|أشار إلى|a face referire la
+das Wort ergreifen|N|c1|zu sprechen beginnen|to take the floor|zabrać głos|szót kér, felszólal|prendere la parola|käyttää puheenvuoro|uzeti riječ|أخذ الكلمة|a lua cuvântul
+den Anfang machen|N|b1|als Erster beginnen|to make a start|zrobić początek, zacząć|ő kezdi|cominciare per primo|aloittaa|započeti prvi|بادر بالبدء|a face începutul
+den Beweis erbringen|N|c1|beweisen|to furnish proof|przedstawić dowód|bizonyítékot szolgáltat|fornire la prova|esittää todiste|pružiti dokaz|قدّم الدليل|a aduce dovada
+der Ansicht sein|N|c1|meinen|to be of the opinion|być zdania|azon a véleményen van|essere dell'avviso|olla sitä mieltä|biti mišljenja|كان من رأيه|a fi de părere
+der Meinung sein|N|b1|meinen|to be of the opinion|być zdania|azon a véleményen van|essere dell'opinione|olla sitä mieltä|biti mišljenja|كان يرى|a fi de părere
+die Erlaubnis geben|N|b1|erlauben|to give permission|dać pozwolenie|engedélyt ad|dare il permesso|antaa lupa|dati dozvolu|أعطى الإذن|a da voie
+die Initiative ergreifen|N|c1|aktiv werden|to take the initiative|przejąć inicjatywę|kezdeményez|prendere l'iniziativa|tarttua toimeen|preuzeti inicijativu|أخذ المبادرة|a lua inițiativa
+die Konsequenzen ziehen|N|c1|Folgerungen ableiten und handeln|to draw the consequences|wyciągnąć konsekwencje|levonja a következtetéseket|trarre le conseguenze|tehdä johtopäätökset|izvući posljedice|استخلص العواقب|a trage consecințele
+ein Geschäft abschließen|N|c1|einen Handel vereinbaren|to close a deal|zawrzeć transakcję|üzletet köt|concludere un affare|tehdä kauppa|zaključiti posao|أبرم صفقة|a încheia o afacere
+ein Gespräch führen|N|b1|miteinander sprechen|to have a conversation|prowadzić rozmowę|beszélgetést folytat|condurre una conversazione|käydä keskustelu|voditi razgovor|أجرى محادثة|a purta o discuție
+ein Referat halten|N|b1|vortragen|to give a presentation|wygłosić referat|kiselőadást tart|tenere una relazione|pitää esitelmä|održati referat|قدّم عرضًا|a ține un referat
+ein Risiko eingehen|N|c1|riskieren|to take a risk|podjąć ryzyko|kockázatot vállal|correre un rischio|ottaa riski|preuzeti rizik|خاطر|a-și asuma un risc
+ein Verbrechen begehen|N|c1|kriminell handeln|to commit a crime|popełnić przestępstwo|bűncselekményt követ el|commettere un crimine|tehdä rikos|počiniti zločin|ارتكب جريمة|a comite o crimă
+ein Versprechen geben|N|b1|versprechen|to make a promise|złożyć obietnicę|ígéretet tesz|fare una promessa|antaa lupaus|dati obećanje|قطع وعدًا|a face o promisiune
+eine Absage erteilen|N|c1|absagen|to turn down|odmówić|elutasít|dare un rifiuto|antaa kielteinen vastaus|odbiti|رفض|a refuza
+eine Absprache treffen|N|c1|vereinbaren|to make an arrangement|dokonać ustalenia|megállapodik|prendere un accordo|sopia jostakin|dogovoriti se|اتفق|a conveni
+eine Antwort geben|N|b1|antworten|to give an answer|udzielić odpowiedzi|választ ad|dare una risposta|antaa vastaus|dati odgovor|أجاب|a da un răspuns
+eine Aufgabe stellen|N|c1|zu lösen geben|to set a task|zadać zadanie|feladatot ad|assegnare un compito|antaa tehtävä|zadati zadatak|كلّف بمهمة|a da o sarcină
+eine Auswahl treffen|N|b1|auswählen|to make a selection|dokonać wyboru|választ|fare una scelta|tehdä valinta|napraviti izbor|اختار|a face o selecție
+eine Entscheidung treffen|N|b1|entscheiden|to make a decision|podjąć decyzję|döntést hoz|prendere una decisione|tehdä päätös|donijeti odluku|اتخذ قرارًا|a lua o decizie
+eine Erlaubnis erteilen|N|c1|erlauben|to grant permission|udzielić pozwolenia|engedélyt ad ki|concedere un permesso|myöntää lupa|izdati dozvolu|منح الإذن|a acorda permisiunea
+eine Forderung stellen|N|c1|fordern|to make a demand|wysunąć żądanie|követelést támaszt|avanzare una richiesta|esittää vaatimus|postaviti zahtjev|قدّم مطلبًا|a formula o cerere
+eine Frage stellen|N|b1|fragen|to ask a question|zadać pytanie|kérdést tesz fel|fare una domanda|esittää kysymys|postaviti pitanje|طرح سؤالًا|a pune o întrebare
+eine Lösung finden|N|b1|lösen|to find a solution|znaleźć rozwiązanie|megoldást talál|trovare una soluzione|löytää ratkaisu|naći rješenje|وجد حلًّا|a găsi o soluție
+eine Meinung vertreten|N|c1|eine Meinung verteidigen|to hold an opinion|reprezentować zdanie|véleményt képvisel|sostenere un'opinione|edustaa mielipidettä|zastupati mišljenje|تبنّى رأيًا|a susține o opinie
+eine Rede halten|N|b1|öffentlich sprechen|to give a speech|wygłosić przemówienie|beszédet tart|tenere un discorso|pitää puhe|održati govor|ألقى خطابًا|a ține un discurs
+eine Rolle spielen|N|b1|wichtig sein|to play a role|odgrywać rolę|szerepet játszik|avere un ruolo|olla merkitystä|igrati ulogu|لعب دورًا|a juca un rol
+eine Straftat begehen|N|c1|kriminell handeln|to commit an offence|popełnić czyn karalny|bűncselekményt követ el|commettere un reato|tehdä rikos|počiniti krivično djelo|ارتكب جُرمًا|a săvârși o infracțiune
+eine Verabredung treffen|N|b1|sich verabreden|to make a date|umówić się|megbeszél egy találkozót|prendere un appuntamento|sopia tapaaminen|dogovoriti sastanak|حدّد موعدًا|a stabili o întâlnire
+eine Vereinbarung treffen|N|c1|vereinbaren|to reach an agreement|zawrzeć porozumienie|megállapodást köt|raggiungere un accordo|tehdä sopimus|postići sporazum|توصّل إلى اتفاق|a încheia o înțelegere
+eine Wahl treffen|N|b1|wählen|to make a choice|dokonać wyboru|választást hoz|fare una scelta|tehdä valinta|izvršiti izbor|قام باختيار|a face o alegere
+einen Antrag stellen|N|c1|beantragen|to submit an application|złożyć wniosek|kérvényt nyújt be|presentare una domanda|tehdä hakemus|podnijeti zahtjev|قدّم طلبًا|a depune o cerere
+einen Auftrag bekommen|N|b1|beauftragt werden|to get an order|dostać zlecenie|megbízást kap|ricevere un incarico|saada toimeksianto|dobiti nalog|تلقّى تكليفًا|a primi o comandă
+einen Auftrag erhalten|N|c1|beauftragt werden|to receive a contract|otrzymać zlecenie|megbízást kap|ottenere un incarico|saada tilaus|dobiti narudžbu|حصل على تكليف|a obține o comandă
+einen Auftrag erteilen|N|c1|beauftragen|to place an order|udzielić zlecenia|megbízást ad|conferire un incarico|antaa toimeksianto|dati nalog|أصدر تكليفًا|a încredința o comandă
+einen Auftrag geben|N|b1|beauftragen|to give an assignment|dać zlecenie|megbízást ad|dare un incarico|antaa tehtävä|dati zadatak|كلّف|a da o sarcină
+einen Beitrag leisten (zu)|N|c1|beitragen|to make a contribution (to)|wnieść wkład (w)|hozzájárul (vmihez)|dare un contributo (a)|antaa panoksensa|dati doprinos (za)|أسهم في|a-și aduce contribuția (la)
+einen Beschluss fassen|N|c1|beschließen|to pass a resolution|podjąć uchwałę|határozatot hoz|prendere una delibera|tehdä päätös|donijeti zaključak|اتخذ قرارًا رسميًا|a adopta o hotărâre
+einen Diebstahl begehen|N|c1|stehlen|to commit theft|dokonać kradzieży|lopást követ el|commettere un furto|tehdä varkaus|počiniti krađu|ارتكب سرقة|a comite un furt
+einen Eindruck machen|N|b1|auf andere wirken|to make an impression|zrobić wrażenie|benyomást kelt|fare un'impressione|tehdä vaikutus|ostaviti utisak|ترك انطباعًا|a face o impresie
+einen Entschluss fassen|N|c1|sich entschließen|to make up one's mind|powziąć postanowienie|elhatározásra jut|prendere una risoluzione|tehdä päätös|donijeti odluku|عقد العزم|a lua o hotărâre
+einen Fehler begehen|N|c1|einen Fehler machen|to commit an error|popełnić błąd|hibát követ el|commettere un errore|tehdä virhe|počiniti grešku|ارتكب خطأً|a comite o greșeală
+einen Fehler machen|N|b1|sich irren|to make a mistake|zrobić błąd|hibázik|fare un errore|tehdä virhe|napraviti grešku|أخطأ|a face o greșeală
+einen guten Eindruck hinterlassen|N|c1|positiv wirken|to leave a good impression|zostawić dobre wrażenie|jó benyomást hagy|lasciare una buona impressione|jättää hyvä vaikutelma|ostaviti dobar utisak|ترك انطباعًا جيدًا|a lăsa o impresie bună
+einen Hinweis geben|N|b1|hinweisen|to give a hint|dać wskazówkę|tájékoztat, utal|dare un'indicazione|antaa vihje|dati uputu|أعطى إشارة|a da un indiciu
+einen Mord begehen|N|c1|morden|to commit murder|popełnić morderstwo|gyilkosságot követ el|commettere un omicidio|tehdä murha|počiniti ubistvo|ارتكب جريمة قتل|a comite o crimă
+einen Rat erteilen|N|c1|raten|to give advice (formal)|udzielić rady|tanácsot ad|dare un consiglio|antaa neuvo|dati savjet|أسدى نصيحة|a da un sfat
+einen Rat geben|N|b1|raten|to give advice|dać radę|tanácsot ad|dare un consiglio|antaa neuvo|dati savjet|نصح|a da un sfat
+einen Standpunkt vertreten|N|c1|eine Meinung verteidigen|to take a position|reprezentować stanowisko|álláspontot képvisel|sostenere un punto di vista|edustaa kantaa|zastupati stav|تبنّى موقفًا|a susține un punct de vedere
+einen Unterschied machen|N|c1|viel verändern|to make a difference|robić różnicę|különbséget jelent|fare la differenza|tehdä ero|napraviti razliku|أحدث فرقًا|a face diferența
+einen Versuch unternehmen|N|c1|versuchen|to make an attempt|podjąć próbę|kísérletet tesz|fare un tentativo|tehdä yritys|poduzeti pokušaj|قام بمحاولة|a face o încercare
+einen Vertrag schließen|N|c1|vertraglich vereinbaren|to conclude a contract|zawrzeć umowę|szerződést köt|stipulare un contratto|tehdä sopimus|sklopiti ugovor|أبرم عقدًا|a încheia un contract
+einen Vorschlag machen|N|b1|vorschlagen|to make a suggestion|złożyć propozycję|javaslatot tesz|fare una proposta|tehdä ehdotus|dati prijedlog|قدّم اقتراحًا|a face o propunere
+einen Vorschlag unterbreiten|N|c1|vorschlagen|to submit a proposal|przedłożyć propozycję|javaslatot terjeszt elő|sottoporre una proposta|esittää ehdotus|podnijeti prijedlog|عرض اقتراحًا|a înainta o propunere
+einen Vorwurf machen|N|c1|vorwerfen|to reproach|robić zarzut|szemrehányást tesz|muovere un rimprovero|moittia|prigovoriti|وجّه لومًا|a reproșa
+Einfluss ausüben (auf)|N|c1|beeinflussen|to exert influence (on)|wywierać wpływ (na)|befolyást gyakorol (vmire)|esercitare influenza (su)|vaikuttaa|vršiti uticaj (na)|مارس تأثيرًا على|a exercita influență (asupra)
+Einfluss nehmen (auf)|N|c1|beeinflussen|to influence|wpływać (na)|befolyásol|influire (su)|vaikuttaa|uticati (na)|أثّر في|a influența
+Eis laufen|N|b1|Schlittschuh laufen|to ice-skate|jeździć na łyżwach|korcsolyázik|pattinare sul ghiaccio|luistella|klizati se|تزلّج على الجليد|a patina
+Emotionen wecken|N|c1|berühren|to stir emotions|budzić emocje|érzelmeket ébreszt|suscitare emozioni|herättää tunteita|buditi emocije|أثار المشاعر|a trezi emoții
+Erinnerungen wecken|N|c1|erinnern|to bring back memories|budzić wspomnienia|emlékeket ébreszt|risvegliare ricordi|herättää muistoja|buditi uspomene|أيقظ الذكريات|a trezi amintiri
+Erste Hilfe leisten|N|b1|helfen|to give first aid|udzielić pierwszej pomocy|elsősegélyt nyújt|prestare primo soccorso|antaa ensiapua|pružiti prvu pomoć|قدّم الإسعافات الأولية|a acorda primul ajutor
+Erwartungen wecken|N|c1|hoffen lassen|to raise expectations|budzić oczekiwania|elvárásokat ébreszt|suscitare aspettative|herättää odotuksia|buditi očekivanja|أثار توقعات|a crea așteptări
+Feierabend machen|N|b1|mit der Arbeit aufhören|to finish work|skończyć pracę|befejezi a munkát|staccare (dal lavoro)|lopettaa työpäivä|završiti s poslom|أنهى العمل|a termina programul
+Folge leisten|N|c1|befolgen|to comply with|zastosować się do|eleget tesz|ottemperare a|totella|povinovati se|امتثل لـ|a se conforma
+Fußball spielen|N|b1|kicken|to play football|grać w piłkę nożną|focizik|giocare a calcio|pelata jalkapalloa|igrati fudbal|لعب كرة القدم|a juca fotbal
+Gebrauch machen von|N|c1|nutzen|to make use of|korzystać z|él vmivel|fare uso di|käyttää hyväkseen|koristiti se|استفاد من|a face uz de
+Gesellschaft leisten|N|b1|bei jemandem bleiben|to keep sb company|dotrzymywać towarzystwa|társaságot nyújt|fare compagnia|pitää seuraa|praviti društvo|آنس|a ține companie
+Gitarre spielen|N|b1|Musik mit der Gitarre machen|to play the guitar|grać na gitarze|gitározik|suonare la chitarra|soittaa kitaraa|svirati gitaru|عزف على الغيتار|a cânta la chitară
+gute Dienste leisten|N|c1|sehr nützlich sein|to serve well|oddać dobre usługi|jó szolgálatot tesz|rendere buoni servizi|palvella hyvin|učiniti dobru uslugu|أدّى خدمة جيدة|a face servicii bune
+Hilfe leisten|N|b1|helfen|to provide help|udzielić pomocy|segítséget nyújt|prestare aiuto|antaa apua|pružiti pomoć|قدّم المساعدة|a acorda ajutor
+Hoffnung hegen|N|c1|hoffen|to cherish hope|żywić nadzieję|reményt táplál|nutrire speranza|elätellä toivoa|gajiti nadu|راوده الأمل|a nutri speranța
+Hoffnungen wecken|N|c1|hoffen lassen|to raise hopes|budzić nadzieje|reményeket ébreszt|suscitare speranze|herättää toiveita|buditi nade|أحيا الآمال|a trezi speranțe
+Hunger haben|N|b1|hungrig sein|to be hungry|być głodnym|éhes|avere fame|olla nälkä|biti gladan|جاع|a-i fi foame
+im Gegensatz stehen (zu)|F|c1|widersprechen|to be in contrast (to)|stać w sprzeczności (z)|ellentétben áll (vmivel)|essere in contrasto (con)|olla ristiriidassa|biti u suprotnosti (s)|تناقض مع|a fi în contrast (cu)
+im Irrtum sein|F|c1|sich irren|to be mistaken|być w błędzie|téved|essere in errore|erehtyä|biti u zabludi|كان مخطئًا|a fi în eroare
+im Stich lassen|F|c1|allein lassen, nicht helfen|to let sb down|zostawić na lodzie|cserben hagy|piantare in asso|jättää pulaan|ostaviti na cjedilu|خذل|a lăsa baltă
+in Angriff nehmen|F|c1|beginnen|to tackle|zabrać się do|hozzáfog|affrontare, intraprendere|ryhtyä toimeen|započeti, prihvatiti se|شرع في|a se apuca de
+in Anspruch nehmen|F|c1|nutzen|to make use of, to claim|skorzystać z|igénybe vesz|usufruire di|käyttää (palvelua)|koristiti|استعان بـ|a apela la
+in Aufregung geraten|F|b1|sich aufregen|to get excited/upset|wpaść w podniecenie|izgalomba jön|agitarsi|kiihtyä|uzbuditi se|اضطرب|a se agita
+in Aufregung sein|F|b1|aufgeregt sein|to be in a state of excitement|być podekscytowanym|izgatott|essere in agitazione|olla kiihdyksissä|biti uzbuđen|كان في حالة هياج|a fi agitat
+in Aufregung versetzen|F|b1|aufregen|to throw into a state of excitement|wprawić w podniecenie|izgalomba hoz|mettere in agitazione|kiihdyttää|uzbuditi|أثار الهياج|a agita
+in Auftrag geben|F|c1|beauftragen|to commission|zlecić|megrendel|commissionare|tilata, teettää|naručiti|كلّف بإعداد|a comanda
+in Aussicht stellen|F|c1|versprechen|to hold out the prospect of|obiecać, zapowiedzieć|kilátásba helyez|prospettare|luvata|staviti u izgled|وعد بـ|a promite
+in Besitz nehmen|F|c1|sich aneignen|to take possession of|objąć w posiadanie|birtokba vesz|prendere possesso di|ottaa haltuun|preuzeti u posjed|استحوذ على|a lua în posesie
+in Betracht ziehen|F|c1|erwägen|to take into consideration|brać pod uwagę|számításba vesz|prendere in considerazione|ottaa huomioon|uzeti u obzir|أخذ بعين الاعتبار|a lua în considerare
+in Betrieb sein|F|b1|laufen, funktionieren|to be in operation|być w użyciu, działać|üzemel|essere in funzione|olla käytössä|biti u pogonu|كان قيد التشغيل|a fi în funcțiune
+in Bewegung geraten|F|c1|sich zu bewegen beginnen|to start moving|ruszyć z miejsca|mozgásba jön|mettersi in movimento|lähteä liikkeelle|pokrenuti se|بدأ يتحرك|a se pune în mișcare
+in Bewegung kommen|F|c1|vorankommen|to get moving|ruszyć|megmozdul|mettersi in moto|päästä liikkeelle|pokrenuti se|تحرّك|a se urni
+in den Keller tragen|R|b1|hinuntertragen|to carry into the cellar|znieść do piwnicy|levisz a pincébe|portare in cantina|kantaa kellariin|odnijeti u podrum|حمل إلى القبو|a duce în pivniță
+in den Kühlschrank stellen|R|b1|hineinstellen|to put in the fridge|włożyć do lodówki|beteszi a hűtőbe|mettere in frigo|laittaa jääkaappiin|staviti u frižider|وضع في الثلاجة|a pune în frigider
+in den Müll werfen|R|b1|wegwerfen|to throw in the bin|wyrzucić do śmieci|kidobja a szemétbe|buttare nella spazzatura|heittää roskiin|baciti u smeće|رمى في القمامة|a arunca la gunoi
+in die Garage fahren|R|b1|hineinfahren|to drive into the garage|wjechać do garażu|beáll a garázsba|mettere in garage|ajaa autotalliin|uvesti u garažu|أدخل المرآب|a intra în garaj
+in die Schweiz reisen|R|b1|in die Schweiz fahren|to travel to Switzerland|pojechać do Szwajcarii|Svájcba utazik|andare in Svizzera|matkustaa Sveitsiin|putovati u Švicarsku|سافر إلى سويسرا|a călători în Elveția
+in die Stadt fahren|R|b1|stadtwärts fahren|to go into town|jechać do miasta|bemegy a városba|andare in città|mennä kaupunkiin|ići u grad|ذهب إلى المدينة|a merge în oraș
+in Empfang nehmen|F|c1|entgegennehmen|to receive|odebrać, przyjąć|átvesz|ricevere|ottaa vastaan|primiti|استلم|a primi
+in Erfahrung bringen|F|c1|herausfinden|to find out|dowiedzieć się|kideríti|venire a sapere|saada selville|saznati|علم بـ|a afla
+in Erfüllung gehen|F|b1|wahr werden|to come true|spełnić się|valóra válik|avverarsi|toteutua|ostvariti se|تحقّق|a se împlini
+in Erinnerung rufen|F|c1|erinnern an|to remind of|przypomnieć|emlékeztet|richiamare alla memoria|muistuttaa|podsjetiti|ذكّر بـ|a reaminti
+in Erstaunen geraten|F|c1|staunen|to be astonished|wpaść w zdumienie|ámulatba esik|rimanere stupito|hämmästyä|začuditi se|اندهش|a se mira
+in Erstaunen versetzen|F|c1|erstaunen|to astonish|wprawić w zdumienie|ámulatba ejt|stupire|hämmästyttää|zadiviti|أدهش|a uimi
+in Erwägung ziehen|F|c1|erwägen|to consider|rozważać|fontolóra vesz|prendere in considerazione|harkita|razmotriti|فكّر في|a avea în vedere
+in Frage kommen|F|b1|möglich sein|to be an option|wchodzić w grę|szóba jön|entrare in questione|tulla kysymykseen|dolaziti u obzir|كان واردًا|a intra în discuție
+in Frage stellen|F|c1|bezweifeln|to call into question|kwestionować|kétségbe von|mettere in discussione|kyseenalaistaa|dovesti u pitanje|شكّك في|a pune la îndoială
+in Gang bringen|F|b1|starten|to get going|uruchomić|beindít|avviare|käynnistää|pokrenuti|أطلق|a pune în mișcare
+in Gang kommen|F|b1|anlaufen|to get under way|ruszyć|beindul|avviarsi|käynnistyä|pokrenuti se|انطلق|a porni
+in Gang sein|F|b1|laufen|to be under way|być w toku|folyamatban van|essere in corso|olla käynnissä|biti u toku|كان جاريًا|a fi în curs
+in Gefahr bringen|F|c1|gefährden|to endanger|narazić na niebezpieczeństwo|veszélybe sodor|mettere in pericolo|vaarantaa|dovesti u opasnost|عرّض للخطر|a pune în pericol
+in Gefahr schweben|F|c1|in Lebensgefahr sein|to be in danger|być w niebezpieczeństwie|veszélyben forog|essere in pericolo|olla vaarassa|lebdjeti u opasnosti|كان في خطر|a fi în pericol
+in Gefahr sein|F|c1|gefährdet sein|to be in danger|być w niebezpieczeństwie|veszélyben van|essere in pericolo|olla vaarassa|biti u opasnosti|كان في خطر|a fi în pericol
+in Kauf nehmen|F|c1|akzeptieren (einen Nachteil)|to put up with|godzić się na|vállalja, eltűri|mettere in conto|hyväksyä (haitta)|pomiriti se s|تقبّل|a accepta (un dezavantaj)
+in Kenntnis setzen|F|c1|informieren|to inform|powiadomić|tudomására hoz|mettere al corrente|saattaa tietoon|obavijestiti|أطلع|a aduce la cunoștință
+in Kontakt bleiben|F|b1|weiter Kontakt haben|to stay in touch|pozostać w kontakcie|kapcsolatban marad|restare in contatto|pitää yhteyttä|ostati u kontaktu|بقي على تواصل|a rămâne în contact
+in Kraft treten|F|c1|gültig werden|to come into force|wejść w życie|hatályba lép|entrare in vigore|astua voimaan|stupiti na snagu|دخل حيّز التنفيذ|a intra în vigoare
+in Mitleidenschaft ziehen|F|c1|beschädigen|to affect adversely|dotknąć, nadwerężyć|megvisel, kárt okoz|danneggiare, coinvolgere|vahingoittaa|pogoditi, oštetiti|ألحق الضرر بـ|a afecta
+in Ordnung bringen|F|b1|reparieren, aufräumen|to put in order|doprowadzić do porządku|rendbe hoz|mettere in ordine|panna kuntoon|dovesti u red|رتّب، أصلح|a pune în ordine
+in Panik geraten|F|c1|panisch werden|to panic|wpaść w panikę|pánikba esik|farsi prendere dal panico|joutua paniikkiin|uspaničiti se|أصابه الذعر|a intra în panică
+in Pension gehen|F|b1|in den Ruhestand gehen|to retire|przejść na emeryturę|nyugdíjba megy|andare in pensione|jäädä eläkkeelle|otići u penziju|تقاعد|a ieși la pensie
+in Rechnung stellen|F|c1|berechnen|to invoice|wystawić rachunek|kiszámláz|mettere in conto|laskuttaa|fakturisati|احتسب في الفاتورة|a factura
+in Schwierigkeiten geraten|F|c1|Probleme bekommen|to get into difficulties|popaść w tarapaty|nehézségekbe ütközik|finire in difficoltà|joutua vaikeuksiin|zapasti u teškoće|وقع في صعوبات|a intra în dificultate
+in Schwung bringen|F|c1|beleben|to get going, liven up|rozruszać|lendületbe hoz|dare slancio a|saada vauhtiin|pokrenuti, oživjeti|أنعش|a pune în mișcare
+in Schwung kommen|F|c1|lebhaft werden|to get into the swing|rozkręcić się|lendületbe jön|prendere slancio|päästä vauhtiin|zahuktati se|انتعش|a prinde avânt
+in Streik treten|F|c1|streiken|to go on strike|zastrajkować|sztrájkba lép|entrare in sciopero|aloittaa lakko|stupiti u štrajk|أضرب عن العمل|a intra în grevă
+in Verbindung stehen (mit)|F|c1|Kontakt haben|to be in contact (with)|być w kontakcie (z)|kapcsolatban áll (vkivel)|essere in contatto (con)|olla yhteydessä|biti u vezi (s)|كان على اتصال بـ|a fi în legătură (cu)
+in Verdacht bringen|F|c1|verdächtig machen|to cast suspicion on|ściągnąć podejrzenie na|gyanúba kever|far cadere i sospetti su|saattaa epäillyksi|baciti sumnju na|جعله موضع شبهة|a face suspect
+in Verdacht geraten|F|c1|verdächtigt werden|to come under suspicion|znaleźć się pod podejrzeniem|gyanúba keveredik|cadere in sospetto|joutua epäillyksi|pasti pod sumnju|أصبح موضع شبهة|a deveni suspect
+in Verdacht kommen|F|c1|verdächtigt werden|to come under suspicion|paść podejrzenie na|gyanúba kerül|essere sospettato|tulla epäillyksi|doći pod sumnju|وقعت عليه الشبهة|a intra în vizor
+in Vergessenheit geraten|F|c1|vergessen werden|to fall into oblivion|pójść w zapomnienie|feledésbe merül|cadere nell'oblio|unohtua|pasti u zaborav|طواه النسيان|a cădea în uitare
+in Zweifel ziehen|F|c1|bezweifeln|to call into doubt|podać w wątpliwość|kétségbe von|mettere in dubbio|asettaa kyseenalaiseksi|dovesti u sumnju|شكّك في|a pune la îndoială
+ins Bett gehen|R|b1|schlafen gehen|to go to bed|iść do łóżka|lefekszik|andare a letto|mennä nukkumaan|ići u krevet|ذهب إلى الفراش|a merge la culcare
+ins Büro bringen|R|b1|vorbeibringen|to bring to the office|przynieść do biura|behozza az irodába|portare in ufficio|tuoda toimistoon|donijeti u kancelariju|أحضر إلى المكتب|a aduce la birou
+ins Gewicht fallen|F|c1|wichtig sein|to carry weight|mieć znaczenie|latba esik|avere peso|olla merkitystä|biti od značaja|كان له وزن|a cântări
+ins Kino gehen|R|b1|einen Film anschauen|to go to the cinema|iść do kina|moziba megy|andare al cinema|mennä elokuviin|ići u kino|ذهب إلى السينما|a merge la cinema
+Interesse wecken|N|b1|neugierig machen|to arouse interest|budzić zainteresowanie|érdeklődést kelt|suscitare interesse|herättää kiinnostusta|pobuditi interes|أثار الاهتمام|a stârni interesul
+Klavier spielen|N|b1|am Klavier musizieren|to play the piano|grać na pianinie|zongorázik|suonare il pianoforte|soittaa pianoa|svirati klavir|عزف على البيانو|a cânta la pian
+Kontakt aufnehmen (mit)|N|b1|kontaktieren|to get in touch (with)|nawiązać kontakt (z)|felveszi a kapcsolatot|mettersi in contatto (con)|ottaa yhteyttä|stupiti u kontakt (s)|تواصل مع|a lua legătura (cu)
+Kritik üben an|N|c1|kritisieren|to criticise|krytykować|kritikát gyakorol|muovere critiche a|arvostella|kritikovati|انتقد|a critica
+Lust haben (auf)|N|b1|etwas gern tun wollen|to feel like|mieć ochotę (na)|kedve van (vmihez)|avere voglia (di)|tehdä mieli|imati volju (za)|رغب في|a avea chef (de)
+Maßnahmen ergreifen|N|c1|etwas dagegen tun|to take measures|podjąć środki|intézkedéseket hoz|adottare misure|ryhtyä toimenpiteisiin|poduzeti mjere|اتخذ إجراءات|a lua măsuri
+Maßnahmen treffen|N|c1|handeln|to take measures|podjąć działania|intézkedik|prendere provvedimenti|tehdä toimenpiteitä|preduzeti mjere|اتخذ تدابير|a lua măsuri
+nach Griechenland fliegen|R|b1|nach Griechenland reisen|to fly to Greece|polecieć do Grecji|Görögországba repül|volare in Grecia|lentää Kreikkaan|letjeti u Grčku|سافر جوًّا إلى اليونان|a zbura în Grecia
+nach Hause bringen|R|b1|heimbringen|to take home|odprowadzić do domu|hazavisz|portare a casa|viedä kotiin|odvesti kući|أوصل إلى البيت|a duce acasă
+nach Hause gehen|R|b1|heimgehen|to go home|iść do domu|hazamegy|andare a casa|mennä kotiin|ići kući|ذهب إلى البيت|a merge acasă
+nach Wien fahren|R|b1|in die Stadt Wien reisen|to go to Vienna|jechać do Wiednia|Bécsbe utazik|andare a Vienna|matkustaa Wieniin|ići u Beč|ذهب إلى فيينا|a merge la Viena
+Pause machen|N|b1|kurz aufhören|to take a break|zrobić przerwę|szünetet tart|fare una pausa|pitää tauko|napraviti pauzu|أخذ استراحة|a face o pauză
+Platz finden|N|b1|hineinpassen|to fit, find room|zmieścić się|elfér|trovare posto|mahtua|naći mjesta|وجد مكانًا|a încăpea
+Platz nehmen|N|b1|sich setzen|to take a seat|zająć miejsce|helyet foglal|accomodarsi|istuutua|sjesti|تفضّل بالجلوس|a lua loc
+Protokoll führen|N|b1|mitschreiben|to take minutes|protokołować|jegyzőkönyvet vezet|redigere il verbale|pitää pöytäkirjaa|voditi zapisnik|دوّن المحضر|a ține procesul-verbal
+Rad fahren|N|b1|mit dem Fahrrad fahren|to cycle|jeździć na rowerze|biciklizik|andare in bici|pyöräillä|voziti bicikl|ركب الدراجة|a merge cu bicicleta
+Recht haben|N|b1|richtig liegen|to be right|mieć rację|igaza van|avere ragione|olla oikeassa|biti u pravu|كان محقًّا|a avea dreptate
+Rücksicht nehmen auf|N|b1|achtgeben|to show consideration for|liczyć się z|tekintettel van vkire|avere riguardo per|ottaa huomioon|imati obzira prema|راعى|a ține cont de
+Schlange stehen|N|b1|in einer Reihe warten|to queue|stać w kolejce|sorban áll|fare la fila|jonottaa|stajati u redu|وقف في الطابور|a sta la coadă
+sich eine Meinung bilden|N|c1|zu einem Urteil kommen|to form an opinion|wyrobić sobie zdanie|véleményt alkot|farsi un'opinione|muodostaa mielipide|formirati mišljenje|كوّن رأيًا|a-și forma o părere
+sich eine Meinung machen|N|b1|sich ein Urteil bilden|to make up one's mind|wyrobić sobie zdanie|véleményt alkot|farsi un'idea|muodostaa käsitys|stvoriti mišljenje|كوّن فكرة|a-și face o părere
+sich Hoffnungen machen|N|b1|hoffen|to get one's hopes up|robić sobie nadzieje|reménykedik|farsi illusioni|toivoa|nadati se|علّق آمالًا|a-și face speranțe
+sich im Bau befinden|F|c1|gebaut werden|to be under construction|być w budowie|építés alatt áll|essere in costruzione|olla rakenteilla|biti u izgradnji|كان قيد الإنشاء|a fi în construcție
+sich im Irrtum befinden|F|c1|sich irren|to be mistaken|znajdować się w błędzie|tévedésben van|trovarsi in errore|olla erehdyksissä|biti u zabludi|كان على خطأ|a se afla în eroare
+sich in Abhängigkeit befinden|F|c1|abhängig sein|to be dependent|być w zależności|függő helyzetben van|trovarsi in una situazione di dipendenza|olla riippuvainen|biti u zavisnosti|كان في حالة تبعية|a se afla în dependență
+sich in Acht nehmen|F|c1|aufpassen|to be careful|uważać|vigyáz|stare attento|varoa|čuvati se|احترس|a se feri
+sich in Gefahr befinden|F|c1|in Gefahr sein|to be in danger|znajdować się w niebezpieczeństwie|veszélyben van|trovarsi in pericolo|olla vaarassa|nalaziti se u opasnosti|كان في خطر|a se afla în pericol
+sich in Verbindung setzen (mit)|F|c1|kontaktieren|to get in touch (with)|skontaktować się (z)|kapcsolatba lép (vkivel)|mettersi in contatto (con)|ottaa yhteyttä|stupiti u vezu (s)|اتصل بـ|a lua legătura (cu)
+sich Sorgen machen|N|b1|sich sorgen|to worry|martwić się|aggódik|preoccuparsi|olla huolissaan|brinuti se|قلق|a-și face griji
+Ski fahren|N|b1|auf Skiern fahren|to ski|jeździć na nartach|síel|sciare|laskettella|skijati|تزلّج|a schia
+Spaß machen|N|b1|Freude machen|to be fun|sprawiać przyjemność|szórakoztat, élvezetes|divertire|olla hauskaa|biti zabavno|أمتع|a face plăcere
+Sport machen|N|b1|trainieren|to do sport|uprawiać sport|sportol|fare sport|harrastaa urheilua|baviti se sportom|مارس الرياضة|a face sport
+Staub saugen|N|b1|saugen|to vacuum|odkurzać|porszívózik|passare l'aspirapolvere|imuroida|usisavati|نظّف بالمكنسة الكهربائية|a da cu aspiratorul
+Stellung nehmen (zu)|N|c1|sich äußern|to comment (on)|zająć stanowisko (wobec)|állást foglal|prendere posizione (su)|ottaa kantaa|zauzeti stav (o)|أبدى موقفه من|a lua poziție (față de)
+Tennis spielen|N|b1|Tennis als Sport betreiben|to play tennis|grać w tenisa|teniszezik|giocare a tennis|pelata tennistä|igrati tenis|لعب التنس|a juca tenis
+Trost finden|N|c1|getröstet werden|to find comfort|znaleźć pocieszenie|vigaszt talál|trovare conforto|löytää lohtua|naći utjehu|وجد عزاءً|a găsi alinare
+unter Beobachtung stehen|F|c1|beobachtet werden|to be under observation|być pod obserwacją|megfigyelés alatt áll|essere sotto osservazione|olla tarkkailussa|biti pod nadzorom|كان تحت المراقبة|a fi sub observație
+unter Beweis stellen|F|c1|zeigen, was man kann|to demonstrate|udowodnić|bizonyítja|dare prova di|osoittaa|dokazati|برهن على|a dovedi
+unter Druck setzen|F|c1|bedrängen|to put under pressure|wywierać presję|nyomás alá helyez|mettere sotto pressione|painostaa|staviti pod pritisak|ضغط على|a pune presiune pe
+unter Druck stehen|F|c1|bedrängt sein|to be under pressure|być pod presją|nyomás alatt áll|essere sotto pressione|olla paineen alla|biti pod pritiskom|كان تحت الضغط|a fi sub presiune
+unter Einfluss stehen|F|c1|beeinflusst sein|to be under the influence|być pod wpływem|befolyás alatt áll|essere sotto l'influenza|olla vaikutuksen alaisena|biti pod uticajem|كان تحت تأثير|a fi sub influență
+unter Kontrolle bringen|F|c1|eindämmen|to bring under control|opanować|kordában tart, megfékez|portare sotto controllo|saada hallintaan|staviti pod kontrolu|سيطر على|a ține sub control
+unter Verdacht stehen|F|c1|verdächtigt sein|to be under suspicion|być podejrzanym|gyanú alatt áll|essere sospettato|olla epäiltynä|biti pod sumnjom|كان مشتبهًا به|a fi suspectat
+Unterricht geben|N|b1|unterrichten|to teach|udzielać lekcji|órát ad, tanít|dare lezioni|opettaa|držati nastavu|درّس|a preda
+Unterstützung finden|N|c1|unterstützt werden|to find support|znaleźć poparcie|támogatásra talál|trovare sostegno|saada tukea|naći podršku|وجد دعمًا|a găsi sprijin
+Unterstützung genießen|N|c1|unterstützt werden|to enjoy support|cieszyć się poparciem|támogatást élvez|godere di sostegno|nauttia tukea|uživati podršku|حظي بالدعم|a se bucura de sprijin
+Urlaub machen|N|b1|frei haben und verreisen|to go on holiday|wyjechać na urlop|szabadságra megy|andare in vacanza|lomailla|ići na odmor|قضى إجازة|a merge în concediu
+Verbesserungen vornehmen|N|c1|verbessern|to make improvements|wprowadzić ulepszenia|fejlesztéseket hajt végre|apportare miglioramenti|tehdä parannuksia|izvršiti poboljšanja|أجرى تحسينات|a aduce îmbunătățiri
+Verdacht hegen|N|c1|misstrauisch sein|to harbour suspicion|żywić podejrzenie|gyanakszik|nutrire sospetti|epäillä|gajiti sumnju|ساوره الشك|a nutri bănuieli
+Verdacht schöpfen|N|c1|misstrauisch werden|to become suspicious|nabrać podejrzeń|gyanút fog|insospettirsi|alkaa epäillä|posumnjati|ارتاب|a prinde bănuieli
+Verhandlungen führen|N|c1|verhandeln|to conduct negotiations|prowadzić negocjacje|tárgyalásokat folytat|condurre trattative|käydä neuvotteluja|voditi pregovore|أجرى مفاوضات|a purta negocieri
+Verständnis haben (für)|N|b1|verstehen|to be understanding|mieć zrozumienie (dla)|megértéssel van (vmi iránt)|avere comprensione (per)|ymmärtää|imati razumijevanja (za)|تفهّم|a avea înțelegere (pentru)
+Verzicht leisten (auf)|N|c1|verzichten|to renounce|zrzec się|lemond (vmiről)|rinunciare (a)|luopua|odreći se|تنازل عن|a renunța (la)
+Vorbereitungen treffen|N|c1|vorbereiten|to make preparations|czynić przygotowania|előkészületeket tesz|fare preparativi|tehdä valmisteluja|vršiti pripreme|قام بالاستعدادات|a face pregătiri
+Widerstand leisten|N|c1|sich wehren|to put up resistance|stawiać opór|ellenállást tanúsít|opporre resistenza|tehdä vastarintaa|pružiti otpor|قاوم|a opune rezistență
+(großen) Wert legen auf|N|c1|sehr wichtig finden|to attach (great) importance to|przywiązywać (dużą) wagę do|(nagy) hangsúlyt fektet vmire|dare (molta) importanza a|pitää (hyvin) tärkeänä|pridavati (veliki) značaj|أولى أهمية (كبيرة) لـ|a pune (mare) preț pe
+Zeitung lesen|N|b1|die Nachrichten lesen|to read the paper|czytać gazetę|újságot olvas|leggere il giornale|lukea lehteä|čitati novine|قرأ الجريدة|a citi ziarul
+zu Ende bringen|F|b1|fertig machen|to bring to an end|doprowadzić do końca|befejez|portare a termine|saattaa loppuun|privesti kraju|أنهى|a duce la bun sfârșit
+zu Ende gehen|F|b1|enden|to come to an end|dobiegać końca|véget ér|volgere al termine|päättyä|privoditi se kraju|انتهى|a se încheia
+zu Ende kommen|F|b1|aufhören|to come to an end|dojść do końca|befejezi|giungere alla fine|päästä loppuun|doći do kraja|وصل إلى النهاية|a ajunge la final
+zu Ende sein|F|b1|vorbei sein|to be over|być skończonym|vége van|essere finito|olla ohi|biti gotov|كان قد انتهى|a se fi terminat
+zu Hilfe kommen|F|b1|helfen|to come to sb's aid|przyjść z pomocą|segítségére siet|venire in aiuto|tulla avuksi|priskočiti u pomoć|هبّ لنجدة|a veni în ajutor
+zu Rate ziehen|F|c1|um Rat fragen|to consult|zasięgnąć rady|kikéri a tanácsát|consultare|kysyä neuvoa|konsultovati|استشار|a consulta
+zum Abschluss bringen|F|c1|abschließen|to conclude|doprowadzić do końca|lezár, befejez|portare a conclusione|saattaa päätökseen|privesti kraju|اختتم|a încheia
+zum Arzt gehen|R|b1|einen Arzt besuchen|to go to the doctor|iść do lekarza|orvoshoz megy|andare dal medico|mennä lääkäriin|ići kod doktora|ذهب إلى الطبيب|a merge la doctor
+zum Ausdruck bringen|F|c1|ausdrücken|to express|wyrazić|kifejezésre juttat|esprimere|ilmaista|izraziti|عبّر عن|a exprima
+zum Einsatz kommen|F|c1|eingesetzt werden|to be used|zostać użytym|bevetésre kerül|essere impiegato|tulla käyttöön|biti upotrijebljen|استُخدم|a fi folosit
+zum Stillstand kommen|F|c1|stoppen|to come to a standstill|stanąć w miejscu|leáll|arrestarsi|pysähtyä|zaustaviti se|توقّف|a se opri
+zum Vorschein kommen|F|c1|sichtbar werden|to come to light|wyjść na jaw|előkerül|venire alla luce|tulla esiin|izaći na vidjelo|ظهر|a ieși la iveală
+zur Anwendung kommen|F|c1|angewendet werden|to be applied|znaleźć zastosowanie|alkalmazásra kerül|venire applicato|tulla sovellettavaksi|biti primijenjen|طُبّق|a fi aplicat
+zur Arbeit fahren|R|b1|zum Arbeitsplatz fahren|to go to work|jechać do pracy|munkába megy|andare al lavoro|mennä töihin|ići na posao|ذهب إلى العمل|a merge la muncă
+zur Auswahl stehen|F|b1|wählbar sein|to be available to choose from|być do wyboru|választható|essere a scelta|olla valittavana|biti na izbor|كان متاحًا للاختيار|a fi la alegere
+zur Auswahl stellen|F|c1|zum Wählen anbieten|to offer a choice of|dać do wyboru|választásra kínál|offrire la scelta|tarjota valittavaksi|ponuditi na izbor|عرض للاختيار|a oferi spre alegere
+zur Diskussion stehen|F|c1|diskutiert werden|to be under discussion|być przedmiotem dyskusji|vita tárgya|essere in discussione|olla keskustelun alla|biti na dnevnom redu|كان قيد النقاش|a fi în discuție
+zur Diskussion stellen|F|c1|diskutieren lassen|to put up for discussion|poddać pod dyskusję|vitára bocsát|mettere in discussione|asettaa keskusteltavaksi|staviti na raspravu|طرح للنقاش|a supune discuției
+zur Einsicht kommen|F|c1|einsehen|to see reason|zrozumieć, opamiętać się|belátásra jut|ravvedersi|tulla järkiinsä|uvidjeti, shvatiti|أدرك خطأه|a-și da seama
+zur Folge haben|F|c1|bewirken|to result in|pociągać za sobą|maga után von|avere come conseguenza|johtaa johonkin|imati za posljedicu|أدّى إلى|a avea drept urmare
+zur Geltung kommen|F|c1|gut wirken|to show to advantage|dobrze się prezentować|érvényesül|risaltare|päästä oikeuksiinsa|doći do izražaja|برز|a ieși în evidență
+zur Kenntnis nehmen|F|c1|registrieren|to take note of|przyjąć do wiadomości|tudomásul vesz|prendere atto di|ottaa tiedoksi|primiti k znanju|أحاط علمًا بـ|a lua la cunoștință
+zur Last fallen|F|c1|belasten|to be a burden to|być ciężarem dla|terhére van|essere di peso a|olla taakkana|pasti na teret|أثقل على|a fi o povară pentru
+zur Rede stellen|F|c1|konfrontieren|to take to task|rozliczyć, zażądać wyjaśnień|kérdőre von|chiedere spiegazioni a|vaatia tilille|pozvati na odgovornost|استجوب|a cere socoteală
+zur Schule gehen|R|b1|die Schule besuchen|to go to school|chodzić do szkoły|iskolába jár|andare a scuola|käydä koulua|ići u školu|ذهب إلى المدرسة|a merge la școală
+zur Sprache bringen|F|c1|ansprechen|to bring up|poruszyć (temat)|szóba hoz|sollevare (una questione)|ottaa puheeksi|pokrenuti pitanje|طرح موضوعًا|a aduce în discuție
+zur Sprache kommen|F|c1|besprochen werden|to be brought up|zostać poruszonym|szóba kerül|venire trattato|tulla puheeksi|doći na red|طُرح للنقاش|a fi adus în discuție
+zur Verantwortung ziehen|F|c1|verantwortlich machen|to hold accountable|pociągnąć do odpowiedzialności|felelősségre von|chiamare a rispondere|asettaa vastuuseen|pozvati na odgovornost|حاسب|a trage la răspundere
+zur Verfügung stehen|F|b1|verfügbar sein|to be available|być do dyspozycji|rendelkezésre áll|essere a disposizione|olla käytettävissä|biti na raspolaganju|كان متاحًا|a sta la dispoziție
+zur Verfügung stellen|F|b1|bereitstellen|to make available|oddać do dyspozycji|rendelkezésre bocsát|mettere a disposizione|asettaa käyttöön|staviti na raspolaganje|وفّر|a pune la dispoziție
+zur Welt kommen|F|b1|geboren werden|to be born|przyjść na świat|világra jön|venire al mondo|syntyä|doći na svijet|وُلد|a veni pe lume
+zustande kommen|F|c1|entstehen, gelingen|to come about|dojść do skutku|létrejön|realizzarsi|syntyä, toteutua|ostvariti se|تحقّق|a se realiza
+Zustimmung finden|N|c1|befürwortet werden|to meet with approval|uzyskać aprobatę|egyetértésre talál|trovare consenso|saada hyväksyntää|naići na odobrenje|لقي موافقة|a obține aprobarea
+Abhilfe schaffen|N|c1|ein Problem beseitigen|to remedy|zaradzić|orvosolja a problémát|porre rimedio|korjata tilanne|riješiti problem|عالج المشكلة|a remedia
+Anteil nehmen an|N|c1|mitfühlen|to sympathise with|współczuć, brać udział|együttérez|partecipare a|ottaa osaa|saosjećati s|تعاطف مع|a lua parte la (durerea cuiva)
+Anwendung finden|N|c1|angewendet werden|to be applied|znaleźć zastosowanie|alkalmazást nyer|trovare applicazione|tulla sovelletuksi|naći primjenu|وجد تطبيقًا|a-și găsi aplicarea
+Anzeige erstatten|N|c1|anzeigen (bei der Polizei)|to report to the police|złożyć doniesienie|feljelentést tesz|sporgere denuncia|tehdä rikosilmoitus|podnijeti prijavu|قدّم بلاغًا|a depune plângere
+Auskunft geben|N|b1|informieren|to provide information|udzielić informacji|felvilágosítást ad|dare informazioni|antaa tietoja|dati informaciju|قدّم معلومات|a da informații
+Ausdruck verleihen|N|c1|ausdrücken|to give expression to|dać wyraz|kifejezést ad|dare espressione a|antaa ilmaus|dati izraz|عبّر عن|a da expresie
+außer Betrieb sein|F|b1|nicht funktionieren|to be out of order|być nieczynnym|nem üzemel|essere fuori servizio|olla epäkunnossa|biti van pogona|كان معطّلًا|a fi scos din funcțiune
+Bericht erstatten|N|c1|berichten|to report|złożyć sprawozdanie|beszámol|fare rapporto|raportoida|podnijeti izvještaj|قدّم تقريرًا|a raporta
+eine Prüfung ablegen|N|b1|eine Prüfung machen|to take an exam|zdawać egzamin|vizsgát tesz|sostenere un esame|suorittaa koe|polagati ispit|أدّى امتحانًا|a susține un examen
+ein Geständnis ablegen|N|c1|gestehen|to make a confession|przyznać się do winy|beismerő vallomást tesz|confessare|tunnustaa|priznati|اعترف|a mărturisi
+Einspruch erheben|N|c1|widersprechen (offiziell)|to lodge an objection|wnieść sprzeciw|kifogást emel|presentare ricorso|tehdä vastalause|uložiti prigovor|قدّم اعتراضًا|a face contestație
+Erwähnung finden|N|c1|erwähnt werden|to be mentioned|zostać wspomnianym|említésre kerül|essere menzionato|tulla mainituksi|biti spomenut|ورد ذكره|a fi menționat
+Interesse zeigen|N|b1|sich interessieren|to show interest|okazywać zainteresowanie|érdeklődést mutat|mostrare interesse|osoittaa kiinnostusta|pokazati interes|أبدى اهتمامًا|a manifesta interes
+in Betrieb nehmen|F|c1|starten (Maschine, Anlage)|to put into operation|uruchomić|üzembe helyez|mettere in funzione|ottaa käyttöön|pustiti u pogon|شغّل|a pune în funcțiune
+in Brand geraten|F|c1|zu brennen beginnen|to catch fire|zapalić się|lángra kap|prendere fuoco|syttyä palamaan|zapaliti se|اشتعل|a lua foc
+in Erscheinung treten|F|c1|sichtbar werden|to appear|ujawnić się|megjelenik|manifestarsi|tulla esiin|pojaviti se|ظهر للعيان|a apărea
+in Kontakt treten (mit)|F|c1|kontaktieren|to make contact (with)|nawiązać kontakt|kapcsolatba lép|entrare in contatto|ottaa yhteyttä|stupiti u kontakt|تواصل مع|a intra în contact
+in Mode kommen|F|b1|modern werden|to come into fashion|wejść w modę|divatba jön|tornare di moda|tulla muotiin|doći u modu|أصبح موضة|a intra în modă
+in Verlegenheit bringen|F|c1|verlegen machen|to embarrass|wprawić w zakłopotanie|zavarba hoz|mettere in imbarazzo|saattaa hämilleen|dovesti u neugodnu situaciju|أحرج|a pune în încurcătură
+in Verlegenheit geraten|F|c1|verlegen werden|to become embarrassed|popaść w zakłopotanie|zavarba jön|trovarsi in imbarazzo|joutua hämilleen|doći u neugodnu situaciju|ارتبك|a intra în încurcătură
+in Wut geraten|F|b1|wütend werden|to fly into a rage|wpaść w złość|dühbe gurul|andare su tutte le furie|raivostua|pobjesniti|استشاط غضبًا|a se înfuria
+in Zusammenhang stehen (mit)|F|c1|zusammenhängen|to be connected (with)|mieć związek (z)|összefüggésben áll|essere in relazione (con)|liittyä johonkin|biti u vezi (s)|ارتبط بـ|a fi în legătură (cu)
+Klarheit schaffen|N|c1|klären|to clarify|wyjaśnić sytuację|tisztázza a helyzetet|fare chiarezza|selvittää|razjasniti|أوضح الأمر|a clarifica
+Notiz nehmen von|N|c1|bemerken|to take notice of|zwrócić uwagę na|tudomást vesz|fare caso a|panna merkille|primijetiti|انتبه إلى|a lua act de
+Ordnung schaffen|N|b1|aufräumen|to restore order|zaprowadzić porządek|rendet teremt|fare ordine|saada järjestys|uvesti red|أعاد النظام|a face ordine
+Rechenschaft ablegen|N|c1|sich verantworten|to account for|zdać sprawę|számot ad|rendere conto|tehdä tiliä|polagati račune|قدّم حسابًا|a da socoteală
+ums Leben kommen|F|c1|sterben (bei einem Unglück)|to lose one's life|stracić życie|életét veszti|perdere la vita|menehtyä|izgubiti život|لقي حتفه|a-și pierde viața
+Verwendung finden|N|c1|verwendet werden|to be used|znaleźć zastosowanie|felhasználásra kerül|trovare impiego|tulla käytetyksi|naći upotrebu|استُعمل|a fi folosit
+eine Wendung nehmen|N|c1|sich entwickeln|to take a turn|przybrać obrót|fordulatot vesz|prendere una piega|saada käänne|uzeti obrt|اتخذ منحى|a lua o întorsătură
+Zweifel hegen|N|c1|zweifeln|to have doubts|mieć wątpliwości|kételyei vannak|nutrire dubbi|epäillä|gajiti sumnje|ساوره الشك|a avea îndoieli
+zu Wort kommen|F|c1|sprechen dürfen|to get a chance to speak|dojść do głosu|szóhoz jut|prendere la parola|päästä ääneen|doći do riječi|أتيحت له الكلمة|a lua cuvântul
+zum Ausdruck kommen|F|c1|deutlich werden|to be expressed|znaleźć wyraz|kifejezésre jut|esprimersi|tulla ilmi|doći do izražaja|ظهر جليًا|a se exprima
+zur Ruhe kommen|F|b1|ruhig werden|to calm down|uspokoić się|megnyugszik|calmarsi|rauhoittua|smiriti se|هدأ|a se liniști
+zur Vernunft kommen|F|c1|vernünftig werden|to come to one's senses|opamiętać się|észhez tér|tornare in sé|tulla järkiinsä|urazumiti se|عاد إلى رشده|a-și veni în fire
+zu einer Einigung kommen|F|c1|sich einigen|to reach an agreement|dojść do porozumienia|megegyezésre jut|giungere a un accordo|päästä sopimukseen|postići dogovor|توصّل إلى اتفاق|a ajunge la o înțelegere
+zu einem Ergebnis kommen|F|c1|etwas herausfinden|to reach a conclusion|dojść do wniosku|eredményre jut|giungere a un risultato|päätyä tulokseen|doći do rezultata|توصّل إلى نتيجة|a ajunge la un rezultat
+zur Debatte stehen|F|c1|diskutiert werden|to be up for debate|być przedmiotem debaty|szóba jön, vita tárgya|essere in discussione|olla pohdittavana|biti predmet rasprave|كان مطروحًا للنقاش|a fi în dezbatere
+zur Verfügung haben|F|c1|verfügen über|to have at one's disposal|mieć do dyspozycji|rendelkezik vmivel|avere a disposizione|olla käytössään|imati na raspolaganju|كان تحت تصرفه|a avea la dispoziție
+Bescheid bekommen|N|b1|informiert werden|to be notified|dostać wiadomość|értesítést kap|essere avvisato|saada tieto|dobiti obavijest|تلقّى إشعارًا|a primi vestea
+`;
+const LANGS=[['en','Englisch','EN'],['pl','Polnisch','PL'],['hu','Ungarisch','HU'],['it','Italienisch','IT'],['fi','Finnisch','FI'],['bs','Bosnisch','BS'],['ar','Arabisch','AR'],['ro','Rumänisch','RO']];
+const LEXCAT={F:'Funktionsverbgefüge',N:'Nomen + Verb',R:'Richtung'};
+const LEXPREP=new Set(['auf','von','an','zu','mit','für']);
+const LEX=LEX_TXT.trim().split('\n').map((line,id)=>{const f=line.split('|');const e={id,de:f[0],cat:f[1],lvl:f[2],m:f[3]};LANGS.forEach((L,k)=>e[L[0]]=f[4+k]);
+  const core=e.de.replace(/\s*\([^)]*\)\s*$/,'').replace(/^\([^)]*\)\s*/,'');const w=core.split(' ');let vi=w.length-1;if(LEXPREP.has(w[vi])&&vi>0)vi--;
+  e.verb=w[vi];e.noun=(w.find(x=>/^[A-ZÄÖÜ]/.test(x))||w.find(x=>!LEXPREP.has(x)&&!/^(sich|ein|eine|einen|den|die|das|der|zur|zum|zu|in|ins|im|unter|außer|auf|aufs|nach|ums)$/.test(x))||w[0]).replace(/[()]/g,'');
+  return e;});
+const lexFold=s=>(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652]/g,'').replace(/[()„“"'’,.;:!?]/g,' ').replace(/\s+/g,' ').trim();
+LEX.forEach(e=>{e.hay=lexFold([e.de,e.m,...LANGS.map(L=>e[L[0]])].join(' | '));});
+/* Beispielsätze aus den Übungen */
+let LEXEX=null;
+function lexExamples(){if(LEXEX)return LEXEX;LEXEX={};const k=s=>lexFold(s.replace(/\s*\([^)]*\)/g,'').replace(/\s(auf|von|an|zu|mit|für)$/,'').replace(/^(einen|eine|ein|den|die|das|der) /,''));
+  ['b1','c1'].forEach(l=>{DATA[l].D.forEach(d=>{const t=d.parts.map(p=>p.seg||p.txt).join('');(LEXEX[k(d.fvg)]=LEXEX[k(d.fvg)]||[]).push(t);});
+    DATA[l].V.forEach(v=>{const t=v.sent.replace('___',v.ok);(LEXEX[k(v.fvg)]=LEXEX[k(v.fvg)]||[]).push(t);});});
+  LEX.forEach(e=>{const x=LEXEX[k(e.de)];e.ex=x?x[0]:'';});return LEXEX;}
+let LXS={q:'',cat:'all',lvl:'all',verb:'all',langs:LANGS.map(L=>L[0]),show:60};
+try{const sv=JSON.parse(localStorage.getItem('vgw-lex-langs')||'null');if(Array.isArray(sv)&&sv.length)LXS.langs=sv.filter(x=>LANGS.some(L=>L[0]===x));}catch(e){}
+const lexSort=(a,b)=>a.noun.localeCompare(b.noun,'de')||a.de.localeCompare(b.de,'de');
+function lexDeHTML(e,hl){const core=e.de;const w=core.split(' ');let vi=-1;for(let i=w.length-1;i>=0;i--){if(w[i]===e.verb){vi=i;break;}}
+  return w.map((x,i)=>`<span class="${i===vi?'v':(x==='sich'||x.startsWith('(')?'':'n')}">${hl(x)}</span>`).join(' ');}
+function renderLex(){
+  lexExamples();const m=$('main');
+  const verbs=[...new Set(LEX.map(e=>e.verb))].map(v=>[v,LEX.filter(e=>e.verb===v).length]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'de'));
+  const q=lexFold(LXS.q);const terms=q?q.split(' '):[];
+  let res=LEX.filter(e=>(LXS.cat==='all'||e.cat===LXS.cat)&&(LXS.lvl==='all'||e.lvl===LXS.lvl)&&(LXS.verb==='all'||e.verb===LXS.verb)&&terms.every(t=>e.hay.includes(t)));
+  res.sort(lexSort);
+  const hl=s=>{let h=esc(s);if(!terms.length)return h;
+    const f=lexFold(s);if(!terms.some(t=>f.includes(t)))return h;
+    if(s.normalize('NFD').length!==s.length)return `<mark>${h}</mark>`;
+    terms.forEach(t=>{const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(re,'<mark>$1</mark>');});return h;};
+  const chip=(grp,val,txt,cur,cls='')=>`<button class="lc ${cls}" data-g="${grp}" data-v="${val}" aria-pressed="${cur===val}">${txt}</button>`;
+  const shown=res.slice(0,LXS.show);
+  m.innerHTML=`
+   <div class="meta"><span class="counter">Lexikon der Verbgefüge</span><span class="badge">${LEX.length} Einträge</span><span class="badge task">8 Sprachen</span></div>
+   <div class="lexbar">
+     <input class="lexsearch" id="lexq" type="search" placeholder="Suchen – Deutsch oder in einer der 8 Sprachen (z. B. Verfügung, decision, döntés) …" value="${esc(LXS.q)}" autocomplete="off" spellcheck="false" aria-label="Lexikon durchsuchen">
+     <div class="lexrow"><span class="lt">Art</span>${chip('cat','all','Alle',LXS.cat)}${Object.keys(LEXCAT).map(c=>chip('cat',c,LEXCAT[c],LXS.cat)).join('')}</div>
+     <div class="lexrow"><span class="lt">Niveau</span>${chip('lvl','all','Alle',LXS.lvl)}${chip('lvl','b1','A2 / B1',LXS.lvl)}${chip('lvl','c1','B2 / C1',LXS.lvl)}
+       <span class="lt" style="margin-left:10px;min-width:0">Verb</span><select class="lexsel" id="lexverb" aria-label="Nach Verb filtern"><option value="all">alle Verben</option>${verbs.map(([v,n])=>`<option value="${esc(v)}"${LXS.verb===v?' selected':''}>${esc(v)} (${n})</option>`).join('')}</select></div>
+     <div class="lexrow"><span class="lt">Sprachen</span>${LANGS.map(L=>`<button class="lc lang" data-lang="${L[0]}" aria-pressed="${LXS.langs.includes(L[0])}">${L[1]}</button>`).join('')}</div>
+     <div class="lexinfo"><span><b>${res.length}</b> Treffer</span><span class="spacer"></span><button class="btn soft" id="lexprint" style="padding:5px 12px;font-size:14px">Liste drucken / PDF</button></div>
+   </div>
+   <div class="lexlist">${shown.length?shown.map(e=>`<div class="lx">
+      <div><div class="de">${lexDeHTML(e,hl)}</div><div class="mn">≈ ${hl(e.m)}</div>
+        <span class="tg ${e.cat}">${LEXCAT[e.cat]}</span><span class="tg">${e.lvl==='b1'?'A2/B1':'B2/C1'}</span>
+        ${e.ex?`<div class="ex">${esc(e.ex)}</div>`:''}</div>
+      <div class="tr">${LANGS.filter(L=>LXS.langs.includes(L[0])).map(L=>`<div${L[0]==='ar'?' class="ar" lang="ar"':` lang="${L[0]}"`}><small>${L[2]}</small>${hl(e[L[0]])}</div>`).join('')}</div>
+     </div>`).join(''):`<div class="lexempty">Kein Eintrag gefunden. Tipp: nur das Nomen eingeben, z. B. <b>Kraft</b> oder <b>Rede</b>.</div>`}</div>
+   ${res.length>shown.length?`<div class="lexmore"><button class="btn" id="lexmore">Weitere ${Math.min(120,res.length-shown.length)} anzeigen (${res.length-shown.length} übrig)</button> <button class="btn soft" id="lexall">Alle anzeigen</button></div>`:''}`;
+  const qi=$('lexq');qi.oninput=()=>{LXS.q=qi.value;LXS.show=60;const pos=qi.selectionStart;renderLex();const n=$('lexq');n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
+  m.querySelectorAll('.lc[data-g]').forEach(b=>b.onclick=()=>{LXS[b.dataset.g]=b.dataset.v;LXS.show=60;renderLex();});
+  m.querySelectorAll('.lc[data-lang]').forEach(b=>b.onclick=()=>{const l=b.dataset.lang;const i=LXS.langs.indexOf(l);
+    if(i>=0){if(LXS.langs.length>1)LXS.langs.splice(i,1);}else{LXS.langs.push(l);LXS.langs.sort((a,b)=>LANGS.findIndex(L=>L[0]===a)-LANGS.findIndex(L=>L[0]===b));}
+    try{localStorage.setItem('vgw-lex-langs',JSON.stringify(LXS.langs));}catch(e){}renderLex();});
+  $('lexverb').onchange=e=>{LXS.verb=e.target.value;LXS.show=60;renderLex();};
+  if($('lexmore'))$('lexmore').onclick=()=>{LXS.show+=120;renderLex();};
+  if($('lexall'))$('lexall').onclick=()=>{LXS.show=1e9;renderLex();};
+  $('lexprint').onclick=()=>{const old=LXS.show;LXS.show=1e9;renderLex();setTimeout(()=>{window.print();LXS.show=old;renderLex();},60);};}
 
 /* Steuerung */
 document.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{ST.lvl=b.dataset.lvl;ST.filter='all';ST.step=0;ST.blk=null;ST.puz=null;ST.det=null;ST.vw=null;ST.ms=null;render();});
