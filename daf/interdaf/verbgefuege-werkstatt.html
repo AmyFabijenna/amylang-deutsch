@@ -208,6 +208,7 @@ td:first-child{font-weight:600;white-space:nowrap;padding-right:10px;color:var(-
 .lx .tr small{display:inline-block;min-width:26px;font-size:11.5px;font-weight:700;color:var(--ang);letter-spacing:.04em;margin-right:4px}
 .lx .tr .ar{direction:rtl;text-align:right;font-size:17px}
 .lx .tr .ar small{float:left}
+.lx .tr.one{grid-template-columns:1fr}.lx .tr.one div{font-size:18px;border-bottom:0}
 .lx mark{background:var(--gold-soft);border-radius:4px;padding:0 1px;color:inherit}
 .lexmore{margin-top:10px}
 .lexempty{padding:18px;background:var(--card2);border-radius:14px;font-size:16px}
@@ -2170,8 +2171,9 @@ function lexExamples(){if(LEXEX)return LEXEX;LEXEX={};const k=s=>lexFold(s.repla
   ['b1','c1'].forEach(l=>{DATA[l].D.forEach(d=>{const t=d.parts.map(p=>p.seg||p.txt).join('');(LEXEX[k(d.fvg)]=LEXEX[k(d.fvg)]||[]).push(t);});
     DATA[l].V.forEach(v=>{const t=v.sent.replace('___',v.ok);(LEXEX[k(v.fvg)]=LEXEX[k(v.fvg)]||[]).push(t);});});
   LEX.forEach(e=>{const x=LEXEX[k(e.de)];e.ex=x?x[0]:'';});return LEXEX;}
-let LXS={q:'',cat:'all',lvl:'all',verb:'all',langs:LANGS.map(L=>L[0]),show:60};
-try{const sv=JSON.parse(localStorage.getItem('vgw-lex-langs')||'null');if(Array.isArray(sv)&&sv.length)LXS.langs=sv.filter(x=>LANGS.some(L=>L[0]===x));}catch(e){}
+let LXS={q:'',cat:'all',lvl:'all',verb:'all',lang:'all',show:60};
+try{const sv=localStorage.getItem('vgw-lex-lang');if(sv&&(sv==='all'||LANGS.some(L=>L[0]===sv)))LXS.lang=sv;}catch(e){}
+const lexLangs=()=>LXS.lang==='all'?LANGS:LANGS.filter(L=>L[0]===LXS.lang);
 const lexSort=(a,b)=>a.noun.localeCompare(b.noun,'de')||a.de.localeCompare(b.de,'de');
 function lexDeHTML(e,hl){const core=e.de;const w=core.split(' ');let vi=-1;for(let i=w.length-1;i>=0;i--){if(w[i]===e.verb){vi=i;break;}}
   return w.map((x,i)=>`<span class="${i===vi?'v':(x==='sich'||x.startsWith('(')?'':'n')}">${hl(x)}</span>`).join(' ');}
@@ -2194,21 +2196,20 @@ function renderLex(){
      <div class="lexrow"><span class="lt">Art</span>${chip('cat','all','Alle',LXS.cat)}${Object.keys(LEXCAT).map(c=>chip('cat',c,LEXCAT[c],LXS.cat)).join('')}</div>
      <div class="lexrow"><span class="lt">Niveau</span>${chip('lvl','all','Alle',LXS.lvl)}${chip('lvl','b1','A2 / B1',LXS.lvl)}${chip('lvl','c1','B2 / C1',LXS.lvl)}
        <span class="lt" style="margin-left:10px;min-width:0">Verb</span><select class="lexsel" id="lexverb" aria-label="Nach Verb filtern"><option value="all">alle Verben</option>${verbs.map(([v,n])=>`<option value="${esc(v)}"${LXS.verb===v?' selected':''}>${esc(v)} (${n})</option>`).join('')}</select></div>
-     <div class="lexrow"><span class="lt">Sprachen</span>${LANGS.map(L=>`<button class="lc lang" data-lang="${L[0]}" aria-pressed="${LXS.langs.includes(L[0])}">${L[1]}</button>`).join('')}</div>
+     <div class="lexrow"><span class="lt">Sprache</span><button class="lc lang" data-lang="all" aria-pressed="${LXS.lang==='all'}">Alle 8</button>${LANGS.map(L=>`<button class="lc lang" data-lang="${L[0]}" aria-pressed="${LXS.lang===L[0]}">${L[1]}</button>`).join('')}</div>
      <div class="lexinfo"><span><b>${res.length}</b> Treffer</span><span class="spacer"></span><button class="btn soft" id="lexprint" style="padding:5px 12px;font-size:14px">Liste drucken / PDF</button></div>
    </div>
    <div class="lexlist">${shown.length?shown.map(e=>`<div class="lx">
       <div><div class="de">${lexDeHTML(e,hl)}</div><div class="mn">≈ ${hl(e.m)}</div>
         <span class="tg ${e.cat}">${LEXCAT[e.cat]}</span><span class="tg">${e.lvl==='b1'?'A2/B1':'B2/C1'}</span>
         ${e.ex?`<div class="ex">${esc(e.ex)}</div>`:''}</div>
-      <div class="tr">${LANGS.filter(L=>LXS.langs.includes(L[0])).map(L=>`<div${L[0]==='ar'?' class="ar" lang="ar"':` lang="${L[0]}"`}><small>${L[2]}</small>${hl(e[L[0]])}</div>`).join('')}</div>
+      <div class="tr${LXS.lang==='all'?'':' one'}">${lexLangs().map(L=>`<div${L[0]==='ar'?' class="ar" lang="ar"':` lang="${L[0]}"`}><small>${L[2]}</small>${hl(e[L[0]])}</div>`).join('')}</div>
      </div>`).join(''):`<div class="lexempty">Kein Eintrag gefunden. Tipp: nur das Nomen eingeben, z. B. <b>Kraft</b> oder <b>Rede</b>.</div>`}</div>
    ${res.length>shown.length?`<div class="lexmore"><button class="btn" id="lexmore">Weitere ${Math.min(120,res.length-shown.length)} anzeigen (${res.length-shown.length} übrig)</button> <button class="btn soft" id="lexall">Alle anzeigen</button></div>`:''}`;
   const qi=$('lexq');qi.oninput=()=>{LXS.q=qi.value;LXS.show=60;const pos=qi.selectionStart;renderLex();const n=$('lexq');n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
   m.querySelectorAll('.lc[data-g]').forEach(b=>b.onclick=()=>{LXS[b.dataset.g]=b.dataset.v;LXS.show=60;renderLex();});
-  m.querySelectorAll('.lc[data-lang]').forEach(b=>b.onclick=()=>{const l=b.dataset.lang;const i=LXS.langs.indexOf(l);
-    if(i>=0){if(LXS.langs.length>1)LXS.langs.splice(i,1);}else{LXS.langs.push(l);LXS.langs.sort((a,b)=>LANGS.findIndex(L=>L[0]===a)-LANGS.findIndex(L=>L[0]===b));}
-    try{localStorage.setItem('vgw-lex-langs',JSON.stringify(LXS.langs));}catch(e){}renderLex();});
+  m.querySelectorAll('.lc[data-lang]').forEach(b=>b.onclick=()=>{LXS.lang=b.dataset.lang;
+    try{localStorage.setItem('vgw-lex-lang',LXS.lang);}catch(e){}renderLex();});
   $('lexverb').onchange=e=>{LXS.verb=e.target.value;LXS.show=60;renderLex();};
   if($('lexmore'))$('lexmore').onclick=()=>{LXS.show+=120;renderLex();};
   if($('lexall'))$('lexall').onclick=()=>{LXS.show=1e9;renderLex();};
