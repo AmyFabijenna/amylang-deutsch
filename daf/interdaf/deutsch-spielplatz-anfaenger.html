@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deutsch-Spielplatz · Német játszótér</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2f7; --card:#ffffff; --ink:#1d1b24; --muted:#5f5b6b; --line:#e2dcea;
+  --blue:#2f4270; --petrol:#2b7480; --lilac:#6a4c8c; --rose:#a8607a; --gold:#b8913f;
+  --ok:#2b7480; --bad:#a8475a; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Lexend',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit}
+header{display:flex;align-items:center;gap:12px;padding:8px 18px;background:var(--blue);color:#fff;flex:0 0 auto}
+header h1{font-size:20px;font-weight:600}
+header .sub{font-size:13px;opacity:.8;font-weight:300}
+.hspace{flex:1}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer}
+.pill.on{background:#fff;color:var(--blue)}
+.stars{font-weight:600;font-size:18px;background:rgba(255,255,255,.14);padding:5px 14px;border-radius:999px}
+.stars.pop{animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.25)}}
+main{flex:1;min-height:0;position:relative}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:10px 18px 12px;gap:8px}
+.screen.active{display:flex}
+
+/* Menü */
+.menu-head{text-align:center}
+.menu-head .t{font-size:22px;font-weight:600;color:var(--blue)}
+.menu-head .s{font-size:15px;color:var(--muted)}
+.menu-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:12px}
+.tile{background:var(--card);border:none;border-top:6px solid var(--c);border-radius:var(--radius);box-shadow:0 2px 10px rgba(40,30,70,.08);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(40,30,70,.13)}
+.tile .ico{font-size:clamp(28px,5.5vh,50px)}
+.tile .de{font-weight:600;font-size:clamp(15px,2.3vh,20px)}
+.tile .hu{font-size:13px;color:var(--muted)}
+
+/* Spielkopf */
+.gbar{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.back{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;cursor:pointer;color:var(--blue);font-weight:500}
+.gtitle{font-weight:600;font-size:20px}
+.gsub{font-weight:400;color:var(--muted);font-size:16px}
+.ghu{color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
+.chips:empty{display:none}
+.chip{border:1.5px solid #d8d2e3;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--lilac);border-color:var(--lilac);color:#fff}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);width:100%}
+
+.speak{background:var(--petrol);color:#fff;border:none;border-radius:999px;font-weight:600;cursor:pointer;padding:11px 24px;font-size:clamp(18px,2.8vh,22px);display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 0 #1d5560}
+.speak:active{transform:translateY(2px);box-shadow:0 1px 0 #1d5560}
+.speak.sm{padding:4px 12px;font-size:15px;box-shadow:none}
+.prompt{display:flex;align-items:center;gap:18px}
+.word{font-size:clamp(26px,5vh,44px);font-weight:600;min-width:180px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(4,clamp(96px,17vh,160px));gap:clamp(10px,2vh,18px)}
+.opt{background:#fff;border:2px solid var(--line);border-radius:var(--radius);aspect-ratio:1;font-size:clamp(42px,8vh,72px);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink);transition:transform .1s}
+.opt:hover{transform:translateY(-2px)}
+.opts.t4{grid-template-columns:repeat(4,minmax(120px,180px))}
+.opts.t3{grid-template-columns:repeat(3,minmax(150px,220px))}
+.opt.t{aspect-ratio:auto;font-size:clamp(20px,3.2vh,28px);padding:clamp(10px,2vh,18px) 14px;font-weight:500}
+.opt.right{border-color:var(--ok);background:#e3f0f1}
+.opt.wrong{border-color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sw{display:inline-block;width:62%;height:62%;border-radius:50%;border:2px solid rgba(0,0,0,.18)}
+.swi{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-2px;border:1.5px solid rgba(0,0,0,.25)}
+.num{font-weight:600;color:var(--blue);font-size:.85em}
+.fb{min-height:56px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(16px,2.5vh,20px);text-align:center;flex-wrap:wrap}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.next{background:var(--gold);color:#fff;border:none;border-radius:999px;padding:8px 20px;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 3px 0 #8d6e2c}
+.hu{color:var(--muted);font-size:clamp(14px,2.2vh,17px)}
+.info{font-size:14px;color:var(--muted)}
+
+/* Bildkarten */
+.cgrid{flex:1;min-height:0;width:min(100%,1000px);display:grid;gap:10px}
+.card{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);min-height:0}
+.card:hover{border-color:var(--petrol)}
+.ce{font-size:clamp(28px,6vh,54px);height:1.15em;display:flex;align-items:center;justify-content:center}
+.ce .sw{width:1em;height:1em}
+.cde{font-weight:600;font-size:clamp(15px,2.4vh,21px)}
+.chu{font-size:13px;color:var(--muted)}
+.cspk{position:absolute;top:6px;right:9px;font-size:14px;opacity:.55}
+
+/* Memory */
+.mgrid{flex:1;min-height:0;width:min(100%,860px);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
+.mcard{position:relative;border:none;border-radius:16px;background:var(--lilac);color:#fff;cursor:pointer;font-size:clamp(28px,5.5vh,48px);display:flex;align-items:center;justify-content:center;min-height:0}
+.mcard.open,.mcard.done{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.mcard.done{border-color:var(--petrol);background:#e6f1f2}
+.mcard .w{font-size:clamp(16px,2.7vh,23px);font-weight:600}
+
+/* Rätsel */
+.riddle{font-size:clamp(21px,3.6vh,31px);font-weight:500;text-align:center;line-height:1.4;background:#fff;border-radius:18px;padding:12px 28px;box-shadow:0 2px 10px rgba(40,30,70,.07);max-width:900px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* Baukasten */
+.bkstarts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bkstart{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--ink)}
+.bkstart b{font-size:clamp(18px,2.8vh,24px)}
+.bkstart span{font-size:13px;color:var(--muted)}
+.bkstart.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bkstart.on span{color:#dfe4f2}
+.bkends{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:980px}
+.bkend{background:#fff;border:1.5px solid #d8d2e3;border-radius:999px;padding:7px 15px;font-size:clamp(15px,2.3vh,19px);cursor:pointer;color:var(--ink)}
+.bkend.on{background:var(--petrol);border-color:var(--petrol);color:#fff}
+.bkres{background:#fff;border-radius:20px;padding:10px 30px;text-align:center;min-height:clamp(120px,22vh,190px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 10px rgba(40,30,70,.07);min-width:min(620px,90%)}
+.bkemo{font-size:clamp(34px,6vh,56px)}
+.bksent{font-size:clamp(24px,4.4vh,40px);font-weight:600;color:var(--blue)}
+.bknow{font-weight:500;color:var(--rose)}
+
+/* Zählen */
+.count{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:min(620px,92%);font-size:clamp(34px,6.5vh,56px);background:#fff;border-radius:18px;padding:10px 18px}
+
+/* Malbuch & Monster */
+.paint{flex:1;min-height:0;display:flex;gap:16px;width:100%}
+.leftcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.pic{flex:1;min-height:0;background:#fff;border-radius:18px;display:flex;padding:6px;box-shadow:0 2px 10px rgba(40,30,70,.07)}
+.pic svg{width:100%;height:100%}
+.part{cursor:pointer;stroke:#3a3646;stroke-width:3}
+.part:hover{filter:brightness(.95)}
+.side{width:320px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.task{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgba(40,30,70,.07)}
+.task .de{font-size:clamp(18px,2.9vh,23px);font-weight:600;color:var(--blue)}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px 8px;font-size:15px;cursor:pointer;color:var(--ink)}
+.pc .swi{width:22px;height:22px}
+.pc.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.side .fb{min-height:44px;font-size:16px}
+.mrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mrow .lab{width:118px;font-size:14px;color:var(--muted);line-height:1.2}
+.nb{min-width:38px;padding:5px 9px;border:2px solid var(--line);background:#fff;border-radius:10px;font-size:16px;cursor:pointer;color:var(--ink)}
+.nb.on{border-color:var(--lilac);background:var(--lilac);color:#fff}
+.cdot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,.15);cursor:pointer}
+.cdot.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--blue)}
+.sent{background:#fff;border-radius:16px;padding:10px 16px;text-align:center;box-shadow:0 2px 10px rgba(40,30,70,.07)}
+.sent .de{font-size:clamp(17px,2.8vh,23px);font-weight:600;color:var(--blue)}
+
+/* Bewegung */
+.move{background:#fff;border-radius:26px;padding:16px 46px;text-align:center;box-shadow:0 3px 14px rgba(40,30,70,.09);display:flex;flex-direction:column;align-items:center;gap:6px}
+.move .big{font-size:clamp(64px,14vh,124px)}
+.move .cmd{font-size:clamp(26px,4.6vh,42px);font-weight:600;color:var(--blue)}
+
+/* Blitz */
+.tbar{width:min(600px,90%);height:12px;background:#e4dfeb;border-radius:99px;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--gold);transition:width 1s linear}
+.bq{width:clamp(110px,20vh,170px);height:clamp(110px,20vh,170px);font-size:clamp(70px,13vh,120px);display:flex;align-items:center;justify-content:center;background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(40,30,70,.07)}
+.bq .sw{width:70%;height:70%}
+.score{font-size:22px;font-weight:600;color:var(--blue)}
+.startbtn{background:var(--gold);color:#fff;border:none;border-radius:999px;padding:16px 46px;font-size:28px;font-weight:600;cursor:pointer;box-shadow:0 4px 0 #8d6e2c}
+
+/* Ich-Karte */
+.ich{flex:1;min-height:0;display:flex;gap:18px;width:100%}
+.form{width:400px;display:grid;grid-template-columns:auto 1fr;gap:9px 12px;align-content:center}
+.form label{font-size:14px;color:var(--muted);line-height:1.2}
+.form label b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.form select,.form input{font-family:inherit;font-size:16px;padding:7px 10px;border-radius:10px;border:1.5px solid #d8d2e3;background:#fff;color:var(--ink);width:100%}
+.icard{flex:1;min-width:0;background:linear-gradient(160deg,#ffffff,#f1ecf7);border-radius:22px;padding:14px 30px;display:flex;flex-direction:column;justify-content:center;gap:5px;box-shadow:0 3px 14px rgba(40,30,70,.09);border-left:8px solid var(--lilac)}
+.icard .l{font-size:clamp(18px,3.1vh,26px);font-weight:500;color:var(--blue);line-height:1.25}
+.icard .lh{font-size:clamp(12px,1.9vh,15px);color:var(--muted);margin-bottom:3px}
+@media (max-width:900px){.menu-grid{grid-template-columns:repeat(3,1fr)}.side{width:260px}.form{width:320px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Deutsch-Spielplatz</h1><div class="sub">Német játszótér</div></div>
+  <div class="hspace"></div>
+  <button class="pill" id="slowBtn" title="Langsamer vorlesen · lassabb felolvasás">🐢 langsam</button>
+  <button class="pill" id="modeBtn" title="Nach richtiger Antwort">⚡ sofort weiter</button>
+  <div class="stars" id="stars">⭐ 0</div>
+</header>
+<main>
+  <section class="screen active" id="menu">
+    <div class="menu-head"><div class="t">Wähle ein Spiel!</div><div class="s">Válassz egy játékot!</div></div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+</main>
+
+<script>
+/* ---------- Hilfsfunktionen ---------- */
+const $=s=>document.querySelector(s);
+function h(tag,props={},...kids){const e=document.createElement(tag);for(const k in props){const v=props[k];if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')e.style.cssText=v;else e.setAttribute(k,v);}kids.flat().forEach(c=>{if(c==null)return;e.append(c.nodeType?c:document.createTextNode(c));});return e;}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const praise=()=>pick(['Richtig!','Super!','Toll!','Prima!','Genau!','Klasse!','Spitze!']);
+const huArt=w=>/^[aáeéiíoóöőuúüű]/i.test(w)?'az':'a';
+
+/* ---------- Sprache (nur per Klick) ---------- */
+let slow=false,deVoice=null;
+function loadVoices(){try{const vs=speechSynthesis.getVoices();deVoice=vs.find(v=>v.lang==='de-DE')||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('de'))||null;}catch(e){}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(deVoice)u.voice=deVoice;u.rate=slow?0.6:0.85;speechSynthesis.speak(u);}
+function speakBtn(text,label='🔊',small=false){return h('button',{class:'speak'+(small?' sm':''),onclick:()=>say(typeof text==='function'?text():text)},label);}
+
+/* ---------- Kopfleiste ---------- */
+let instant=true,stars=0;
+$('#modeBtn').onclick=()=>{instant=!instant;$('#modeBtn').textContent=instant?'⚡ sofort weiter':'📖 erst Erklärung';};
+$('#slowBtn').onclick=()=>{slow=!slow;$('#slowBtn').classList.toggle('on',slow);};
+function addStar(n=1){stars+=n;const s=$('#stars');s.textContent='⭐ '+stars;s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');}
+
+function feedback(box,ok,html,speakText,next){
+  clearTimeout(box._t);box.className='fb '+(ok?'ok':'no');box.innerHTML='';
+  box.append(h('span',{html}));
+  if(speakText)box.append(speakBtn(speakText,'🔊',true));
+  if(ok&&next){
+    if(instant)box._t=setTimeout(next,1300);
+    else box.append(h('button',{class:'next',onclick:next},'Weiter ➜'));
+  }
+}
+
+/* ---------- Wortschatz ---------- */
+const RAW={
+tiere:[['🐶','der Hund','kutya'],['🐱','die Katze','macska'],['🐭','die Maus','egér'],['🐴','das Pferd','ló'],['🐮','die Kuh','tehén'],['🐷','das Schwein','malac'],['🦁','der Löwe','oroszlán'],['🐘','der Elefant','elefánt'],['🐟','der Fisch','hal'],['🐦','der Vogel','madár'],['🐰','der Hase','nyúl'],['🐻','der Bär','medve'],['🐵','der Affe','majom'],['🐸','der Frosch','béka'],['🐍','die Schlange','kígyó']],
+essen:[['🍎','der Apfel','alma'],['🍌','die Banane','banán'],['🍕','die Pizza','pizza'],['🍦','das Eis','fagylalt'],['🍓','die Erdbeere','eper'],['🍞','das Brot','kenyér'],['🧀','der Käse','sajt'],['🥛','die Milch','tej'],['🍰','der Kuchen','sütemény'],['🥕','die Karotte','répa'],['🍅','die Tomate','paradicsom'],['🥚','das Ei','tojás']],
+dinge:[['⚽','der Ball','labda'],['🚗','das Auto','autó'],['🏠','das Haus','ház'],['🌳','der Baum','fa'],['☀️','die Sonne','nap'],['🌙','der Mond','hold'],['📖','das Buch','könyv'],['🚲','das Fahrrad','bicikli'],['🚂','der Zug','vonat'],['✈️','das Flugzeug','repülő'],['🌸','die Blume','virág'],['⭐','der Stern','csillag']],
+koerper:[['👁️','das Auge','szem'],['👃','die Nase','orr'],['👄','der Mund','száj'],['👂','das Ohr','fül'],['✋','die Hand','kéz'],['🦶','der Fuß','lábfej'],['🦷','der Zahn','fog'],['💪','der Arm','kar'],['🦵','das Bein','láb']],
+farben:[['','rot','piros','#d0473f'],['','blau','kék','#3566b0'],['','gelb','sárga','#f0c43c'],['','grün','zöld','#4a9a5a'],['','orange','narancssárga','#ec8a35'],['','lila','lila','#8757b8'],['','rosa','rózsaszín','#f1a3c0'],['','braun','barna','#87583a'],['','schwarz','fekete','#24222a'],['','weiß','fehér','#ffffff'],['','grau','szürke','#9b9aa1']],
+gefuehle:[['😄','glücklich','boldog'],['😢','traurig','szomorú'],['😴','müde','fáradt'],['😋','hungrig','éhes'],['😠','wütend','dühös'],['😎','cool','menő'],['🏋️','stark','erős'],['🤒','krank','beteg']]
+};
+const NUM_DE=['eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn'];
+const NUM_HU=['egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz'];
+const V={};
+for(const k in RAW)V[k]=RAW[k].map(([e,de,hu,sw])=>({e,de,hu,sw,cat:k}));
+V.zahlen=NUM_DE.map((de,i)=>({e:String(i+1),de,hu:NUM_HU[i],cat:'zahlen',num:true}));
+const ALL=Object.values(V).flat();
+const find=de=>ALL.find(x=>x.de===de);
+const face=it=>it.sw?`<span class="sw" style="background:${it.sw}"></span>`:it.num?`<span class="num">${it.e}</span>`:it.e;
+const iface=it=>it.sw?`<span class="swi" style="background:${it.sw}"></span>`:it.e;
+const fkey=it=>it.e+'|'+(it.sw||'');
+function distract(ans,pool,n){const out=[],seen=new Set([fkey(ans)]);for(const x of shuffle(pool)){if(x.de===ans.de||seen.has(fkey(x)))continue;seen.add(fkey(x));out.push(x);if(out.length===n)break;}return out;}
+const mixPool=()=>['tiere','essen','dinge','koerper','gefuehle'].flatMap(k=>V[k]);
+const CATL={mix:'🎲 Mix',tiere:'🐶 Tiere',essen:'🍎 Essen',dinge:'⚽ Dinge',koerper:'✋ Körper',farben:'🎨 Farben',zahlen:'🔢 Zahlen',gefuehle:'😄 Wie bin ich?'};
+function catChips(id,state,keys,re,extra){const c=$('#'+id+'chips');c.innerHTML='';keys.forEach(k=>c.append(h('button',{class:'chip'+(state.cat===k?' on':''),onclick:()=>{state.cat=k;re();}},CATL[k])));(extra||[]).forEach(x=>c.append(x));}
+
+/* ---------- 1 · Hör zu & klick ---------- */
+const g1={cat:'tiere',show:true,last:null,lock:false};
+function initG1(){
+  catChips('g1',g1,['tiere','essen','dinge','koerper','farben','zahlen','gefuehle','mix'],initG1,
+    [h('button',{class:'chip'+(g1.show?' on':''),onclick:()=>{g1.show=!g1.show;initG1();}},'👁 Wort zeigen · szó mutatása')]);
+  nextG1();
+}
+function nextG1(){
+  g1.lock=false;
+  const pool=g1.cat==='mix'?mixPool():V[g1.cat];
+  let it;do{it=pick(pool);}while(pool.length>1&&it===g1.last);g1.last=it;
+  const st=$('#g1stage');st.innerHTML='';
+  const fb=h('div',{class:'fb'});
+  const opts=h('div',{class:'opts'});
+  shuffle([it,...distract(it,pool,3)]).forEach(c=>{
+    const b=h('button',{class:'opt',html:face(c)});
+    b.onclick=()=>{if(g1.lock)return;
+      if(c===it){b.classList.add('right');g1.lock=true;addStar();feedback(fb,true,`${praise()} ${iface(it)} <b>${it.de}</b> = ${it.hu}`,it.de,nextG1);}
+      else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');feedback(fb,false,`Hoppá! Ez: ${iface(c)} <b>${c.de}</b> = ${c.hu}. Próbáld újra!`,c.de);}
+    };opts.append(b);});
+  st.append(h('div',{class:'prompt'},speakBtn(it.de,'🔊 Hör zu!'),h('div',{class:'word'},g1.show?it.de:'? ? ?')),opts,fb);
+}
+
+/* ---------- 2 · Bildkarten ---------- */
+const g2={cat:'tiere'};
+function initG2(){
+  catChips('g2',g2,['tiere','essen','dinge','koerper','farben','zahlen','gefuehle'],initG2);
+  const st=$('#g2stage');st.innerHTML='';
+  const list=V[g2.cat];const cols=Math.min(6,Math.ceil(list.length/3));const rows=Math.ceil(list.length/cols);
+  const grid=h('div',{class:'cgrid',style:`grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)`});
+  list.forEach(it=>grid.append(h('button',{class:'card',onclick:()=>say(it.de)},h('div',{class:'ce',html:face(it)}),h('div',{class:'cde'},it.de),h('div',{class:'chu'},it.hu),h('span',{class:'cspk'},'🔊'))));
+  st.append(grid);
+}
+
+/* ---------- 3 · Memory ---------- */
+const g3={cat:'tiere',first:null,lock:false,found:0};
+function initG3(){catChips('g3',g3,['tiere','essen','dinge','koerper','mix'],initG3);newMemory();}
+function newMemory(){
+  g3.first=null;g3.lock=false;g3.found=0;
+  const pool=g3.cat==='mix'?mixPool():V[g3.cat];
+  const items=[];const seen=new Set();for(const x of shuffle(pool)){if(seen.has(x.e))continue;seen.add(x.e);items.push(x);if(items.length===6)break;}
+  const cards=shuffle(items.flatMap(it=>[{it,kind:'pic'},{it,kind:'word'}]));
+  const st=$('#g3stage');st.innerHTML='';
+  const fb=h('div',{class:'fb'},h('span',{class:'hu'},'Fordíts meg két kártyát! · Dreh zwei Karten um!'));
+  const grid=h('div',{class:'mgrid'});
+  cards.forEach(c=>{
+    const b=h('button',{class:'mcard'},'?');c.el=b;
+    const showFace=()=>{b.innerHTML=c.kind==='pic'?c.it.e:`<span class="w">${c.it.de}</span>`;};
+    b.onclick=()=>{
+      if(c.done){say(c.it.de);return;}
+      if(g3.lock||c.open)return;
+      c.open=true;b.classList.add('open');showFace();
+      if(!g3.first){g3.first=c;return;}
+      const a=g3.first;g3.first=null;
+      if(a.it===c.it){[a,c].forEach(x=>{x.done=true;x.el.classList.add('done');x.el.append(h('span',{class:'cspk'},'🔊'));});g3.found++;addStar();
+        feedback(fb,true,`${praise()} ${c.it.e} <b>${c.it.de}</b> = ${c.it.hu}`,c.it.de);
+        if(g3.found===6){fb.className='fb ok';fb.innerHTML='';fb.append(h('span',{html:'🎉 <b>Gewonnen!</b> Nyertél!'}),h('button',{class:'next',onclick:newMemory},'Noch einmal ↻'));}
+      }else{g3.lock=true;setTimeout(()=>{[a,c].forEach(x=>{x.open=false;x.el.classList.remove('open');x.el.textContent='?';});g3.lock=false;},950);}
+    };grid.append(b);});
+  st.append(grid,fb);
+}
+
+/* ---------- 4 · Wer bin ich? ---------- */
+const RID=[
+['der Elefant',['die Maus','die Katze','der Fisch'],'Ich bin groß. Ich bin grau. Ich habe eine lange Nase.','Nagy vagyok. Szürke vagyok. Hosszú orrom van.'],
+['die Maus',['der Elefant','das Pferd','der Löwe'],'Ich bin klein. Ich bin grau. Ich mag Käse.','Kicsi vagyok. Szürke vagyok. Szeretem a sajtot.'],
+['die Sonne',['der Ball','der Baum','das Haus'],'Ich bin gelb. Ich bin am Himmel. Ich bin heiß.','Sárga vagyok. Az égen vagyok. Forró vagyok.'],
+['der Apfel',['die Banane','das Brot','der Käse'],'Ich bin rot und rund. Ich wachse auf einem Baum.','Piros és kerek vagyok. Fán növök.'],
+['der Hund',['die Katze','die Kuh','der Fisch'],'Ich bin ein Tier. Ich sage: „Wau, wau!“','Állat vagyok. Azt mondom: „Vau, vau!”'],
+['die Katze',['der Hund','das Pferd','das Schwein'],'Ich bin ein Tier. Ich sage: „Miau!“','Állat vagyok. Azt mondom: „Miaú!”'],
+['das Eis',['das Brot','der Käse','die Karotte'],'Ich bin kalt und süß. Im Sommer mag mich jedes Kind.','Hideg és édes vagyok. Nyáron minden gyerek szeret.'],
+['der Fisch',['der Hund','die Kuh','der Löwe'],'Ich bin ein Tier. Ich lebe im Wasser.','Állat vagyok. A vízben élek.'],
+['der Löwe',['die Maus','der Fisch','der Hase'],'Ich bin der König der Tiere. Ich bin stark und laut.','Én vagyok az állatok királya. Erős és hangos vagyok.'],
+['das Auto',['das Flugzeug','das Fahrrad','der Baum'],'Ich habe vier Räder. Ich fahre auf der Straße.','Négy kerekem van. Az úton megyek.'],
+['der Mond',['die Sonne','der Ball','das Haus'],'Ich bin am Himmel. Ich komme in der Nacht.','Az égen vagyok. Éjszaka jövök.'],
+['der Frosch',['der Elefant','die Kuh','das Schwein'],'Ich bin ein Tier. Ich bin grün. Ich kann springen.','Állat vagyok. Zöld vagyok. Tudok ugrani.'],
+['die Karotte',['der Apfel','die Milch','das Brot'],'Ich bin orange. Der Hase mag mich.','Narancssárga vagyok. A nyúl szeret engem.'],
+['die Kuh',['der Hund','die Katze','der Löwe'],'Ich bin ein Tier. Ich sage: „Muh!“ Ich gebe Milch.','Állat vagyok. Azt mondom: „Múú!” Tejet adok.'],
+['die Milch',['das Brot','die Banane','die Erdbeere'],'Ich bin weiß. Ich komme von der Kuh. Man kann mich trinken.','Fehér vagyok. A tehéntől jövök. Meg lehet inni.'],
+['der Vogel',['der Fisch','der Hund','das Pferd'],'Ich bin ein Tier. Ich kann fliegen und singen.','Állat vagyok. Tudok repülni és énekelni.'],
+['die Banane',['der Apfel','die Tomate','der Käse'],'Ich bin gelb und lang. Der Affe mag mich.','Sárga és hosszú vagyok. A majom szeret engem.'],
+['der Baum',['das Haus','das Auto','der Ball'],'Ich bin groß und grün. Vögel sitzen auf mir.','Nagy és zöld vagyok. Madarak ülnek rajtam.'],
+['das Flugzeug',['das Auto','der Zug','das Fahrrad'],'Ich bin groß. Ich fliege am Himmel. Ich bin kein Vogel.','Nagy vagyok. Az égen repülök. Nem vagyok madár.'],
+['die Schlange',['der Hund','der Vogel','das Pferd'],'Ich bin ein Tier. Ich bin lang. Ich habe keine Beine.','Állat vagyok. Hosszú vagyok. Nincs lábam.']
+];
+const g4={order:[],i:0,huOn:false,lock:false};
+function initG4(){if(!g4.order.length)g4.order=shuffle(RID);renderG4();}
+function renderG4(){
+  g4.lock=false;
+  const r=g4.order[g4.i%g4.order.length];const ans=find(r[0]);const ds=r[1].map(find);
+  const st=$('#g4stage');st.innerHTML='';
+  const huEl=h('div',{class:'hu',style:`visibility:${g4.huOn?'visible':'hidden'}`},'🇭🇺 '+r[3]);
+  const fb=h('div',{class:'fb'});const opts=h('div',{class:'opts'});
+  shuffle([ans,...ds]).forEach(c=>{const b=h('button',{class:'opt',html:face(c)});
+    b.onclick=()=>{if(g4.lock)return;
+      if(c===ans){b.classList.add('right');g4.lock=true;addStar();feedback(fb,true,`${praise()} ${ans.e} <b>${ans.de}</b> = ${ans.hu}`,ans.de,()=>{g4.i++;renderG4();});}
+      else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');feedback(fb,false,`Hoppá! ${c.e} <b>${c.de}</b> – nem ez. Próbáld újra!`);}
+    };opts.append(b);});
+  st.append(
+    h('div',{class:'info'},`Rätsel · Találós ${(g4.i%g4.order.length)+1} / ${g4.order.length}`),
+    h('div',{class:'riddle',html:r[2].replace(/([.!“]) /g,'$1<br>')}),
+    h('div',{class:'row'},speakBtn(r[2],'🔊 Hör zu!'),h('button',{class:'chip'+(g4.huOn?' on':''),onclick:e=>{g4.huOn=!g4.huOn;huEl.style.visibility=g4.huOn?'visible':'hidden';e.currentTarget.classList.toggle('on',g4.huOn);}},'🇭🇺 magyarul')),
+    huEl,opts,fb);
+}
+
+/* ---------- 5 · Satzbaukasten ---------- */
+const KANN=[['🏊','schwimmen','úszni'],['🦘','springen','ugrani'],['💃','tanzen','táncolni'],['🎤','singen','énekelni'],['🏃','schnell laufen','gyorsan futni'],['🚲','Rad fahren','biciklizni'],['🔢','zählen','számolni'],['🗣️','Deutsch sprechen','németül beszélni'],['🦅','fliegen','repülni'],['🪄','zaubern','varázsolni']];
+const BK={
+ 'Ich bin':{hu:'… vagyok',ends:[['acht Jahre alt','🎂','Nyolcéves vagyok.'],['stark','💪','Erős vagyok.'],['schnell','⚡','Gyors vagyok.'],['müde','😴','Fáradt vagyok.'],['hungrig','😋','Éhes vagyok.'],['glücklich','😄','Boldog vagyok.'],['cool','😎','Menő vagyok.'],['ein Löwe','🦁','Oroszlán vagyok.'],['ein Superheld','🦸','Szuperhős vagyok.'],['ein Dinosaurier','🦖','Dinoszaurusz vagyok.'],['ein Roboter','🤖','Robot vagyok.'],['der Chef','👑','Én vagyok a főnök.'],['ein Genie','🧠','Zseni vagyok.'],['super','⭐','Szuper vagyok.']]},
+ 'Ich habe':{hu:'Van …',ends:[['einen Hund','🐶','Van egy kutyám.'],['eine Katze','🐱','Van egy macskám.'],['Hunger','🍽️','Éhes vagyok.'],['Durst','🥤','Szomjas vagyok.'],['einen Ball','⚽','Van egy labdám.'],['ein Fahrrad','🚲','Van egy biciklim.'],['eine Idee','💡','Van egy ötletem.'],['einen Plan','🗺️','Van egy tervem.'],['zwei Hände','🙌','Két kezem van.'],['viele Freunde','👫','Sok barátom van.'],['Ferien','🏖️','Szünetem van.']]},
+ 'Ich mag':{hu:'Szeretem …',ends:[['Pizza','🍕','Szeretem a pizzát.'],['Eis','🍦','Szeretem a fagyit.'],['Schokolade','🍫','Szeretem a csokit.'],['Fußball','⚽','Szeretem a focit.'],['Musik','🎵','Szeretem a zenét.'],['Dinosaurier','🦖','Szeretem a dinoszauruszokat.'],['Hunde','🐶','Szeretem a kutyákat.'],['Katzen','🐱','Szeretem a macskákat.'],['Autos','🚗','Szeretem az autókat.'],['Spaghetti','🍝','Szeretem a spagettit.'],['Videospiele','🎮','Szeretem a videojátékokat.']]},
+ 'Ich kann':{hu:'Tudok …',ends:KANN.map(k=>[k[1],k[0],`Tudok ${k[2]}.`])}
+};
+const g5={start:'Ich bin',last:null,made:new Set()};
+function initG5(){renderG5();}
+function renderG5(){
+  const st=$('#g5stage');st.innerHTML='';
+  const starts=h('div',{class:'bkstarts'});
+  Object.keys(BK).forEach(k=>starts.append(h('button',{class:'bkstart'+(g5.start===k?' on':''),onclick:()=>{g5.start=k;g5.last=null;renderG5();}},h('b',{},k+' …'),h('span',{},BK[k].hu))));
+  const ends=h('div',{class:'bkends'});
+  BK[g5.start].ends.forEach(e=>ends.append(h('button',{class:'bkend'+(g5.last===e?' on':''),onclick:()=>{g5.last=e;const s=`${g5.start} ${e[0]}.`;if(!g5.made.has(s)){g5.made.add(s);addStar();}renderG5();}},e[1]+' '+e[0])));
+  const res=h('div',{class:'bkres'});
+  if(g5.last){const s=`${g5.start} ${g5.last[0]}.`;
+    res.append(h('div',{class:'bkemo'},g5.last[1]),h('div',{class:'bksent'},s),h('div',{class:'hu'},g5.last[2]),
+      h('div',{class:'row'},speakBtn(s,'🔊 Hör zu!',true),h('span',{class:'bknow'},'🗣️ Jetzt du! · Most te mondd ki!')));}
+  else res.append(h('div',{class:'bkemo'},'👆'),h('div',{class:'hu'},'Válassz egy befejezést! · Wähle ein Ende!'));
+  st.append(starts,ends,res,h('div',{class:'info'},`Meine Sätze · Mondataim: ${g5.made.size}`));
+}
+
+/* ---------- 6 · Zählen ---------- */
+const COUNT_EM=['🍎','🐟','⭐','🚗','🐱','🎈','🍓','⚽','🐤','🌸','🦖','🍪'];
+const g6={last:0,lock:false};
+function initG6(){
+  g6.lock=false;let n;do{n=1+Math.floor(Math.random()*10);}while(n===g6.last);g6.last=n;
+  const em=pick(COUNT_EM);const it=V.zahlen[n-1];
+  const st=$('#g6stage');st.innerHTML='';
+  const fb=h('div',{class:'fb'});const opts=h('div',{class:'opts t4'});
+  shuffle([it,...shuffle(V.zahlen.filter(x=>x!==it)).slice(0,3)]).forEach(c=>{
+    const b=h('button',{class:'opt t'},c.de);
+    b.onclick=()=>{if(g6.lock)return;
+      if(c===it){b.classList.add('right');g6.lock=true;addStar();feedback(fb,true,`${praise()} ${n} = <b>${it.de}</b> (${it.hu})`,it.de,initG6);}
+      else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');feedback(fb,false,`Hoppá! <b>${c.de}</b> = ${c.e} (${c.hu}). Számold meg újra!`,c.de);}
+    };opts.append(b);});
+  st.append(h('div',{class:'count'},...Array.from({length:n},()=>h('span',{},em))),
+    h('div',{class:'row'},h('b',{style:'font-size:22px;color:var(--blue)'},'Wie viele?'),h('span',{class:'hu'},'Hány?'),speakBtn('Wie viele?','🔊',true)),opts,fb);
+}
+
+/* ---------- 7 · Malbuch ---------- */
+const PARTS=[['sonne','die Sonne','a napot','gelb'],['dach','das Dach','a tetőt','rot'],['haus','das Haus','a házat','blau'],['tuer','die Tür','az ajtót','braun'],['baum','den Baum','a fát','grün'],['ball','den Ball','a labdát','orange'],['blume','die Blume','a virágot','rosa'],['auto','das Auto','az autót','lila'],['wolke','die Wolke','a felhőt','grau']];
+const HU_SUB={rot:'pirosra',blau:'kékre',gelb:'sárgára','grün':'zöldre',orange:'narancssárgára',lila:'lilára',rosa:'rózsaszínre',braun:'barnára',schwarz:'feketére','weiß':'fehérre',grau:'szürkére'};
+const SCENE=`<svg viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet">
+<rect x="0" y="0" width="520" height="340" fill="#eef1f7"/><rect x="0" y="278" width="520" height="62" fill="#e8e1d3"/>
+<g data-p="wolke" class="part"><ellipse cx="95" cy="64" rx="38" ry="22"/><ellipse cx="160" cy="66" rx="30" ry="19"/><ellipse cx="128" cy="52" rx="32" ry="25"/></g>
+<g stroke="#c9b47a" stroke-width="4" stroke-linecap="round"><line x1="440" y1="18" x2="440" y2="4"/><line x1="440" y1="126" x2="440" y2="140"/><line x1="386" y1="72" x2="372" y2="72"/><line x1="494" y1="72" x2="508" y2="72"/><line x1="402" y1="34" x2="392" y2="24"/><line x1="478" y1="34" x2="488" y2="24"/><line x1="402" y1="110" x2="392" y2="120"/><line x1="478" y1="110" x2="488" y2="120"/></g>
+<g data-p="sonne" class="part"><circle cx="440" cy="72" r="36"/></g>
+<g data-p="haus" class="part"><rect x="150" y="150" width="150" height="128"/></g>
+<g data-p="dach" class="part"><polygon points="132,152 225,82 318,152"/></g>
+<rect x="164" y="170" width="34" height="34" fill="#fff" stroke="#3a3646" stroke-width="3"/><rect x="252" y="170" width="34" height="34" fill="#fff" stroke="#3a3646" stroke-width="3"/>
+<g data-p="tuer" class="part"><rect x="205" y="214" width="40" height="64"/></g>
+<g data-p="stamm" class="part"><rect x="362" y="196" width="22" height="84"/></g>
+<g data-p="baum" class="part"><circle cx="340" cy="190" r="28"/><circle cx="406" cy="190" r="28"/><circle cx="373" cy="160" r="42"/></g>
+<g data-p="auto" class="part"><rect x="40" y="214" width="54" height="28" rx="8"/><rect x="18" y="238" width="100" height="30" rx="9"/></g>
+<circle cx="42" cy="270" r="11" fill="#3a3646"/><circle cx="96" cy="270" r="11" fill="#3a3646"/>
+<g data-p="ball" class="part"><circle cx="135" cy="306" r="20"/></g>
+<line x1="470" y1="250" x2="470" y2="300" stroke="#6f7f62" stroke-width="5"/>
+<g data-p="blume" class="part"><circle cx="470" cy="224" r="12"/><circle cx="486" cy="240" r="12"/><circle cx="470" cy="256" r="12"/><circle cx="454" cy="240" r="12"/></g>
+<circle cx="470" cy="240" r="7" fill="#f0c43c" stroke="#3a3646" stroke-width="2"/>
+</svg>`;
+const g7={sel:null,tasks:[],ti:0,fills:{},huOn:false};
+function initG7(){if(!g7.tasks.length)newPicture(true);else renderG7();}
+function newPicture(first){
+  const cols=V.farben.filter(f=>f.de!=='weiß').map(f=>f.de);
+  g7.tasks=shuffle(PARTS.map(p=>({p:p[0],acc:p[1],hu:p[2],c:first?p[3]:pick(cols)})));
+  g7.ti=0;g7.fills={};renderG7();
+}
+function renderG7(){
+  const st=$('#g7stage');st.innerHTML='';
+  const pic=h('div',{class:'pic',html:SCENE});
+  pic.querySelectorAll('[data-p]').forEach(g=>g.setAttribute('fill',g7.fills[g.dataset.p]?V.farben.find(f=>f.de===g7.fills[g.dataset.p]).sw:'#ffffff'));
+  const side=h('div',{class:'side'});
+  const taskBox=h('div',{class:'task'});const fb=h('div',{class:'fb'});
+  const pal=h('div',{class:'pal'});
+  V.farben.forEach(f=>{const b=h('button',{class:'pc'+(g7.sel===f.de?' on':''),onclick:()=>{g7.sel=f.de;pal.querySelectorAll('.pc').forEach(x=>x.classList.remove('on'));b.classList.add('on');}},h('span',{class:'swi',style:`background:${f.sw}`}),h('span',{},f.de));pal.append(b);});
+  function updTask(){
+    taskBox.innerHTML='';
+    if(g7.ti>=g7.tasks.length){taskBox.append(h('div',{class:'de'},'🎉 Fertig! Jetzt male frei!'),h('div',{class:'hu'},'Kész! Most színezz szabadon!'));return;}
+    const t=g7.tasks[g7.ti];const de=`Mal ${t.acc} ${t.c} an!`;
+    const huEl=h('div',{class:'hu',style:`visibility:${g7.huOn?'visible':'hidden'}`},`🇭🇺 Fesd ki ${t.hu} ${HU_SUB[t.c]}!`);
+    taskBox.append(h('div',{class:'info'},`Aufgabe · Feladat ${g7.ti+1} / ${g7.tasks.length}`),h('div',{class:'de'},de),huEl,
+      h('div',{class:'row',style:'justify-content:flex-start;margin-top:6px'},speakBtn(de,'🔊 Hör zu!',true),h('button',{class:'chip'+(g7.huOn?' on':''),onclick:e=>{g7.huOn=!g7.huOn;huEl.style.visibility=g7.huOn?'visible':'hidden';e.currentTarget.classList.toggle('on',g7.huOn);}},'🇭🇺 magyarul')));
+  }
+  pic.addEventListener('click',e=>{
+    const g=e.target.closest('[data-p]');if(!g)return;
+    if(!g7.sel){feedback(fb,false,'👉 Előbb válassz színt! · Wähle eine Farbe!');return;}
+    g7.fills[g.dataset.p]=g7.sel;g.setAttribute('fill',V.farben.find(f=>f.de===g7.sel).sw);
+    const t=g7.tasks[g7.ti];
+    if(t&&t.p===g.dataset.p){
+      if(t.c===g7.sel){addStar();
+        feedback(fb,true,`${praise()} ✓`,null,()=>{g7.ti++;updTask();fb.className='fb';fb.innerHTML='';});}
+      else feedback(fb,false,`Hm … <b>${g7.sel}</b>? Hallgasd meg újra! 🔊`);
+    }
+  });
+  updTask();
+  side.append(taskBox,pal,fb,h('button',{class:'next',style:'align-self:flex-start',onclick:()=>newPicture(false)},'🖼️ Neues Bild · Új kép'));
+  st.append(h('div',{class:'paint'},h('div',{class:'leftcol'},pic),side));
+}
+
+/* ---------- 8 · Monster-Labor ---------- */
+const MCH=[['lieb','Kedves.'],['wild','Vad.'],['müde','Fáradt.'],['lustig','Vicces.']];
+const HU_ATTR=['egy','két','három','négy','öt','hat'];
+const g8={color:'lila',eyes:3,arms:4,legs:2,ch:'lieb'};
+function monsterSVG(m){
+  const col=V.farben.find(f=>f.de===m.color).sw,S='#2d2838';
+  let s='<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet">';
+  const ln=m.legs,lsp=ln>1?Math.min(28,130/(ln-1)):0;
+  for(let i=0;i<ln;i++){const x=150-lsp*(ln-1)/2+i*lsp;s+=`<line x1="${x}" y1="210" x2="${x}" y2="270" stroke="${S}" stroke-width="7" stroke-linecap="round"/><ellipse cx="${x+4}" cy="274" rx="11" ry="6" fill="${S}"/>`;}
+  for(let i=0;i<m.arms;i++){const side=i%2===0?-1:1,j=Math.floor(i/2),y=118+j*34,dy=(y-150)/90,hw=80*Math.sqrt(Math.max(0,1-dy*dy));const x0=150+side*(hw-6),x1=150+side*(hw+46),y1=y-22+j*8;
+    s+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y1}" stroke="${S}" stroke-width="7" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="8" fill="${col}" stroke="${S}" stroke-width="3"/>`;}
+  s+=`<ellipse cx="150" cy="150" rx="80" ry="90" fill="${col}" stroke="${S}" stroke-width="4"/>`;
+  const en=m.eyes,esp=en>1?Math.min(34,136/(en-1)):0;
+  for(let i=0;i<en;i++){const x=150-esp*(en-1)/2+i*esp,y=112;
+    if(m.ch==='müde')s+=`<path d="M${x-11} ${y} Q${x} ${y+9} ${x+11} ${y}" stroke="${S}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    else{s+=`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${S}" stroke-width="3"/><circle cx="${x+2}" cy="${y+2}" r="6" fill="${S}"/>`;
+      if(m.ch==='wild')s+=`<line x1="${x-12}" y1="${y-22}" x2="${x+11}" y2="${y-14}" stroke="${S}" stroke-width="4" stroke-linecap="round"/>`;}}
+  if(m.ch==='lieb')s+=`<path d="M118 168 Q150 200 182 168" stroke="${S}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if(m.ch==='lustig')s+=`<path d="M115 163 Q150 214 185 163 Z" fill="${S}"/><ellipse cx="150" cy="186" rx="13" ry="8" fill="#e48aa6"/>`;
+  if(m.ch==='wild')s+=`<path d="M118 190 Q150 160 182 190 Z" fill="${S}"/><polygon points="136,177 144,175 141,186" fill="#fff"/><polygon points="156,175 164,177 159,186" fill="#fff"/>`;
+  if(m.ch==='müde')s+=`<line x1="130" y1="180" x2="170" y2="180" stroke="${S}" stroke-width="5" stroke-linecap="round"/><text x="222" y="62" font-size="30" font-family="Lexend" fill="${S}">z z</text>`;
+  return s+'</svg>';
+}
+function monsterDE(m){const n=(k,sg,pl,art)=>k===1?`${art} ${sg}`:`${NUM_DE[k-1]} ${pl}`;
+  return `Mein Monster ist ${m.color}. Es hat ${n(m.eyes,'Auge','Augen','ein')}, ${n(m.arms,'Arm','Arme','einen')} und ${n(m.legs,'Bein','Beine','ein')}. Es ist ${m.ch}.`;}
+function monsterHU(m){const c=V.farben.find(f=>f.de===m.color).hu;const e=HU_ATTR[m.eyes-1];
+  return `A szörnyem ${c}. ${e[0].toUpperCase()+e.slice(1)} szeme, ${HU_ATTR[m.arms-1]} karja és ${HU_ATTR[m.legs-1]} lába van. ${MCH.find(x=>x[0]===m.ch)[1]}`;}
+function initG8(){
+  const st=$('#g8stage');st.innerHTML='';const m=g8;
+  const nbRow=(lab,key,max)=>h('div',{class:'mrow'},h('span',{class:'lab',html:lab}),...Array.from({length:max},(_,i)=>h('button',{class:'nb'+(m[key]===i+1?' on':''),onclick:()=>{m[key]=i+1;initG8();}},String(i+1))));
+  const side=h('div',{class:'side',style:'justify-content:center;gap:12px'},
+    h('div',{class:'mrow'},h('span',{class:'lab',html:'<b>Farbe</b><br>szín'}),...V.farben.filter(f=>!['weiß','schwarz'].includes(f.de)).map(f=>h('span',{class:'cdot'+(m.color===f.de?' on':''),style:`background:${f.sw}`,title:f.de,onclick:()=>{m.color=f.de;initG8();}}))),
+    nbRow('<b>Augen</b><br>szem','eyes',5),nbRow('<b>Arme</b><br>kar','arms',6),nbRow('<b>Beine</b><br>láb','legs',6),
+    h('div',{class:'mrow'},h('span',{class:'lab',html:'<b>Es ist …</b><br>milyen?'}),...MCH.map(c=>h('button',{class:'nb'+(m.ch===c[0]?' on':''),onclick:()=>{m.ch=c[0];initG8();}},c[0]))),
+    h('button',{class:'next',style:'align-self:flex-start',onclick:()=>{const cs=V.farben.filter(f=>!['weiß','schwarz'].includes(f.de));m.color=pick(cs).de;m.eyes=1+Math.floor(Math.random()*5);m.arms=1+Math.floor(Math.random()*6);m.legs=1+Math.floor(Math.random()*6);m.ch=pick(MCH)[0];initG8();}},'🎲 Zufall · Véletlen'));
+  const de=monsterDE(m);
+  st.append(h('div',{class:'paint'},h('div',{class:'leftcol'},h('div',{class:'pic',html:monsterSVG(m)}),
+    h('div',{class:'sent'},h('div',{class:'de'},de),h('div',{class:'hu'},monsterHU(m)),h('div',{class:'row',style:'margin-top:6px'},speakBtn(de,'🔊 Hör zu!',true),h('span',{class:'bknow'},'🗣️ Jetzt du!')))),side));
+}
+
+/* ---------- 9 · Beweg dich! ---------- */
+const MOVES=[['🦘','Spring!','Ugorj!'],['👏','Klatsch in die Hände!','Tapsolj!'],['💃','Tanz!','Táncolj!'],['🔄','Dreh dich!','Fordulj körbe!'],['🪑','Setz dich!','Ülj le!'],['🧍','Steh auf!','Állj fel!'],['👃','Zeig mir deine Nase!','Mutasd az orrod!'],['✋','Zeig mir deine Hand!','Mutasd a kezed!'],['🙈','Mach die Augen zu!','Csukd be a szemed!'],['👋','Wink!','Integess!'],['🦁','Brüll wie ein Löwe!','Ordíts, mint egy oroszlán!'],['🐜','Mach dich ganz klein!','Legyél egészen kicsi!'],['🦒','Mach dich ganz groß!','Legyél egészen nagy!'],['😂','Lach laut!','Nevess hangosan!'],['🐱','Sag „Miau“ wie eine Katze!','Nyávogj, mint egy macska!'],['🦶','Stampf mit den Füßen!','Dobbants a lábaddal!'],['🙆','Berühr deinen Kopf!','Érintsd meg a fejed!'],['🏃','Lauf auf der Stelle!','Fuss helyben!']];
+const g9={order:[],i:0,huOn:false};
+function initG9(){if(!g9.order.length)g9.order=shuffle(MOVES);renderG9();}
+function renderG9(){
+  const mv=g9.order[g9.i%g9.order.length];const st=$('#g9stage');st.innerHTML='';
+  const huEl=h('div',{class:'hu',style:`visibility:${g9.huOn?'visible':'hidden'}`},'🇭🇺 '+mv[2]);
+  st.append(h('div',{class:'move'},h('div',{class:'big'},mv[0]),h('div',{class:'cmd'},mv[1]),huEl),
+    h('div',{class:'row'},speakBtn(mv[1],'🔊 Hör zu!'),h('button',{class:'chip'+(g9.huOn?' on':''),onclick:e=>{g9.huOn=!g9.huOn;huEl.style.visibility=g9.huOn?'visible':'hidden';e.currentTarget.classList.toggle('on',g9.huOn);}},'🇭🇺 magyarul'),
+      h('button',{class:'next',onclick:()=>{addStar();g9.i++;renderG9();}},'Geschafft! Weiter ➜')),
+    h('div',{class:'info'},`${(g9.i%g9.order.length)+1} / ${g9.order.length}`));
+}
+
+/* ---------- 10 · Blitzrunde ---------- */
+const g10={score:0,best:0,t:60,iv:null};
+function stopBlitz(){if(g10.iv){clearInterval(g10.iv);g10.iv=null;}}
+function initG10(msg){
+  stopBlitz();const st=$('#g10stage');st.innerHTML='';
+  if(msg)st.append(h('div',{class:'score'},msg));
+  st.append(h('button',{class:'startbtn',onclick:startBlitz},'▶ Start!'),h('div',{class:'hu'},'60 másodperc – minden jó válasz egy pont!'),h('div',{class:'info'},`Rekord: ${g10.best}`));
+}
+function startBlitz(){
+  g10.score=0;g10.t=60;const st=$('#g10stage');st.innerHTML='';
+  const bar=h('i');const sc=h('div',{class:'score'},'Punkte · Pont: 0');const q=h('div',{class:'stage',style:'flex:1'});
+  st.append(h('div',{class:'tbar'},bar),sc,q);
+  g10.iv=setInterval(()=>{g10.t--;bar.style.width=(g10.t/60*100)+'%';
+    if(g10.t<=0){const s=g10.score;if(s>g10.best)g10.best=s;initG10(`⏰ Zeit ist um! Du hast ${s} Punkte! · ${s} pontod van!`);}},1000);
+  const next=()=>{const cat=pick(['tiere','essen','dinge','koerper','farben','gefuehle']);const pool=V[cat];const it=pick(pool);
+    q.innerHTML='';const opts=h('div',{class:'opts t3'});
+    shuffle([it,...distract(it,pool,2)]).forEach(c=>{const b=h('button',{class:'opt t'},c.de);
+      b.onclick=()=>{if(c===it){g10.score++;addStar();sc.textContent='Punkte · Pont: '+g10.score;next();}else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');}};opts.append(b);});
+    q.append(h('div',{class:'bq',html:face(it)}),opts);};
+  next();
+}
+
+/* ---------- 11 · Das bin ich! ---------- */
+const FOOD=[['🍕','Pizza','pizzát'],['🍦','Eis','fagyit'],['🍫','Schokolade','csokit'],['🍝','Spaghetti','spagettit'],['🍰','Kuchen','sütit'],['🍓','Erdbeeren','epret'],['🍌','Bananen','banánt'],['🍟','Pommes','sült krumplit'],['🍎','Äpfel','almát']];
+const AGE_DE={5:'fünf',6:'sechs',7:'sieben',8:'acht',9:'neun',10:'zehn',11:'elf',12:'zwölf'};
+const AGE_HU={5:'Öt',6:'Hat',7:'Hét',8:'Nyolc',9:'Kilenc',10:'Tíz',11:'Tizenegy',12:'Tizenkét'};
+const g11={built:false,name:'',age:8,tier:0,food:0,color:1,kann:0,card:null,starred:false};
+function ichLines(){
+  const t=V.tiere[g11.tier],f=FOOD[g11.food],c=V.farben[g11.color],k=KANN[g11.kann];
+  return [[g11.name?`Hallo! Ich heiße ${g11.name}.`:'Hallo!',g11.name?`Szia! ${g11.name} vagyok.`:'Szia!'],
+    [`Ich bin ${AGE_DE[g11.age]} Jahre alt.`,`${AGE_HU[g11.age]} éves vagyok.`],
+    [`Mein Lieblingstier ist ${t.de}.`,`A kedvenc állatom ${huArt(t.hu)} ${t.hu}.`],
+    [`Ich esse gern ${f[1]}.`,`Szívesen eszem ${f[2]}.`],
+    [`Meine Lieblingsfarbe ist ${c.de}.`,`A kedvenc színem ${huArt(c.hu)} ${c.hu}.`],
+    [`Ich kann ${k[1]}.`,`Tudok ${k[2]}.`]];
+}
+function renderIchCard(){const c=g11.card;c.innerHTML='';ichLines().forEach(([de,hu])=>c.append(h('div',{class:'l'},de),h('div',{class:'lh'},hu)));
+  c.append(h('div',{class:'row',style:'justify-content:flex-start;margin-top:4px'},speakBtn(()=>{if(!g11.starred){g11.starred=true;addStar(3);}return ichLines().map(x=>x[0]).join(' ');},'🔊 Hör zu!',true),h('span',{class:'bknow'},'🗣️ Jetzt du! Lies laut! · Olvasd fel!')));}
+function initG11(){
+  if(g11.built)return;g11.built=true;
+  const st=$('#g11stage');
+  const sel=(key,opts)=>{const s=h('select',{onchange:e=>{g11[key]=+e.target.value;renderIchCard();}});opts.forEach(([v,l])=>{const o=h('option',{value:v},l);if(g11[key]===v)o.selected=true;s.append(o);});return s;};
+  const name=h('input',{type:'text',maxlength:'20',placeholder:'Név · Name',autocomplete:'off',oninput:e=>{g11.name=e.target.value.trim();renderIchCard();}});
+  const form=h('div',{class:'form'},
+    h('label',{html:'<b>Name</b>név'}),name,
+    h('label',{html:'<b>Alter</b>életkor'}),sel('age',Object.keys(AGE_DE).map(n=>[+n,`${n} – ${AGE_DE[n]}`])),
+    h('label',{html:'<b>Lieblingstier</b>kedvenc állat'}),sel('tier',V.tiere.map((t,i)=>[i,`${t.e} ${t.de}`])),
+    h('label',{html:'<b>Lieblingsessen</b>kedvenc étel'}),sel('food',FOOD.map((f,i)=>[i,`${f[0]} ${f[1]}`])),
+    h('label',{html:'<b>Lieblingsfarbe</b>kedvenc szín'}),sel('color',V.farben.map((c,i)=>[i,c.de])),
+    h('label',{html:'<b>Ich kann …</b>tudok …'}),sel('kann',KANN.map((k,i)=>[i,`${k[0]} ${k[1]}`])));
+  g11.card=h('div',{class:'icard'});renderIchCard();
+  st.append(h('div',{class:'ich'},form,g11.card));
+}
+
+/* ---------- Spiele & Menü ---------- */
+const GAMES=[
+ {id:'g1',ico:'🎧',de:'Hör zu & klick!',hu:'Hallgasd és kattints',ins:'Kattints a 🔊 gombra, hallgasd meg a szót, és válaszd ki a jó képet!',init:initG1},
+ {id:'g2',ico:'🃏',de:'Bildkarten',hu:'Képes kártyák',ins:'Kattints egy kártyára – meghallod, hogyan mondják németül.',init:initG2},
+ {id:'g3',ico:'🧩',de:'Memory',hu:'Memória',ins:'Keresd meg a párokat: kép + német szó!',init:initG3},
+ {id:'g4',ico:'🕵️',de:'Wer bin ich?',hu:'Ki vagyok én?',ins:'Hallgasd meg a találós kérdést – ki vagy mi vagyok?',init:initG4},
+ {id:'g5',ico:'🧱',de:'Satzbaukasten',hu:'Mondatépítő',ins:'Válassz egy kezdetet és egy befejezést – kész a német mondatod!',init:initG5},
+ {id:'g6',ico:'🔢',de:'Zählen',hu:'Számolj!',ins:'Számold meg a képeket, és válaszd ki a jó német számot!',init:initG6},
+ {id:'g7',ico:'🎨',de:'Malbuch',hu:'Színező',ins:'Hallgasd meg a feladatot, válassz színt, és kattints a képre!',init:initG7},
+ {id:'g8',ico:'👾',de:'Monster-Labor',hu:'Szörnylabor',ins:'Építsd meg a saját szörnyedet – és hallgasd meg németül!',init:initG8},
+ {id:'g9',ico:'🤸',de:'Beweg dich!',hu:'Mozogj!',ins:'Hallgasd meg, és csináld!',init:initG9},
+ {id:'g10',ico:'⚡',de:'Blitzrunde',hu:'Villámkör',ins:'60 másodperc: hány szót találsz el?',init:()=>initG10()},
+ {id:'g11',ico:'🪪',de:'Das bin ich!',hu:'Ez vagyok én!',ins:'Készítsd el a saját német bemutatkozásodat!',init:initG11}
+];
+const INIT={};const TC=['var(--petrol)','var(--lilac)','var(--blue)','var(--rose)','var(--gold)'];
+function show(id){stopBlitz();try{speechSynthesis.cancel();}catch(e){}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));if(INIT[id])INIT[id]();}
+GAMES.forEach((g,i)=>{
+  $('#menuGrid').append(h('button',{class:'tile',style:`--c:${TC[i%5]}`,onclick:()=>show(g.id)},h('div',{class:'ico'},g.ico),h('div',{class:'de'},g.de),h('div',{class:'hu'},g.hu)));
+  $('main').append(h('section',{class:'screen',id:g.id},
+    h('div',{class:'gbar'},h('button',{class:'back',onclick:()=>show('menu')},'← Spiele'),
+      h('div',{},h('div',{class:'gtitle'},`${g.ico} ${g.de} `,h('span',{class:'gsub'},'· '+g.hu)),h('div',{class:'ghu'},g.ins))),
+    h('div',{class:'chips',id:g.id+'chips'}),h('div',{class:'stage',id:g.id+'stage'})));
+  INIT[g.id]=g.init;
+});
+$('#menuGrid').append(h('button',{class:'tile',style:'--c:var(--rose)',onclick:()=>show(pick(GAMES).id)},h('div',{class:'ico'},'🎲'),h('div',{class:'de'},'Überraschung!'),h('div',{class:'hu'},'Meglepetés!')));
+</script>
+</body>
+</html>
