@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script src="/daf/interdaf/passwort.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mitreden auf Deutsch – 24 Gesprächsthemen + 2 Plus-Themen (B1)</title>
@@ -107,10 +106,22 @@ main{padding:34px 0 90px}
 .mi.shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* Lückentext */
-.gaptext{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;font-size:1.05rem;line-height:2.05;margin-bottom:20px}
-.gaprow{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:start;border-top:1px dashed var(--line);padding:14px 0}
-.gaprow .lbl{font-weight:500;color:var(--accent);padding-top:8px}
-.gaprow .opts{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.gapwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.gaptext{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;font-size:1.05rem;line-height:2.05;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+.gaprows{display:grid;gap:10px}
+.gaprow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px 12px}
+.gaprow .lbl{font-weight:500;color:var(--accent);font-size:.85rem;margin-bottom:6px;letter-spacing:.3px}
+.gaprow .opts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.gaprow .opt{padding:8px 10px;font-size:.93rem;text-align:center}
+.gaprow .fb{margin-top:8px;padding:9px 12px;font-size:.88rem}
+.gaprow.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.gaprow.solved{opacity:.85}
+.gaprow.solved .lbl::after{content:" ✓";color:var(--ok)}
+.blank.cur{background:var(--accent-soft);border-radius:6px 6px 0 0}
+@media (max-width:900px){
+  .gapwrap{grid-template-columns:1fr;gap:14px}
+  .gaptext{top:0;max-height:42vh;font-size:1rem;line-height:1.9;z-index:5;box-shadow:0 6px 16px rgba(30,30,60,.08)}
+}
 /* Baukasten */
 .slots{display:grid;gap:14px}
 .slot .sl{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
@@ -189,7 +200,7 @@ header.top .wmode button.on{background:#fff;color:#2f4c6e}
   <div class="wrap">
     <h1>Mitreden auf Deutsch</h1>
     <p>24 Gesprächsthemen für Niveau B1, dazu 2 Plus-Themen. Zuerst sammelst du die Wörter, die du für das Thema brauchst. Dann sprichst du frei, mit deinem Spickzettel immer neben dir.</p>
-    <div class="legend"><span>1–7 Wortschatz aufbauen</span><span>8 Gespräch: 7 leichte + 7 komplexe Fragen</span><span>🔊 nur auf Klick</span><span class="wmode"><button data-m="auto">sofort weiter</button><button data-m="manual">erst Erklärung, dann Weiter</button></span></div>
+    <div class="legend"><span>1–7 Wortschatz aufbauen</span><span>8 Gespräch: 7 leichte + 7 komplexe + 7 weiterführende Fragen</span><span>🔊 nur auf Klick</span><span class="wmode"><button data-m="auto">sofort weiter</button><button data-m="manual">erst Erklärung, dann Weiter</button></span></div>
   </div>
 </header>
 <main><div class="wrap" id="app"></div></main>
@@ -1829,6 +1840,791 @@ h:[
 
 ];
 
+/* Weiterführende Fragen (7 pro Thema) */
+const FURTHER=[
+[
+[
+"Wenn deine Heimatstadt ein Mensch wäre: Welchen Charakter hätte sie?",
+"Sie wäre eher … · Sie hätte … · Typisch für sie wäre, dass …"
+],
+[
+"Welchen Geruch, welches Geräusch oder welchen Geschmack verbindest du sofort mit deiner Stadt?",
+"Wenn ich an meine Stadt denke, rieche/höre ich … · Das erinnert mich an …"
+],
+[
+"Du darfst für deine Stadt einen neuen Feiertag erfinden. Was feiert man, und wie?",
+"Ich würde einen Tag für … erfinden. · An diesem Tag würde man …"
+],
+[
+"Welche drei Dinge packst du in einen Koffer, damit deine Freunde hier deine Heimat kennenlernen?",
+"In den Koffer kommt … · Außerdem … · Und natürlich …"
+],
+[
+"Gibt es eine Legende oder eine lustige Geschichte über deine Stadt, die alle Einheimischen kennen?",
+"Bei uns erzählt man, dass … · Ob das stimmt, weiß niemand, aber …"
+],
+[
+"Wie sieht deine Stadt in fünfzig Jahren aus, wenn alles gut läuft?",
+"In fünfzig Jahren gibt es … · Hoffentlich … · Ich wünsche mir, dass …"
+],
+[
+"Was ist „Heimat“ für dich: ein Ort, Menschen, eine Sprache oder ein Gefühl?",
+"Für mich ist Heimat vor allem … · Ich habe gemerkt, dass …"
+]
+],
+[
+[
+"Welches deutsche Wort hat dir am Anfang besonders gefallen oder dich zum Lachen gebracht?",
+"Besonders gefallen hat mir … · Lustig fand ich …, weil …"
+],
+[
+"Du schreibst einen Reiseführer über dein neues Land. Wie heißt das erste Kapitel?",
+"Das erste Kapitel heißt … · Darin erkläre ich, …"
+],
+[
+"Was würdest du gern aus deiner Heimat hierher mitbringen: ein Gericht, eine Gewohnheit, ein Fest?",
+"Am liebsten würde ich … mitbringen. · Das fehlt hier, weil …"
+],
+[
+"Was machst du hier inzwischen ganz automatisch, was du früher nie gemacht hast?",
+"Inzwischen … ich ganz automatisch … · Früher hätte ich nie …"
+],
+[
+"Stell dir vor, du triffst dich selbst an deinem ersten Tag hier. Was sagst du dir?",
+"Ich würde mir sagen: … · Und ich würde mir raten, …"
+],
+[
+"Verändert es einen Menschen, wenn er lange in einem anderen Land lebt? Wie?",
+"Ich glaube, man wird … · An mir merke ich, dass …"
+],
+[
+"Kann man an zwei Orten gleichzeitig zu Hause sein?",
+"Ich glaube schon/nicht, weil … · Bei mir ist es so: …"
+]
+],
+[
+[
+"Du darfst für den Rest deines Lebens nur noch drei Gerichte essen. Welche nimmst du?",
+"Erstens … · Zweitens … · Und als Drittes auf jeden Fall …"
+],
+[
+"Welches Gericht aus einem anderen Land möchtest du unbedingt kochen lernen?",
+"Ich möchte unbedingt … kochen lernen. · Das habe ich zum ersten Mal in … gegessen."
+],
+[
+"Ananas auf der Pizza, Sahne in der Carbonara: Welche Essens-„Sünde“ findest du unverzeihlich, und welche verzeihst du?",
+"Unverzeihlich finde ich … · Verzeihen kann ich …, weil …"
+],
+[
+"Du eröffnest ein eigenes Restaurant. Wie heißt es, und was steht auf der Karte?",
+"Mein Restaurant heißt … · Auf der Karte stehen … · Das Besondere ist …"
+],
+[
+"Welches Gericht erzählt am meisten über die Geschichte deiner Region?",
+"Ich denke an … · Daran sieht man, dass früher …"
+],
+[
+"Was ist für ein gutes Essen wichtiger: die Zutaten, das Rezept oder die Menschen am Tisch?",
+"Für mich ist … am wichtigsten. · Ein Beispiel: …"
+],
+[
+"Wie essen wir in dreißig Jahren? Was wird anders sein?",
+"Ich glaube, in dreißig Jahren … · Vielleicht essen wir mehr/weniger …"
+]
+],
+[
+[
+"Du darfst einen neuen Fangesang für deine Mannschaft schreiben. Worum geht es darin?",
+"In meinem Lied geht es um … · Der Refrain wäre …"
+],
+[
+"Gibt es ein Ritual oder einen Aberglauben, der für dich zu einem wichtigen Spiel gehört?",
+"Vor einem wichtigen Spiel … immer … · Ich weiß, das ist Aberglaube, aber …"
+],
+[
+"Welcher Spieler aus der Geschichte deines Vereins hätte einen eigenen Film verdient?",
+"Einen Film hätte … verdient, weil … · Die wichtigste Szene wäre …"
+],
+[
+"Was ist der größte Unterschied zwischen der Fankultur in deiner Heimat und hier?",
+"Bei uns sind die Fans eher … · Hier ist mir aufgefallen, dass …"
+],
+[
+"Kann ein Fußballverein eine ganze Stadt verändern? Kennst du ein Beispiel?",
+"Ich glaube schon, denn … · Ein gutes Beispiel ist …"
+],
+[
+"Welches berühmte Spiel aus der Geschichte hättest du gern live im Stadion erlebt?",
+"Ich wäre gern bei … dabei gewesen. · Damals …"
+],
+[
+"Wenn du ein Stadion ganz neu planen könntest: Was hätte es, was es heute nirgends gibt?",
+"Mein Stadion hätte … · Für die Fans gäbe es … · Und nach dem Spiel …"
+]
+],
+[
+[
+"Wenn dein Auto (oder dein Fahrrad) sprechen könnte: Was würde es über dich erzählen?",
+"Es würde sagen, dass ich … · Wahrscheinlich würde es sich beschweren, weil …"
+],
+[
+"Welche Fahrt war die schönste deines Lebens, nur wegen der Landschaft?",
+"Am schönsten war die Fahrt von … nach … · Unterwegs …"
+],
+[
+"Welche Musik muss auf einer langen Autofahrt unbedingt laufen?",
+"Auf einer langen Fahrt höre ich … · Ohne … fahre ich nicht los."
+],
+[
+"Du darfst einen Tag lang jedes Auto der Welt fahren, auf jeder Strecke. Was und wo?",
+"Ich würde … fahren, und zwar auf … · Am Ende des Tages …"
+],
+[
+"Wie würde sich deine Stadt verändern, wenn im Zentrum keine Autos mehr fahren dürften?",
+"Es wäre … · Positiv wäre … · Schwierig wäre …"
+],
+[
+"Sagt das Auto etwas über den Menschen, der es fährt, oder gar nichts?",
+"Ich glaube, … · Manchmal sieht man sofort, dass …"
+],
+[
+"Welche Erfindung rund ums Autofahren fehlt noch dringend?",
+"Es fehlt noch … · Das wäre praktisch, weil …"
+]
+],
+[
+[
+"Welche Sportart würdest du nie machen, und welche würdest du gern einmal ausprobieren?",
+"Nie machen würde ich … · Ausprobieren möchte ich …, weil …"
+],
+[
+"Du erfindest eine ganz neue Sportart. Wie heißt sie, und was sind die Regeln?",
+"Meine Sportart heißt … · Man spielt mit … · Man gewinnt, wenn …"
+],
+[
+"Welcher Sportler beeindruckt dich nicht wegen seiner Siege, sondern wegen seiner Persönlichkeit?",
+"Mich beeindruckt …, weil … · Einmal hat er/sie …"
+],
+[
+"Welche Musik brauchst du beim Training, um alles zu geben?",
+"Beim Training höre ich … · Bei diesem Lied …"
+],
+[
+"Was hast du durch den Sport über Niederlagen gelernt?",
+"Ich habe gelernt, dass … · Nach einer Niederlage …"
+],
+[
+"Wie sähe für dich der ideale Sportunterricht in der Schule aus?",
+"In meinem Sportunterricht würde man … · Wichtig wäre, dass …"
+],
+[
+"Ist Disziplin angeboren, oder kann man sie trainieren wie einen Muskel?",
+"Ich glaube, Disziplin … · Bei mir hat geholfen, dass …"
+]
+],
+[
+[
+"In welchem Film würdest du gern einen Tag lang leben, und welche Rolle hättest du?",
+"Ich würde gern in … leben. · Ich wäre … · Am meisten freuen würde ich mich auf …"
+],
+[
+"Welcher Film ist so schlecht, dass er schon wieder gut ist?",
+"Ein Film, der so schlecht ist, dass … · Am besten ist die Szene, in der …"
+],
+[
+"Welches Ende eines Films oder einer Serie würdest du gern neu schreiben?",
+"Ich würde das Ende von … ändern. · Bei mir würde …"
+],
+[
+"Welche Filmfigur wäre im echten Leben ein guter Freund für dich?",
+"Ein guter Freund wäre …, weil … · Zusammen würden wir …"
+],
+[
+"Welche Filmmusik geht dir seit Jahren nicht aus dem Kopf?",
+"Die Musik aus … · Immer wenn ich sie höre, …"
+],
+[
+"Welcher Film hat dein Bild von einem Land verändert?",
+"Durch den Film … habe ich verstanden, dass … · Vorher dachte ich …"
+],
+[
+"Was macht eine Geschichte so stark, dass Menschen auf der ganzen Welt sie verstehen?",
+"Ich glaube, es sind … · Alle Menschen kennen …"
+]
+],
+[
+[
+"Du bekommst ein Flugticket, erfährst das Ziel aber erst am Flughafen. Fliegst du mit?",
+"Ja, sofort, weil … · Ehrlich gesagt hätte ich Angst, dass …"
+],
+[
+"Welches Souvenir hast du von einer Reise mitgebracht, und welche Geschichte steckt dahinter?",
+"Aus … habe ich … mitgebracht. · Gekauft habe ich es, als …"
+],
+[
+"Mit welcher berühmten Person, lebend oder aus der Geschichte, würdest du gern eine Woche reisen?",
+"Ich würde gern mit … reisen. · Wir würden nach … fahren, weil …"
+],
+[
+"Welche große Reise würdest du gern einmal mit dem Zug statt mit dem Flugzeug machen?",
+"Mit dem Zug würde ich gern von … nach … fahren. · Unterwegs …"
+],
+[
+"Was verrät die Art, wie jemand seinen Koffer packt, über diesen Menschen?",
+"Wer alles genau plant, … · Ich packe eher …"
+],
+[
+"Gibt es einen Ort, an den du nie zurückkehren willst, damit die schöne Erinnerung perfekt bleibt?",
+"Ja, … · Ich habe Angst, dass … · Lieber behalte ich …"
+],
+[
+"Ist Reisen für dich eher Abenteuer oder Erholung? Hat sich das mit den Jahren verändert?",
+"Früher war Reisen für mich … · Heute … · Am liebsten ist mir eine Mischung aus …"
+]
+],
+[
+[
+"Welchen Beruf wolltest du als Kind haben, und ist davon etwas geblieben?",
+"Als Kind wollte ich … werden. · Geblieben ist, dass …"
+],
+[
+"Du darfst einen Tag lang einen ganz anderen Beruf ausprobieren. Welchen wählst du?",
+"Ich würde gern einen Tag als … arbeiten. · Am spannendsten fände ich …"
+],
+[
+"Welche Fähigkeit hast du bei der Arbeit gelernt, die dir auch privat hilft?",
+"Bei der Arbeit habe ich gelernt, … · Das hilft mir auch, wenn …"
+],
+[
+"Was ist der beste Rat, den dir jemand für die Arbeit gegeben hat?",
+"Der beste Rat war: … · Bekommen habe ich ihn von …"
+],
+[
+"Wie sähe dein perfekter Arbeitsplatz aus?",
+"Mein perfekter Arbeitsplatz hätte … · Vom Fenster aus …"
+],
+[
+"Welche Berufe gibt es in zwanzig Jahren vielleicht nicht mehr, und welche kommen neu dazu?",
+"Ich glaube, … wird es nicht mehr geben. · Neu wird es vielleicht …"
+],
+[
+"Wäre die Vier-Tage-Woche eine gute Idee? Was würdest du mit dem freien Tag machen?",
+"Ich finde die Idee …, weil … · An meinem freien Tag würde ich …"
+]
+],
+[
+[
+"Welches Fest aus einem anderen Land würdest du gern einmal mitfeiern?",
+"Ich würde gern … in … mitfeiern. · Besonders neugierig bin ich auf …"
+],
+[
+"Welches Familienrezept darf bei keinem Fest fehlen, und wer kocht es?",
+"Bei uns darf … nie fehlen. · Kochen tut es immer …"
+],
+[
+"Welche Familientradition findest du ein bisschen komisch, liebst sie aber trotzdem?",
+"Bei uns … immer … · Ein bisschen komisch ist das schon, aber …"
+],
+[
+"Was war das kreativste Geschenk, das du je gemacht oder bekommen hast?",
+"Das kreativste Geschenk war … · Die Idee kam von …"
+],
+[
+"Gibt es in deiner Heimat Bräuche, die im neuen Jahr Glück bringen sollen?",
+"Bei uns isst/macht man an Silvester … · Das soll bringen, dass …"
+],
+[
+"Was macht aus einem ganz normalen Abendessen ein kleines Fest?",
+"Für mich wird ein Abend zum Fest, wenn … · Dazu braucht man nur …"
+],
+[
+"Welche Tradition gibt es in fünfzig Jahren vielleicht nicht mehr, und wäre das schade?",
+"Vielleicht verschwindet … · Schade wäre das, weil … · Nicht so schlimm wäre …"
+]
+],
+[
+[
+"Wenn du einen Tag deines Lebens noch einmal erleben dürftest, nur um ihn zu genießen: Welcher wäre es?",
+"Ich würde noch einmal den Tag erleben, an dem … · Diesmal würde ich …"
+],
+[
+"Was ist die verrückteste Idee, die du je wirklich umgesetzt hast?",
+"Die verrückteste Idee war … · Alle haben gesagt …, aber …"
+],
+[
+"Welche Geschichte erzählst du auf Feiern am liebsten?",
+"Am liebsten erzähle ich, wie … · Die Leute lachen immer, wenn …"
+],
+[
+"Gab es einen Zufall in deinem Leben, der viel verändert hat?",
+"Durch Zufall habe ich … · Ohne diesen Zufall wäre ich heute …"
+],
+[
+"Welches kleine Alltagserlebnis hat dich zuletzt glücklich gemacht?",
+"Vor ein paar Tagen … · Das war nichts Großes, aber …"
+],
+[
+"Würdest du lieber in die Vergangenheit reisen, um etwas zu erleben, oder in die Zukunft?",
+"Ich würde lieber in … reisen, weil … · Dort würde ich …"
+],
+[
+"Welche Geschichte aus deinem Leben sollte man in fünfzig Jahren noch erzählen?",
+"Man sollte erzählen, wie … · Die Moral der Geschichte ist …"
+]
+],
+[
+[
+"Welcher Gegenstand in deiner Wohnung hat die beste Geschichte?",
+"Die beste Geschichte hat … · Ich habe es/ihn …"
+],
+[
+"Welches Alltagsproblem würdest du gern mit einer eigenen Erfindung lösen?",
+"Ich würde eine Maschine erfinden, die … · Dann müsste nie wieder jemand …"
+],
+[
+"Welcher Spartipp hat bei dir wirklich funktioniert, und welcher gar nicht?",
+"Wirklich funktioniert hat … · Gar nicht geklappt hat …"
+],
+[
+"Wie organisierst du deinen Alltag: mit Listen, mit Apps oder alles im Kopf?",
+"Ich organisiere alles mit … · Ohne … würde ich vergessen, …"
+],
+[
+"Wie sieht ein perfekter Sonntag in deiner Nachbarschaft aus?",
+"Am Sonntag … · Ich gehe gern zu … · Am Abend …"
+],
+[
+"Könntest du dir vorstellen, als Erwachsener in einer Wohngemeinschaft zu leben?",
+"Ich könnte mir das (nicht) vorstellen, weil … · Ein Vorteil wäre … · Schwierig wäre …"
+],
+[
+"Wie wohnen wir in Zukunft: kleiner, gemeinsamer, smarter?",
+"Ich glaube, in Zukunft wohnen wir … · Vielleicht gibt es dann …"
+]
+],
+[
+[
+"Welches Lied wäre die Titelmusik für den Film über dein Leben?",
+"Die Titelmusik wäre …, weil … · Gespielt würde sie in der Szene, in der …"
+],
+[
+"Bei welchem Lied musst du einfach mitsingen, auch wenn andere zuhören?",
+"Bei … singe ich immer mit. · Besonders beim Refrain …"
+],
+[
+"Mit welcher Musikerin oder welchem Musiker würdest du gern einen Abend verbringen, und was würdest du fragen?",
+"Ich würde gern mit … sprechen. · Ich würde fragen, …"
+],
+[
+"Welches Instrument passt zu deinem Charakter, und warum?",
+"Zu mir passt …, weil … · Ein Instrument, das gar nicht zu mir passt, ist …"
+],
+[
+"Gibt es ein Lied, das du früher nicht mochtest und heute liebst?",
+"Früher fand ich … nicht gut. · Heute … · Geändert hat sich das, als …"
+],
+[
+"Kann Musik Menschen verbinden, die keine gemeinsame Sprache sprechen? Hast du das erlebt?",
+"Ja, einmal … · Musik braucht keine Worte, weil …"
+],
+[
+"Du organisierst ein Konzert an einem ungewöhnlichen Ort. Wo, und wer spielt?",
+"Das Konzert wäre auf/in … · Spielen würde … · Die Gäste würden …"
+]
+],
+[
+[
+"Welches Tier wärst du gern für einen Tag, und was würdest du an diesem Tag machen?",
+"Ich wäre gern ein/eine …, weil … · Als Erstes würde ich …"
+],
+[
+"Wo hast du den schönsten Sternenhimmel deines Lebens gesehen?",
+"Den schönsten Sternenhimmel habe ich in … gesehen. · Es war so dunkel, dass …"
+],
+[
+"Gibt es einen Ort in der Natur, an dem du neue Kraft bekommst?",
+"Neue Kraft bekomme ich … · Dort ist es so …, dass …"
+],
+[
+"Würdest du eine Woche ohne Handy auf einer einsamen Berghütte verbringen?",
+"Ja, gern, weil … · Am ersten Tag würde ich … · Am meisten fehlen würde mir …"
+],
+[
+"Welche Pflanze aus deiner Heimat würdest du hier gern pflanzen?",
+"Ich würde gern … pflanzen. · Bei uns wächst sie …"
+],
+[
+"Was können wir Menschen von Tieren lernen?",
+"Von … können wir lernen, dass … · Mich beeindruckt, wie …"
+],
+[
+"Du darfst ein Stück Natur für immer schützen. Welches wählst du?",
+"Ich würde … schützen, weil … · Dort sollte nie …"
+]
+],
+[
+[
+"In welches Gemälde würdest du gern hineinsteigen, und was würdest du dort machen?",
+"Ich würde gern in … hineinsteigen. · Dort würde ich …"
+],
+[
+"Welches berühmte Kunstwerk findest du überschätzt, und welches unterschätzt?",
+"Überschätzt finde ich … · Unterschätzt ist dagegen …, weil …"
+],
+[
+"Ist Street Art für dich Kunst? Wo liegt die Grenze?",
+"Für mich ist Street Art …, wenn … · Die Grenze ist für mich …"
+],
+[
+"Wenn dich ein Künstler malen würde: In welchem Stil und an welchem Ort?",
+"Ich hätte gern ein Bild im Stil von … · Im Hintergrund wäre …"
+],
+[
+"Was müsste ein Künstler malen, um deine Stadt in einem einzigen Bild zu zeigen?",
+"Auf dem Bild müsste … zu sehen sein. · Die Farben wären …"
+],
+[
+"Kann künstliche Intelligenz Kunst machen? Was fehlt ihr vielleicht?",
+"Ich glaube, … · Was einer Maschine fehlt, ist …"
+],
+[
+"Welche Farbe beschreibt deine Stimmung heute, und warum?",
+"Heute bin ich …, weil … · Gestern wäre es eher … gewesen."
+]
+],
+[
+[
+"Wenn dein Tier einen Tag lang sprechen könnte: Was würde es dir als Erstes sagen?",
+"Als Erstes würde es sagen: … · Und dann würde es sich beschweren, dass …"
+],
+[
+"Welches ungewöhnliche Tier hättest du gern als Haustier, wenn alles möglich wäre?",
+"Ich hätte gern einen/eine … · Wir würden zusammen …"
+],
+[
+"Welches Tier aus einem Film, einem Buch oder einem Zeichentrick magst du am liebsten?",
+"Am liebsten mag ich … aus … · Es ist so …"
+],
+[
+"Sehen Hunde ihren Besitzern wirklich ähnlich? Kennst du ein lustiges Beispiel?",
+"Manchmal schon! Zum Beispiel … · Beide …"
+],
+[
+"Wie sieht ein perfekter Tag aus der Sicht deines Tieres aus?",
+"Am Morgen … · Mittags … · Das Beste am Tag ist …"
+],
+[
+"Sollten Hunde mit ins Büro oder ins Restaurant kommen dürfen?",
+"Ich finde, … · Ein Vorteil wäre … · Problematisch ist …"
+],
+[
+"Was haben dir Tiere über Geduld, Freude oder Vertrauen beigebracht?",
+"Von Tieren habe ich gelernt, … · Ein Beispiel: …"
+]
+],
+[
+[
+"Welcher Modetrend von früher sollte zurückkommen, und welcher bitte nie wieder?",
+"Zurückkommen sollte … · Nie wieder sehen möchte ich …"
+],
+[
+"Wenn du nur noch eine einzige Farbe tragen dürftest: Welche wäre es?",
+"Ich würde nur noch … tragen, weil … · Vermissen würde ich …"
+],
+[
+"Welches Kleidungsstück passt perfekt zu deinem Charakter?",
+"Zu mir passt …, weil … · Darin fühle ich mich …"
+],
+[
+"Sollten alle Schulen Schuluniformen haben? Was spricht dafür, was dagegen?",
+"Dafür spricht … · Dagegen spricht … · Ich finde …"
+],
+[
+"Wie zieht man sich in deiner Heimat für eine Hochzeit an, und wie hier?",
+"Bei uns trägt man auf Hochzeiten … · Hier ist mir aufgefallen, dass …"
+],
+[
+"Könntest du ein Jahr lang keine neue Kleidung kaufen? Was würdest du dabei lernen?",
+"Ich glaube, das würde ich (nicht) schaffen, weil … · Lernen würde ich …"
+],
+[
+"Was verrät der Kleidungsstil der Menschen über eine Stadt?",
+"In … sieht man sofort, dass … · Hier tragen viele …"
+]
+],
+[
+[
+"Welches Lokal in deiner Heimat würdest du einem Freund als Erstes zeigen?",
+"Als Erstes würde ich ihn ins … bringen. · Dort muss man unbedingt … bestellen."
+],
+[
+"Du bist für einen Abend Barkeeper und erfindest ein neues Getränk. Wie heißt es, und was ist drin?",
+"Mein Getränk heißt … · Darin sind … · Man trinkt es am besten …"
+],
+[
+"Was war die schönste zufällige Begegnung in einem Café oder einer Bar?",
+"Einmal habe ich in einem Café … getroffen. · Wir haben über … geredet."
+],
+[
+"Espresso im Stehen an der Bar oder stundenlang im Wiener Kaffeehaus: Was passt besser zu dir?",
+"Zu mir passt eher …, weil … · Im Kaffeehaus …"
+],
+[
+"Was macht einen Abend unvergesslich: der Ort, die Menschen oder das, was zufällig passiert?",
+"Für mich sind es vor allem … · Einmal …"
+],
+[
+"Welches berühmte Café oder welche Bar der Welt würdest du gern einmal besuchen?",
+"Ich würde gern einmal ins … in … gehen. · Ich habe gehört, dass …"
+],
+[
+"Wenn du einen Abend mit drei Personen aus der Geschichte in einer Bar verbringen könntest: Wen lädst du ein?",
+"Ich würde … einladen. · Wir würden über … reden."
+]
+],
+[
+[
+"Welche Redewendung aus deiner Sprache würdest du gern ins Deutsche „exportieren“?",
+"Bei uns sagt man … · Das bedeutet … · Auf Deutsch fehlt so ein Ausdruck, weil …"
+],
+[
+"Erfinde eine neue deutsche Redewendung und erkläre, was sie bedeutet.",
+"Meine Redewendung heißt: … · Man sagt sie, wenn …"
+],
+[
+"Welche Redewendung passt gerade am besten zu deinem Leben?",
+"Zu meinem Leben passt gerade …, weil …"
+],
+[
+"Welches deutsche Wort ist für dich ein echter Zungenbrecher?",
+"Für mich ist … ein Zungenbrecher. · Am schwierigsten ist …"
+],
+[
+"Welche Redewendung möchtest du bald ganz natürlich in einem Gespräch benutzen? In welcher Situation?",
+"Ich möchte bald … sagen, zum Beispiel wenn …"
+],
+[
+"Warum kommen in deutschen Redewendungen so oft Essen und Tiere vor?",
+"Ich glaube, … · In meiner Sprache kommen eher … vor."
+],
+[
+"Wie fühlt es sich an, wenn ein Witz in einer Fremdsprache zum ersten Mal funktioniert?",
+"Das fühlt sich an wie … · Bei mir war das, als …"
+]
+],
+[
+[
+"Auf welches Hausmittel schwört deine Familie, obwohl niemand weiß, ob es wirklich hilft?",
+"Bei uns schwört man auf … · Meine Großmutter sagt immer …"
+],
+[
+"Du darfst ein Wartezimmer neu gestalten, damit die Wartezeit angenehmer wird. Was änderst du?",
+"In meinem Wartezimmer gäbe es … · Außerdem … · Kinder könnten …"
+],
+[
+"Wie erklärt man einem Arzt etwas, wenn einem das richtige Wort fehlt? Welche Tricks hast du?",
+"Ich zeige dann … · Ich sage zum Beispiel: „Es fühlt sich an wie …“"
+],
+[
+"Welche gesunde Gewohnheit möchtest du im nächsten Jahr ausprobieren?",
+"Im nächsten Jahr möchte ich … · Anfangen werde ich mit …"
+],
+[
+"Wie sieht ein Arztbesuch in zwanzig Jahren aus: per Video, mit Robotern, ganz von zu Hause?",
+"Ich glaube, in zwanzig Jahren … · Mir wäre trotzdem wichtig, dass …"
+],
+[
+"Welche Ärztin oder welchen Arzt aus einer Serie oder einem Film kennst du? Würdest du dich von ihr oder ihm behandeln lassen?",
+"Ich kenne … aus … · Ich würde mich (nicht) behandeln lassen, weil …"
+],
+[
+"Was hilft dir, wenn du vor einem Termin nervös bist?",
+"Wenn ich nervös bin, … · Am meisten hilft mir …"
+]
+],
+[
+[
+"Welche Smalltalk-Frage würdest du gern abschaffen, und welche neue würdest du einführen?",
+"Abschaffen würde ich … · Einführen würde ich die Frage: …"
+],
+[
+"Was war die überraschendste Antwort, die du je auf „Wie geht's?“ bekommen hast?",
+"Einmal hat jemand geantwortet: … · Ich wusste zuerst nicht, …"
+],
+[
+"Mit welchem Satz kann man ein langweiliges Gespräch sofort retten?",
+"Ich frage dann gern: … · Das funktioniert, weil …"
+],
+[
+"Über welches Thema kannst du stundenlang reden, ohne dass dir langweilig wird?",
+"Stundenlang reden kann ich über … · Am meisten begeistert mich …"
+],
+[
+"Ist es in Ordnung, beim Smalltalk ehrlich zu sagen, dass der Tag schlecht war?",
+"Ich finde, … · Bei uns zu Hause … · Hier sagt man eher …"
+],
+[
+"Welche Rolle spielt Humor beim Smalltalk in einer Fremdsprache?",
+"Humor hilft, weil … · Schwierig ist, dass …"
+],
+[
+"Mit welcher Person auf der Welt würdest du gern fünf Minuten Smalltalk machen, und worüber?",
+"Ich würde gern mit … plaudern. · Wir würden über … reden."
+]
+],
+[
+[
+"Was war die lustigste oder seltsamste Wegbeschreibung, die du je bekommen hast?",
+"Einmal hat mir jemand erklärt: … · Am Ende …"
+],
+[
+"Hast du dich schon einmal verlaufen und dabei etwas Wunderbares entdeckt?",
+"Ja, in … habe ich mich verlaufen und … · Ohne den Umweg hätte ich nie …"
+],
+[
+"Würdest du einen Tag in einer fremden Stadt ganz ohne Handy und Karte verbringen?",
+"Ja, das würde ich ausprobieren, weil … · Ich würde mich orientieren an …"
+],
+[
+"Welche Schilder oder Zeichen hier haben dich am Anfang verwirrt?",
+"Am Anfang hat mich … verwirrt. · Inzwischen weiß ich, dass …"
+],
+[
+"Welcher Weg, den du regelmäßig zu Fuß gehst, ist der schönste?",
+"Am schönsten ist mein Weg zu/zum … · Unterwegs komme ich an … vorbei."
+],
+[
+"Wenn Straßen nach Gefühlen benannt wären: Wie hieße deine Straße, und warum?",
+"Meine Straße hieße …, weil … · Die Straße zur Arbeit hieße …"
+],
+[
+"Was sagt es über eine Stadt aus, wie die Menschen reagieren, wenn man nach dem Weg fragt?",
+"Ich glaube, man merkt sofort, ob … · In … habe ich erlebt, dass …"
+]
+],
+[
+[
+"Welches Hobby würdest du selbst nie machen, aber du schaust anderen gern dabei zu?",
+"Selbst nie machen würde ich … · Aber zuschauen finde ich spannend, weil …"
+],
+[
+"Du musst drei Monate lang jeden Monat ein neues Hobby ausprobieren. Welche drei wählst du?",
+"Im ersten Monat … · Im zweiten … · Und zum Schluss …"
+],
+[
+"Hast du ein Talent, das nur wenige Leute von dir kennen?",
+"Nur wenige wissen, dass ich … · Gelernt habe ich das …"
+],
+[
+"Wie wichtig sind Hobbys gegen Stress? Welches hilft dir am meisten?",
+"Gegen Stress hilft mir … · Danach fühle ich mich …"
+],
+[
+"Welches Hobby verbindet Generationen, also Großeltern, Eltern und Kinder?",
+"Ich denke an … · Da können alle mitmachen, weil …"
+],
+[
+"Du organisierst ein Wochenende für dein Lieblingshobby mit Freunden. Was steht auf dem Programm?",
+"Am Samstag … · Am Abend … · Am Sonntag …"
+],
+[
+"Bei welcher Tätigkeit vergisst du komplett die Zeit?",
+"Die Zeit vergesse ich, wenn … · Einmal habe ich so lange …, dass …"
+]
+],
+[
+[
+"Du baust einen Schneemann, der dir ähnlich sieht. Wie sieht er aus?",
+"Mein Schneemann hätte … · Auf dem Kopf trägt er … · Typisch für mich wäre …"
+],
+[
+"Welche olympische Wintersportart würdest du gern einmal ausprobieren?",
+"Ich würde gern einmal … ausprobieren. · Am meisten Respekt hätte ich vor …"
+],
+[
+"Was ist das beste Getränk nach einem kalten Tag im Schnee?",
+"Nach einem Tag im Schnee trinke ich am liebsten … · Bei uns zu Hause trinkt man …"
+],
+[
+"Welche Wintergeschichte aus deiner Kindheit erzählst du gern?",
+"Als ich klein war, … · Ich erinnere mich besonders an …"
+],
+[
+"Skiurlaub in den Bergen oder Strandurlaub im Winter: Was wählst du?",
+"Ich wähle …, weil … · Das andere wäre mir …"
+],
+[
+"Wie sieht für dich die perfekte Skihütte aus?",
+"Meine perfekte Hütte hat … · Drinnen riecht es nach … · Auf der Karte steht …"
+],
+[
+"Wie sieht Wintersport in dreißig Jahren aus, wenn es weniger Schnee gibt?",
+"Ich glaube, … · Vielleicht fährt man dann … · Schade wäre, wenn …"
+]
+],
+[
+[
+"Welches Wetter passt am besten zu deinem Charakter?",
+"Zu mir passt …, weil … · An manchen Tagen bin ich eher …"
+],
+[
+"Du darfst einen Tag lang das Wetter bestimmen. Was machst du?",
+"Am Morgen lasse ich … · Am Nachmittag … · Und am Abend …"
+],
+[
+"Welche Wetterregel oder Bauernregel kennst du aus deiner Heimat?",
+"Bei uns sagt man: … · Das bedeutet … · Ob sie stimmt, …"
+],
+[
+"Gewitter: Findest du sie eher faszinierend oder eher unheimlich?",
+"Ich finde Gewitter …, weil … · Als Kind …"
+],
+[
+"Was war das extremste Wetter, das du je erlebt hast?",
+"Das extremste Wetter habe ich in … erlebt. · Plötzlich … · Zum Glück …"
+],
+[
+"Warum sind viele Menschen bei Sonnenschein freundlicher?",
+"Ich glaube, die Sonne … · Bei mir merke ich, dass …"
+],
+[
+"Würdest du gern an einem Ort leben, wo es das ganze Jahr gleich warm ist? Was würde dir fehlen?",
+"Das wäre schön, weil … · Fehlen würden mir aber …"
+]
+],
+[
+[
+"Welches Möbelstück in deiner Wohnung hätte am meisten zu erzählen, wenn es sprechen könnte?",
+"Am meisten erzählen könnte … · Es hat schon … erlebt."
+],
+[
+"Welches verrückte Möbelstück hättest du gern, wenn Geld und Platz keine Rolle spielen?",
+"Ich hätte gern … · Es würde in meinem … stehen."
+],
+[
+"In welcher Wohnung aus einem Film oder einer Serie würdest du gern wohnen?",
+"Ich würde gern in der Wohnung aus … wohnen. · Am besten gefällt mir …"
+],
+[
+"Was macht aus einer Wohnung ein Zuhause?",
+"Für mich wird eine Wohnung zum Zuhause, wenn … · Bei mir war das, als …"
+],
+[
+"Baumhaus, Hausboot oder Leuchtturm: Wo würdest du lieber ein Jahr lang wohnen?",
+"Ich würde im/auf … wohnen, weil … · Jeden Morgen würde ich …"
+],
+[
+"Welche Einrichtungsidee aus deiner Heimat würdest du hier gern umsetzen?",
+"Bei uns hat man oft … · Das würde ich hier auch gern …"
+],
+[
+"Wie viele Dinge braucht ein Mensch wirklich, um glücklich zu wohnen?",
+"Ich glaube, man braucht nur … · Auf … könnte ich aber nie verzichten."
+]
+]
+];
+TOPICS.forEach((T,i)=>{T.f=FURTHER[i]||[]});
+
 /* ================= Logik ================= */
 const COLORS=[["#34557a","#e6edf5"],["#664d7a","#efe9f3"],["#2e6577","#e3eff2"],["#7a4a5e","#f4e9ee"],["#4a5876","#e8ebf2"],["#5a4f86","#ebe8f4"]];
 const STEPS=[["Wortkarten","karten"],["Zuordnen","zuordnen"],["Was bedeutet das?","bedeutung"],["Welches Wort passt?","passt"],["Lückentext","luecke"],["Wie reagierst du?","reaktion"],["Satzbaukasten","bau"],["Gespräch","gespraech"]];
@@ -1868,10 +2664,10 @@ function bringNext(el){
   const f=el.querySelector(".opt:not(:disabled)");if(f)try{f.focus({preventScroll:true})}catch(e){}
 }
 /* nach richtiger Antwort: Countdown (sofort weiter) oder Weiter-Knopf */
-function afterRight(fb,nextEl,late,expl){
+function afterRight(fb,nextEl,late,expl,onGo){
   clearAdv();
   if(!nextEl)return;
-  const go=()=>{clearAdv();const nr=fb.querySelector(".nextrow");if(nr)nr.remove();const c=fb.querySelector(".cd");if(c)c.remove();bringNext(nextEl)};
+  const go=()=>{clearAdv();const nr=fb.querySelector(".nextrow");if(nr)nr.remove();const c=fb.querySelector(".cd");if(c)c.remove();if(onGo)onGo();else bringNext(nextEl)};
   if(ADV==="auto"){
     const L=plain(expl).length, ms=late?Math.min(9000,2800+L*40):Math.min(4500,1400+L*20);
     fb.insertAdjacentHTML("beforeend",`<div class="cd"><i style="animation-duration:${ms}ms"></i></div><div class="nextrow"><button class="hold" type="button">Moment, ich lese noch</button></div>`);
@@ -1998,14 +2794,23 @@ function luecke(st,T){
   let html="";parts.forEach((p,i)=>{html+=esc(p);if(i<parts.length-1)html+=`<span class="blank" id="b${i}">${i+1}</span>`});
   st.innerHTML=`<div class="panel"><h3>Lückentext</h3><p class="hint">Lies zuerst den ganzen Text. Dann wähl für jede Lücke das passende Wort. Mit 🔊 hörst du den fertigen Text.</p>
   <div class="modeline"><span class="score" id="sc">0 von ${T.g.o.length} richtig</span>${SEGM}</div>
-  <div class="gaptext" style="display:flex;gap:14px;align-items:flex-start"><div style="flex:1" id="gt">${html}</div><span id="gspk"></span></div>
-  <div id="rows"></div>${navBtns()}</div>`;
+  <div class="gapwrap"><div class="gaptext"><div style="display:flex;gap:14px;align-items:flex-start"><div style="flex:1" id="gt">${html}</div><span id="gspk"></span></div></div>
+  <div class="gaprows" id="rows"></div></div>${navBtns()}</div>`;
   const full=parts.map((p,i)=>p+(i<T.g.o.length?T.g.o[i][0][0]:"")).join("");
   st.querySelector("#gspk").innerHTML=spkBtn(full);
   const rows=st.querySelector("#rows");let answered=0,right=0;
+  /* aktuelle Lücke markieren – ohne zu scrollen, damit man im Text weiterlesen kann */
+  function setCur(gi,noScroll){
+    st.querySelectorAll(".gaprow").forEach(x=>{x.classList.toggle("cur",+x.dataset.gi===gi);if(x.classList.contains("solved")&&+x.dataset.gi!==gi){const f=x.querySelector(".fb");if(f)f.classList.remove("show")}});
+    st.querySelectorAll("#gt .blank").forEach(x=>x.classList.toggle("cur",x.id==="b"+gi));
+    const row=st.querySelector('.gaprow[data-gi="'+gi+'"]');if(!row)return;
+    const r=row.getBoundingClientRect();
+    if(!noScroll&&(r.top<0||r.bottom>window.innerHeight)){row.scrollIntoView({block:"nearest",behavior:"smooth"})}
+    const f=row.querySelector(".opt:not(:disabled)");if(f)try{f.focus({preventScroll:true})}catch(e){}
+  }
   T.g.o.forEach((g,gi)=>{
     const [opts,expl]=g;const order=shuffle(opts.map((o,i)=>i));
-    const r=document.createElement("div");r.className="gaprow";
+    const r=document.createElement("div");r.className="gaprow";r.dataset.gi=gi;
     r.innerHTML=`<div class="lbl">Lücke ${gi+1}</div><div><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(opts[i])}</button>`).join("")}</div><div class="fb"></div></div>`;
     rows.appendChild(r);
     let missed=false;
@@ -2015,14 +2820,15 @@ function luecke(st,T){
       r.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add("right");
       fb.className="fb show ok";
       fb.innerHTML=`<b>${missed?"Jetzt stimmt’s.":"Richtig."}</b> ${expl}`;
-      const bl=st.querySelector("#b"+gi);bl.textContent=opts[0];bl.classList.add("filled");
+      const bl=st.querySelector("#b"+gi);bl.textContent=opts[0];bl.classList.add("filled");r.classList.add("solved");
       answered++;if(!missed)right++;st.querySelector("#sc").textContent=right+" von "+T.g.o.length+" richtig";
       if(answered===T.g.o.length)mark(cur,4);
       const open=[...rows.querySelectorAll(".gaprow")].filter(x=>x.querySelector(".opt:not(:disabled)"));
       const nx=open.find(x=>x.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_PRECEDING)||open[0];
-      afterRight(fb,nx,missed,expl);
+      afterRight(fb,nx,missed,expl,nx?()=>setCur(+nx.dataset.gi):null);
     });
   });
+  setCur(0,true);
 }
 
 /* 7 Satzbaukasten */
@@ -2053,15 +2859,16 @@ function gespraech(st,T){
     <div class="helps" id="h${id}">${q[1].split(" · ").map(h=>`<span>${esc(h)}</span>`).join("")}</div></div>`}).join("")}
   st.innerHTML=`<div class="talk"><div>
    <div class="panel"><h3>Gespräch</h3><p class="hint">Jetzt sprichst du. Rechts siehst du deine Wörter und Satzbausteine. Unter jeder Frage findest du Satzanfänge, falls du einen Start brauchst.</p>
-   <div class="tabs2"><button class="on" data-l="e">Leicht (7)</button><button data-l="h">Komplex (7)</button><button data-l="a">Alle</button></div>
+   <div class="tabs2"><button class="on" data-l="e">Leicht (7)</button><button data-l="h">Komplex (7)</button><button data-l="f">Weiterführend (7)</button><button data-l="a">Alle</button></div>
    <div id="lv-e"><div class="lvlhead">Leicht: ins Thema kommen<small>Kurze, konkrete Fragen. Antworte mit zwei, drei Sätzen und einem Detail.</small></div>${qcards(T.e,"e")}</div>
    <div id="lv-h" style="display:none"><div class="lvlhead">Komplex: erzählen, vergleichen, begründen<small>Hier darfst du länger sprechen: eine Geschichte erzählen, zwei Seiten vergleichen, deine Meinung mit Gründen sagen.</small></div>${qcards(T.h,"h")}</div>
+   <div id="lv-f" style="display:none"><div class="lvlhead">Weiterführend: weiterplaudern und weiterdenken<small>Für alle, die noch mehr über das Thema reden wollen: Gedankenspiele, verspielte Ideen und Fragen zum Weiterdenken.</small></div>${qcards(T.f,"f")}</div>
    ${navBtns()}</div></div>
    <aside class="aside"><h4>Spickzettel: ${esc(T.t)}</h4><ul class="wl">${T.w.map(w=>`<li><b>${esc(w[0])}</b><span>${esc(w[1])}</span></li>`).join("")}</ul>
    <h4>Satzbausteine für jedes Gespräch</h4><ul class="ph">${PHRASES.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></aside></div>`;
   st.querySelectorAll(".tabs2 button").forEach(b=>b.onclick=()=>{
     st.querySelectorAll(".tabs2 button").forEach(x=>x.classList.toggle("on",x===b));
-    const l=b.dataset.l;st.querySelector("#lv-e").style.display=(l==="e"||l==="a")?"block":"none";st.querySelector("#lv-h").style.display=(l==="h"||l==="a")?"block":"none";
+    const l=b.dataset.l;st.querySelector("#lv-e").style.display=(l==="e"||l==="a")?"block":"none";st.querySelector("#lv-h").style.display=(l==="h"||l==="a")?"block":"none";st.querySelector("#lv-f").style.display=(l==="f"||l==="a")?"block":"none";
   });
 }
 function toggleHelp(id,b){const h=document.getElementById("h"+id);h.classList.toggle("show");b.classList.toggle("on");}
