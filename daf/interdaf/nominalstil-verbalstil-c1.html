@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nominalstil ⇄ Verbalstil · Werkstatt C1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f0e8; --card:#fffdf9; --ink:#1c1c24; --muted:#5d5a66; --line:#e3dccf;
+  --blue:#35567c; --blue-soft:#e4ebf3; --lilac:#5a4a7c; --lilac-soft:#ece7f3;
+  --petrol:#1f6a72; --petrol-soft:#e0efef; --rust:#9a3f37; --rust-soft:#f6e4e1;
+  --gold:#b0853a; --gold-soft:#f5ecda; --shadow:0 6px 22px rgba(40,35,60,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Lexend',system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:17px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bubbles span{position:absolute;border-radius:50%;opacity:.16;animation:float 26s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+.wrap{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:12px 16px 24px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+h1{font-size:1.45rem;font-weight:600;letter-spacing:-.01em}
+h1 .arrow{color:var(--gold);margin:0 .15em}
+header p{color:var(--muted);font-size:.88rem}
+.btn{font-family:inherit;font-size:.92rem;font-weight:500;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:12px;cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#2b4767;color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+/* HOME */
+.intro{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow);margin-bottom:12px;font-size:.95rem;color:#33313b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-family:inherit;font-size:.82rem;padding:5px 12px;border-radius:20px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.group-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin:14px 2px 8px;display:flex;align-items:center;gap:8px}
+.group-title.n{color:var(--blue)} .group-title.v{color:var(--lilac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.st{background:var(--card);border-radius:16px;padding:12px 14px;cursor:pointer;box-shadow:var(--shadow);border:2px solid transparent;transition:.2s;display:flex;flex-direction:column;gap:3px}
+.st:hover{transform:translateY(-2px)}
+.st.n:hover{border-color:var(--blue)} .st.v:hover{border-color:var(--lilac)}
+.st .k{font-size:.72rem;font-weight:600;letter-spacing:.06em}
+.st.n .k{color:var(--blue)} .st.v .k{color:var(--lilac)}
+.st b{font-weight:600;font-size:1rem}
+.st small{color:var(--muted);font-size:.8rem;line-height:1.35}
+.st .cnt{margin-top:auto;padding-top:4px;font-size:.78rem;color:var(--gold);font-weight:600}
+.st.mix{grid-column:1/-1;background:linear-gradient(120deg,#2a2833,#3b3550);color:#fff;border:1.5px solid var(--gold)}
+.st.mix small{color:#d9d3e6} .st.mix .k{color:var(--gold)}
+/* PLAY */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.bar .title{font-weight:600;font-size:.95rem;flex:1;min-width:150px}
+.bar .title small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.seg{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font-family:inherit;font-size:.8rem;border:0;background:none;padding:7px 10px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+.stats{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.stats b{color:var(--ink)}
+.prog{height:6px;background:#e7e0d3;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.prog div{height:100%;background:linear-gradient(90deg,var(--blue),var(--lilac),var(--gold));width:0;transition:width .4s}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px 20px 14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tag{font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:10px}
+.tag.n{background:var(--blue-soft);color:var(--blue)} .tag.v{background:var(--lilac-soft);color:var(--lilac)}
+.tag.th{background:var(--gold-soft);color:#7c5c22}
+.instr{font-weight:500;margin-bottom:8px;font-size:.98rem}
+.src{border-left:4px solid var(--blue);background:var(--blue-soft);border-radius:10px;padding:8px 14px;margin-bottom:10px}
+.src.v{border-color:var(--lilac);background:var(--lilac-soft)}
+.lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.src .txt{font-size:1.06rem}
+.src b{color:var(--blue);font-weight:600} .src.v b{color:var(--lilac)}
+.target{padding:2px 2px 8px;font-size:1.08rem;line-height:2.1}
+.blank{display:inline-block;min-width:110px;border-bottom:2px dashed var(--gold);text-align:center;color:var(--gold);font-weight:500;padding:0 6px;line-height:1.4}
+.blank.filled{border-bottom-style:solid;color:var(--petrol);font-weight:600}
+input.fill{font-family:inherit;font-size:1.02rem;border:2px solid var(--line);border-radius:10px;padding:3px 10px;background:#fff;color:var(--ink);min-width:110px;outline:none;line-height:1.5}
+input.fill:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,133,58,.15)}
+input.fill.ok{border-color:var(--petrol);background:var(--petrol-soft)}
+input.fill.bad{border-color:var(--rust);background:var(--rust-soft)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts.one{grid-template-columns:1fr}
+.opt{font-family:inherit;font-size:.97rem;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;display:flex;gap:10px;align-items:center;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt .num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--paper);font-size:.75rem;font-weight:600;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.opt.ok{border-color:var(--petrol);background:var(--petrol-soft)}
+.opt.bad{border-color:var(--rust);background:var(--rust-soft);opacity:.75;cursor:default}
+.fb{min-height:46px;margin-top:10px;border-radius:12px;padding:8px 12px;font-size:.92rem;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--petrol-soft);color:#174f55}
+.fb.bad{background:var(--rust-soft);color:#6f2b25}
+.fb.hint{background:var(--gold-soft);color:#5e451a}
+.fb b{font-weight:600}
+.actions{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+/* RESULT */
+.res{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:22px;text-align:center}
+.res h2{font-weight:600;font-size:1.4rem;margin-bottom:4px}
+.big{font-size:2.6rem;font-weight:700;color:var(--gold);line-height:1.2}
+.res table{margin:12px auto;border-collapse:collapse;font-size:.9rem;min-width:280px}
+.res td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left}
+.res td:last-child{text-align:right;font-weight:600}
+.res .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+/* CHEAT */
+.modal{position:fixed;inset:0;background:rgba(28,28,36,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.sheet{background:var(--card);border-radius:20px;max-width:820px;width:100%;max-height:88vh;overflow:auto;padding:18px 22px}
+.sheet h2{font-size:1.2rem;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sheet h3{font-size:.95rem;font-weight:600;color:var(--blue);margin:10px 0 4px}
+.sheet p,.sheet li{font-size:.9rem;color:#34323c}
+.sheet ul{padding-left:18px}
+.sheet table{width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0}
+.sheet th{background:var(--blue-soft);color:var(--blue);text-align:left;padding:5px 8px;font-weight:600}
+.sheet td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ex{background:var(--paper);border-radius:8px;padding:6px 10px;margin:5px 0;font-size:.88rem}
+@media(max-width:640px){body{font-size:16px}.opts{grid-template-columns:1fr}.card{padding:14px}h1{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubbles"></div>
+<main class="wrap">
+  <header class="top">
+    <div><h1>Nominalstil<span class="arrow">⇄</span>Verbalstil</h1><p>Werkstatt C1 · nominalisieren und verbalisieren</p></div>
+    <button class="btn" onclick="openCheat()">📘 Spickzettel</button>
+  </header>
+
+  <section id="home">
+    <div class="intro">
+      Der <b>Nominalstil</b> verdichtet Information: Er prägt Fachtexte, Nachrichten, Behördenschreiben und Prüfungsaufgaben. Der <b>Verbalstil</b> macht dieselbe Information lebendig und leicht verständlich. Auf C1-Niveau wechselst du sicher zwischen beiden – in beide Richtungen.
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="group-title n">① Nominalisieren · Verbalstil → Nominalstil</div>
+    <div class="grid" id="gridN"></div>
+    <div class="group-title v">② Verbalisieren · Nominalstil → Verbalstil</div>
+    <div class="grid" id="gridV"></div>
+    <div class="group-title" style="color:var(--gold)">③ Prüfungsmix</div>
+    <div class="grid" id="gridM"></div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="bar">
+      <button class="btn" onclick="goHome()">← Stationen</button>
+      <div class="title" id="pTitle"></div>
+      <div class="seg" id="seg"><button data-m="fast">⚡ sofort weiter</button><button data-m="read">📖 erst Erklärung</button></div>
+      <div class="stats" id="pStats"></div>
+    </div>
+    <div class="prog"><div id="pBar"></div></div>
+    <div class="card" id="card"></div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="res" id="resBox"></div>
+  </section>
+</main>
+
+<div class="modal" id="cheat" onclick="if(event.target===this)closeCheat()">
+  <div class="sheet">
+    <h2>📘 Spickzettel <button class="btn" onclick="closeCheat()">✕</button></h2>
+    <div class="tabs" id="cheatTabs"></div>
+    <div id="cheatBody"></div>
+  </div>
+</div>
+
+<script>
+/* ================= STATIONEN & THEMEN ================= */
+const ST={
+ N1:{n:'Verb → Nomen',d:'N',q:'Setze das passende Nomen ein.',x:'Anstieg, Verzicht, Ausgaben – das richtige Nomen zum Verb'},
+ N2:{n:'Adjektiv → Nomen',d:'N',q:'Setze das passende Nomen ein.',x:'-heit, -keit, -ität, -enz, -ut: Eigenschaften als Nomen'},
+ N3:{n:'Ergänzungen & Attribute',d:'N',q:'Wie wird die Ergänzung im Nominalstil angeschlossen?',x:'Subjekt, Objekt, Adverb und Präposition richtig anschließen'},
+ N4:{n:'Nebensatz → Präposition',d:'N',q:'Ersetze den Nebensatz durch eine Präpositionalgruppe.',x:'weil → wegen, obwohl → trotz, je … desto → mit zunehmendem …'},
+ N5:{n:'Modalverben, dass & ob',d:'N',q:'Drücke die Aussage nominal aus.',x:'können → Fähigkeit, müssen → Pflicht, -bar, dass- und ob-Sätze'},
+ N6:{n:'Funktionsverbgefüge',d:'N',q:'Welches Funktionsverb passt?',x:'Kritik üben, in Kraft treten, Maßnahmen ergreifen'},
+ N7:{n:'Ganze Sätze nominalisieren',d:'N',q:'Welche nominale Umformung ist korrekt?',x:'Alles zusammen: Präposition, Kasus, Endung, Bedeutung'},
+ V1:{n:'Präposition → Nebensatz',d:'V',q:'Löse die Präpositionalgruppe in einen Nebensatz auf.',x:'bei → wenn/als, trotz → obwohl, mangels → weil … nicht'},
+ V2:{n:'Ganze Sätze verbalisieren',d:'V',q:'Welche verbale Umformung ist korrekt?',x:'Passiv, Funktionsverbgefüge auflösen, -bar, je … desto'},
+ V3:{n:'Partizip → Relativsatz',d:'V',q:'Forme das Partizipialattribut in einen Relativsatz um.',x:'Partizip I, Partizip II und zu + Partizip I auflösen'}
+};
+const TH={med:'Medizin & Gesundheit',sport:'Sport',psy:'Psychologie',tech:'Technik & Daten',ges:'Gesellschaft & Wirtschaft'};
+
+/* F = Lückentext (Eingabe), M = Auswahl (erste Option ist richtig, wird gemischt) */
+const EX=[];
+function F(s,t,o,g,a,e,h){EX.push({s,t,o,g,a,e,h})}
+function M(s,t,o,g,c,e,h){EX.push({s,t,o,g,c,e,h})}
+
+/* ---------- N1 Verb → Nomen ---------- */
+F('N1','med','Die Zahl der Grippefälle <b>ist</b> im Jänner deutlich <b>gestiegen</b>.','Im Jänner kam es zu einem deutlichen ___ der Grippefälle.',['Anstieg'],'steigen → <b>der Anstieg</b>. „Die Steigung“ meint die Neigung einer Straße.','Kein -ung: ein maskulines Nomen mit der Vorsilbe An-.');
+M('N1','ges','Die Arbeitslosigkeit <b>geht</b> seit Monaten <b>zurück</b>.','Seit Monaten verzeichnet man einen ___ der Arbeitslosigkeit.',['Rückgang','Rückgriff','Rücktritt','Rückstand'],'zurückgehen → <b>der Rückgang</b>. Rücktritt gehört zu „zurücktreten“, Rückgriff zu „zurückgreifen“.','Welches Nomen stammt von „gehen“?');
+F('N1','sport','Die Läuferin <b>verzichtet</b> auf den Start beim Marathon.','Ihr ___ auf den Start beim Marathon überraschte alle.',['Verzicht'],'verzichten auf → <b>der Verzicht auf</b>. Die Präposition bleibt erhalten.','Maskulin, ohne Suffix.');
+M('N1','tech','Die Firma <b>hat</b> das neue Betriebssystem <b>eingeführt</b>.','Die ___ des neuen Betriebssystems verlief reibungslos.',['Einführung','Einfuhr','Ausführung','Vorführung'],'einführen (etwas Neues beginnen) → <b>die Einführung</b>. „Die Einfuhr“ ist der Import von Waren.','Etwas Neues wird in Gebrauch genommen.');
+F('N1','psy','Viele Menschen <b>fürchten</b>, ihren Arbeitsplatz zu verlieren.','Die ___ vor dem Verlust des Arbeitsplatzes ist weit verbreitet.',['Furcht','Angst'],'fürchten → <b>die Furcht vor</b> + Dativ (Synonym: die Angst vor).','Feminin, einsilbig.');
+M('N1','ges','Der Gemeinderat <b>hat beschlossen</b>, die Gebühren zu senken.','Der ___ des Gemeinderats, die Gebühren zu senken, stieß auf Kritik.',['Beschluss','Abschluss','Ausschluss','Verschluss'],'beschließen → <b>der Beschluss</b>: die formelle Entscheidung eines Gremiums.','Gleiche Vorsilbe wie im Verb.');
+F('N1','med','Der Patient <b>nimmt</b> an einer klinischen Studie <b>teil</b>.','Die ___ an der klinischen Studie ist freiwillig.',['Teilnahme'],'teilnehmen an → <b>die Teilnahme an</b>. Verben mit „nehmen“ bilden oft -nahme (aufnehmen → Aufnahme).','nehmen → -nahme');
+M('N1','tech','Der Server <b>fiel</b> am Wochenende zweimal <b>aus</b>.','Nach dem zweiten ___ des Servers wurde ein Techniker gerufen.',['Ausfall','Einfall','Abfall','Zufall'],'ausfallen → <b>der Ausfall</b>. Einfall = Idee, Abfall = Müll.','Die Vorsilbe bleibt gleich.');
+F('N1','sport','Die Mannschaft <b>verlor</b> zum dritten Mal in Folge.','Nach der dritten ___ in Folge wurde der Trainer entlassen.',['Niederlage','Pleite'],'ein Spiel verlieren → <b>die Niederlage</b>. „Der Verlust“ heißt: Man hat etwas nicht mehr.','Das Gegenteil von „Sieg“.');
+F('N1','ges','Die Bevölkerung der Stadt <b>wächst</b> rasant.','Das rasante ___ der Stadtbevölkerung stellt die Planung vor Probleme.',['Wachstum','Wachsen'],'wachsen → <b>das Wachstum</b> (Suffix -tum, neutral).','Suffix -tum');
+F('N1','psy','Er <b>erinnert sich</b> nur vage an den Unfall.','Seine ___ an den Unfall ist nur vage.',['Erinnerung'],'sich erinnern an → <b>die Erinnerung an</b>.','Suffix -ung');
+M('N1','med','Die Ärztin <b>empfiehlt</b> eine Kur.','Die ___ der Ärztin lautet: eine Kur.',['Empfehlung','Empfindung','Empfängnis','Empörung'],'empfehlen → <b>die Empfehlung</b>.','Gleicher Stamm wie im Verb.');
+F('N1','tech','Die Daten <b>werden</b> täglich <b>gesichert</b>.','Die tägliche ___ der Daten ist Pflicht.',['Sicherung','Datensicherung'],'sichern → <b>die Sicherung</b>.','Suffix -ung');
+M('N1','ges','Die Firma <b>hat</b> 200 Beschäftigten <b>gekündigt</b>.','Die ___ von 200 Beschäftigten sorgte für Unmut.',['Kündigung','Verkündung','Ankündigung','Bekundung'],'kündigen → <b>die Kündigung</b>. Ankündigung = etwas im Voraus mitteilen.','Ohne Vorsilbe.');
+F('N1','sport','Die Spielerin <b>trat</b> nach der Saison <b>zurück</b>.','Ihr ___ nach der Saison kam für die Fans überraschend.',['Rücktritt'],'zurücktreten → <b>der Rücktritt</b>.','Rück- + Nomen zu „treten“');
+M('N1','psy','Kinder <b>ahmen</b> das Verhalten ihrer Eltern <b>nach</b>.','Lernen durch ___ ist ein zentrales Thema der Entwicklungspsychologie.',['Nachahmung','Nachwirkung','Nachfrage','Nachsicht'],'nachahmen → <b>die Nachahmung</b>.','Gleicher Stamm wie im Verb.');
+F('N1','med','Die Wunde <b>heilt</b> nur langsam.','Die ___ der Wunde verläuft nur langsam.',['Heilung','Wundheilung'],'heilen → <b>die Heilung</b>.','Suffix -ung');
+M('N1','ges','Viele Länder <b>beteiligen sich</b> an dem Abkommen.','Die ___ vieler Länder an dem Abkommen gilt als Erfolg.',['Beteiligung','Bestätigung','Begleitung','Bewältigung'],'sich beteiligen an → <b>die Beteiligung an</b>.','Teil-nehmen …');
+M('N1','tech','Der Konzern <b>hat</b> das Start-up <b>übernommen</b>.','Die ___ des Start-ups kostete Millionen.',['Übernahme','Abnahme','Annahme','Aufnahme'],'übernehmen → <b>die Übernahme</b>.','nehmen → -nahme; achte auf die Vorsilbe.');
+F('N1','sport','Der Verein <b>hat</b> den Vertrag mit dem Stürmer <b>verlängert</b>.','Die ___ des Vertrags ist offiziell.',['Verlängerung','Vertragsverlängerung'],'verlängern → <b>die Verlängerung</b>.','Suffix -ung');
+F('N1','psy','Die Probanden <b>reagierten</b> unterschiedlich auf den Reiz.','Die ___ der Probanden auf den Reiz fiel unterschiedlich aus.',['Reaktion'],'reagieren → <b>die Reaktion</b>: Verben auf -ieren bilden oft -tion/-ion.','-ieren → -tion');
+M('N1','ges','Die Gemeinde <b>gibt</b> mehr Geld für Bildung <b>aus</b>.','Die ___ der Gemeinde für Bildung steigen.',['Ausgaben','Aufgaben','Abgaben','Angaben'],'Geld ausgeben → <b>die Ausgaben</b>. Abgaben = Steuern und Gebühren, Angaben = Informationen.','Gleiche Vorsilbe wie im Verb.');
+M('N1','med','Der Patient <b>willigte</b> in die Operation <b>ein</b>.','Ohne die ___ des Patienten darf nicht operiert werden.',['Einwilligung','Einweisung','Einwirkung','Einweihung'],'einwilligen in → <b>die Einwilligung in</b>. Einweisung = Aufnahme ins Krankenhaus.','Steckt „Wille“ darin?');
+F('N1','tech','Das Programm <b>stürzt</b> ständig <b>ab</b>.','Die ständigen ___ des Programms ärgern die Nutzer.',['Abstürze'],'abstürzen → <b>der Absturz</b>, Plural <b>die Abstürze</b>.','Plural! Mit Umlaut.');
+F('N1','ges','Die Mieten <b>haben</b> sich in zehn Jahren <b>verdoppelt</b>.','In zehn Jahren kam es zu einer ___ der Mieten.',['Verdopplung','Verdoppelung'],'verdoppeln → <b>die Verdopplung</b> (auch: Verdoppelung).','Suffix -ung');
+
+/* ---------- N2 Adjektiv → Nomen ---------- */
+F('N2','med','Das neue Medikament ist gut <b>verträglich</b>.','Die gute ___ des neuen Medikaments wurde bestätigt.',['Verträglichkeit'],'-lich → <b>-keit</b>: verträglich → die Verträglichkeit.','-lich → -keit');
+F('N2','tech','Das System ist äußerst <b>zuverlässig</b>.','Die hohe ___ des Systems überzeugt die Kunden.',['Zuverlässigkeit','Verlässlichkeit'],'-ig → <b>-keit</b>: zuverlässig → die Zuverlässigkeit.','-ig → -keit');
+F('N2','psy','Der Junge ist sehr <b>schüchtern</b>.','Seine ___ macht es ihm schwer, Kontakte zu knüpfen.',['Schüchternheit'],'Adjektive auf -ern bilden <b>-heit</b>: schüchtern → die Schüchternheit.','-heit');
+F('N2','ges','Die Mieten sind extrem <b>hoch</b>.','Die extreme ___ der Mieten belastet viele Familien.',['Höhe'],'hoch → <b>die Höhe</b> (Umlaut + -e). Ebenso: lang → Länge, warm → Wärme, groß → Größe.','Umlaut + -e');
+F('N2','sport','Der Sprinter ist unglaublich <b>schnell</b>.','Seine unglaubliche ___ macht ihn zum Favoriten.',['Schnelligkeit','Geschwindigkeit'],'schnell → <b>die Schnelligkeit</b> (-igkeit).','-igkeit');
+F('N2','med','Die Bakterien sind gegen Penicillin <b>resistent</b>.','Die ___ der Bakterien gegen Penicillin bereitet Sorgen.',['Resistenz'],'-ent → <b>-enz</b>: resistent → Resistenz, kompetent → Kompetenz.','-ent → -enz');
+F('N2','ges','Die Vergabe der Aufträge muss <b>transparent</b> sein.','Bei der Vergabe der Aufträge kommt es auf ___ an.',['Transparenz'],'-ent → <b>-enz</b>: transparent → die Transparenz.','-ent → -enz');
+F('N2','tech','Die Daten müssen jederzeit <b>verfügbar</b> sein.','Die ___ der Daten muss rund um die Uhr gewährleistet sein.',['Verfügbarkeit'],'-bar → <b>-keit</b>: verfügbar → die Verfügbarkeit.','-bar → -keit');
+F('N2','psy','Sie ist emotional sehr <b>stabil</b>.','Ihre emotionale ___ hilft ihr in Krisen.',['Stabilität'],'Fremdwörter: -il/-al → <b>-ität</b> (stabil → Stabilität, normal → Normalität).','-ität');
+M('N2','ges','Viele Familien sind <b>arm</b>.','Die ___ vieler Familien ist ein drängendes Problem.',['Armut','Ärmlichkeit','Armseligkeit','Armutsquote'],'arm → <b>die Armut</b> (seltenes Suffix -ut). „Ärmlichkeit“ beschreibt ein dürftiges Aussehen.','Seltenes Suffix: -ut');
+F('N2','sport','Die Athletin ist enorm <b>ausdauernd</b>.','Ihre ___ ist legendär.',['Ausdauer'],'ausdauernd → <b>die Ausdauer</b>: Das Partizip-Adjektiv geht auf das Nomen zurück.','Das Nomen steckt schon im Adjektiv.');
+F('N2','med','Der Eingriff ist nur minimal <b>invasiv</b>.','Die geringe ___ des Eingriffs verkürzt die Erholungszeit.',['Invasivität'],'-iv → <b>-ität</b>: invasiv → Invasivität, aggressiv → Aggressivität.','-iv → -ität');
+F('N2','psy','Er ist sehr <b>eifersüchtig</b>.','Seine ___ belastet die Beziehung.',['Eifersucht'],'-süchtig → <b>-sucht</b>: eifersüchtig → die Eifersucht.','-süchtig → ?');
+F('N2','ges','Die Bürger sind mit der Politik <b>unzufrieden</b>.','Die ___ der Bürger mit der Politik wächst.',['Unzufriedenheit'],'unzufrieden → <b>die Unzufriedenheit</b> (-heit).','-heit');
+F('N2','tech','Das Gerät ist mit älteren Modellen <b>kompatibel</b>.','Die ___ mit älteren Modellen ist ein Verkaufsargument.',['Kompatibilität'],'-bel → <b>-bilität</b>: kompatibel → Kompatibilität, flexibel → Flexibilität.','-ität');
+F('N2','med','Die Nebenwirkungen sind <b>harmlos</b>.','Die ___ der Nebenwirkungen beruhigt die Patienten.',['Harmlosigkeit'],'-los → <b>-losigkeit</b>: harmlos → Harmlosigkeit.','-los → -igkeit');
+F('N2','ges','Viele Jugendliche sind <b>arbeitslos</b>.','Die ___ unter Jugendlichen ist gestiegen.',['Arbeitslosigkeit','Jugendarbeitslosigkeit'],'arbeitslos → <b>die Arbeitslosigkeit</b>.','-los → -igkeit');
+F('N2','sport','Der Torwart war die ganze Zeit <b>aufmerksam</b>.','Dank seiner ___ verhinderte er ein Gegentor.',['Aufmerksamkeit'],'-sam → <b>-keit</b>: aufmerksam → die Aufmerksamkeit.','-sam → -keit');
+F('N2','tech','Die Datenverarbeitung muss <b>rechtmäßig</b> sein.','Die ___ der Datenverarbeitung muss nachgewiesen werden.',['Rechtmäßigkeit'],'-ig → <b>-keit</b>: rechtmäßig → die Rechtmäßigkeit.','-ig → -keit');
+
+/* ---------- N3 Ergänzungen & Attribute ---------- */
+M('N3','sport','<b>Die Fans</b> protestierten gegen die Ticketpreise.','Der Protest ___ gegen die Ticketpreise war unüberhörbar.',['der Fans','den Fans','die Fans','des Fans'],'Subjekt → <b>Genitivattribut</b>: die Fans protestieren → der Protest der Fans (Plural).','Welcher Kasus steht nach einem Nomen?');
+M('N3','med','Man <b>impft</b> die Kinder gegen Masern.','Die Impfung ___ gegen Masern wird dringend empfohlen.',['der Kinder','den Kindern','durch die Kinder','mit den Kindern'],'Akkusativobjekt → <b>Genitivattribut</b>. „durch“ würde die Kinder zu den Handelnden machen.','Wer wird geimpft?');
+M('N3','tech','<b>Das Unternehmen</b> analysiert <b>die Nutzerdaten</b>.','Die Analyse der Nutzerdaten ___ dauert Wochen.',['durch das Unternehmen','des Unternehmens','dem Unternehmen','für das Unternehmen'],'Ist der Genitiv schon besetzt (Objekt), steht das Subjekt mit <b>durch + Akkusativ</b>. „des Unternehmens“ hieße: Die Daten gehören dem Unternehmen.','Zwei Genitive hintereinander sind missverständlich.');
+M('N3','ges','Die Region <b>hängt</b> stark vom Tourismus <b>ab</b>.','Die starke Abhängigkeit der Region ___ Tourismus ist riskant.',['vom','am','zum','beim'],'abhängen von → <b>die Abhängigkeit von</b>: Die Präposition bleibt.','Welche Präposition hat das Verb?');
+M('N3','psy','Viele <b>zweifeln an</b> der Wirksamkeit der Methode.','Die Zweifel ___ der Wirksamkeit der Methode wachsen.',['an','über','gegen','um'],'zweifeln an → <b>der Zweifel an</b> + Dativ.','Die Präposition des Verbs bleibt.');
+M('N3','ges','Die Mieter <b>beschwerten sich über</b> den Lärm.','Die Beschwerde der Mieter ___ den Lärm blieb unbeantwortet.',['über','auf','um','an'],'sich beschweren über → <b>die Beschwerde über</b> + Akkusativ.','Die Präposition des Verbs bleibt.');
+M('N3','sport','Die Spielerin <b>reagierte blitzschnell</b>.','Die ___ der Spielerin verhinderte ein Gegentor.',['blitzschnelle Reaktion','blitzschnellen Reaktion','blitzschnell Reaktion','blitzschnelles Reagieren'],'Adverb → <b>Adjektiv</b> mit Endung: blitzschnell reagieren → die blitzschnelle Reaktion.','Aus dem Adverb wird ein dekliniertes Adjektiv.');
+M('N3','med','Der Zustand des Patienten <b>verschlechterte sich plötzlich</b>.','Die ___ des Zustands machte eine Operation nötig.',['plötzliche Verschlechterung','plötzlichen Verschlechterung','plötzlich Verschlechterung','plötzliches Verschlechtern'],'Adverb → Adjektiv: <b>die plötzliche Verschlechterung</b> (Nominativ, schwache Endung -e).','Nominativ feminin nach „die“.');
+M('N3','tech','Der Nutzer <b>hat</b> der Datenverarbeitung <b>zugestimmt</b>.','Die Zustimmung des Nutzers ___ Datenverarbeitung liegt vor.',['zur','der','an die','über die'],'zustimmen + Dativ → <b>die Zustimmung zu</b>.','Das Dativobjekt wird zu einer Präposition.');
+M('N3','ges','Die Regierung <b>verzichtet auf</b> neue Steuern.','Der Verzicht der Regierung ___ neue Steuern wird begrüßt.',['auf','an','von','für'],'verzichten auf → <b>der Verzicht auf</b>.','Die Präposition des Verbs bleibt.');
+M('N3','psy','Das Kind <b>hat Angst vor</b> Hunden.','Die Angst des Kindes ___ Hunden ist groß.',['vor','von','für','gegen'],'Angst haben vor → <b>die Angst vor</b> + Dativ.','Die Präposition bleibt.');
+M('N3','sport','<b>Er</b> verlängerte seinen Vertrag.','___ Vertragsverlängerung wurde gefeiert.',['Seine','Ihre','Sein','Seiner'],'Pronomen → <b>Possessivartikel</b>: er → sein-; Endung nach dem Nomen (die Verlängerung → seine).','Das Genus richtet sich nach „Verlängerung“.');
+M('N3','tech','<b>Wir</b> haben die Software getestet.','___ Test der Software verlief positiv.',['Unser','Unsere','Unserer','Unseren'],'wir → <b>unser</b>; der Test (maskulin, Nominativ) → unser Test.','der Test – Nominativ maskulin');
+M('N3','med','<b>Die Ärztin</b> untersuchte <b>den Patienten</b> gründlich.','Die gründliche Untersuchung ___ durch die Ärztin dauerte eine Stunde.',['des Patienten','den Patienten','dem Patienten','der Patient'],'Objekt → Genitiv; n-Deklination: <b>des Patienten</b>.','Genitiv der n-Deklination');
+M('N3','sport','Der Trainer <b>analysiert</b> die Spiele <b>genau</b>.','Durch ___ der Spiele erkennt der Trainer Schwächen.',['genaue Analyse','genauer Analyse','genauen Analyse','genau Analyse'],'durch + Akkusativ, Adjektiv ohne Artikel: <b>durch genaue Analyse</b>.','durch + Akkusativ, kein Artikel');
+M('N3','psy','Die Teilnehmer <b>freuten sich über</b> die Ergebnisse.','Die Freude der Teilnehmer ___ die Ergebnisse war groß.',['über','auf','an','für'],'sich freuen über → <b>die Freude über</b>. (sich freuen auf → die Vorfreude auf)','Freude über Vergangenes, Vorfreude auf Kommendes.');
+
+/* ---------- N4 Nebensatz → Präposition ---------- */
+F('N4','med','<b>Weil</b> die Schmerzen stark waren, wurde der Patient stationär aufgenommen.','___ der starken Schmerzen wurde der Patient stationär aufgenommen.',['Wegen','Aufgrund','Auf Grund','Infolge'],'weil/da → <b>wegen / aufgrund + Genitiv</b>.','kausal + Genitiv');
+F('N4','sport','<b>Obwohl</b> es stark regnete, fand das Spiel statt.','___ des starken Regens fand das Spiel statt.',['Trotz','Ungeachtet'],'obwohl → <b>trotz + Genitiv</b>.','konzessiv + Genitiv');
+F('N4','ges','<b>Bevor</b> die Wahl stattfindet, debattieren die Kandidaten im Fernsehen.','___ der Wahl debattieren die Kandidaten im Fernsehen.',['Vor'],'bevor → <b>vor + Dativ</b>.','temporal: vorher');
+F('N4','tech','<b>Nachdem</b> das Update installiert worden war, startete das System neu.','___ der Installation des Updates startete das System neu.',['Nach'],'nachdem → <b>nach + Dativ</b>.','temporal: danach');
+F('N4','psy','<b>Während</b> die Probanden schliefen, wurde ihre Hirnaktivität gemessen.','___ des Schlafs der Probanden wurde ihre Hirnaktivität gemessen.',['Während'],'während (Konjunktion) → <b>während + Genitiv</b> (Präposition).','Das Wort bleibt gleich!');
+F('N4','ges','<b>Seitdem</b> das Gesetz in Kraft getreten ist, sinken die Unfallzahlen.','___ dem Inkrafttreten des Gesetzes sinken die Unfallzahlen.',['Seit'],'seitdem/seit → <b>seit + Dativ</b>.','temporal + Dativ');
+F('N4','med','<b>Wenn</b> die Beschwerden anhalten, sollten Sie einen Arzt aufsuchen.','___ anhaltenden Beschwerden sollten Sie einen Arzt aufsuchen.',['Bei'],'wenn (Bedingung) → <b>bei + Dativ</b>.','konditional + Dativ');
+M('N4','sport','Die Athletin trainiert in der Höhe, <b>um</b> ihre Ausdauer <b>zu</b> verbessern.','Die Athletin trainiert in der Höhe ___.',['zur Verbesserung ihrer Ausdauer','zur Verbesserung ihre Ausdauer','zum Verbesserung ihrer Ausdauer','zur Verbesserung ihrer Ausdauers'],'um … zu / damit → <b>zu + Dativ</b> (die Verbesserung → zur); Objekt → Genitiv (ihrer Ausdauer).','zu + der = zur; Genitiv feminin: ihrer');
+F('N4','tech','Der Fehler wurde behoben, <b>indem</b> man den Code überarbeitete.','Der Fehler wurde ___ die Überarbeitung des Codes behoben.',['durch'],'indem → <b>durch + Akkusativ</b>.','modal: das Mittel');
+F('N4','ges','Er reiste ab, <b>ohne dass</b> er sich verabschiedete.','Er reiste ___ Abschied ab.',['ohne'],'ohne dass / ohne … zu → <b>ohne + Akkusativ</b>.','Die Präposition steckt im Konnektor.');
+M('N4','psy','<b>Je</b> älter Menschen werden, <b>desto</b> schlechter schlafen sie oft.','___ schlafen Menschen oft schlechter.',['Mit zunehmendem Alter','Mit zunehmenden Alter','Nach zunehmendem Alter','Für zunehmendes Alter'],'je … desto → <b>mit zunehmendem / steigendem … + Dativ</b>.','mit + Dativ, neutral: -em');
+M('N4','ges','<b>Wie</b> die Studie zeigt, ist die Kinderarmut gestiegen.','___ ist die Kinderarmut gestiegen.',['Laut der Studie','Wie der Studie','Gemäß die Studie','Nach die Studie'],'wie (Quelle) → <b>laut / gemäß / nach + Dativ</b> (auch: der Studie zufolge).','Quellenangabe + Dativ');
+F('N4','med','<b>Falls</b> Nebenwirkungen auftreten, ist die Einnahme sofort zu beenden.','___ Auftreten von Nebenwirkungen ist die Einnahme sofort zu beenden.',['Bei','Beim'],'falls/wenn → <b>bei + Dativ</b>; formell auch: im Fall(e) + Genitiv.','konditional + Dativ');
+F('N4','sport','<b>Als</b> die Siegerin ins Ziel lief, jubelte das Publikum.','___ Zieleinlauf der Siegerin jubelte das Publikum.',['Beim','Bei dem'],'als (gleichzeitig, einmalig) → <b>bei + Dativ</b>: bei dem → beim.','bei + dem = ?');
+M('N4','tech','<b>Statt</b> die alten Geräte <b>zu</b> reparieren, kaufen viele Menschen neue.','___ kaufen viele Menschen neue.',['Statt einer Reparatur der alten Geräte','Statt eine Reparatur der alten Geräte','Statt einer Reparatur die alten Geräte','Statt einer Reparatur den alten Geräten'],'statt … zu / statt dass → <b>statt + Genitiv</b>.','statt + Genitiv, Objekt ebenfalls Genitiv');
+F('N4','ges','Die Preise stiegen, <b>bis</b> die Notenbank eingriff.','Die Preise stiegen ___ zum Eingreifen der Notenbank.',['bis'],'bis (Konjunktion) → <b>bis zu + Dativ</b>.','Das Wort bleibt, „zu“ kommt dazu.');
+M('N4','psy','<b>Da</b> die Patientin gut mitarbeitete, verlief die Therapie erfolgreich.','___ verlief die Therapie erfolgreich.',['Dank der guten Mitarbeit der Patientin','Dank die gute Mitarbeit der Patientin','Dank der gute Mitarbeit der Patientin','Dank der guten Mitarbeit die Patientin'],'positiver Grund → <b>dank + Genitiv</b> (auch Dativ möglich).','dank + Genitiv, Adjektivendung -en');
+M('N4','med','Die Schutzmaßnahmen wurden verschärft, <b>damit</b> sich das Virus nicht weiter ausbreitet.','Die Schutzmaßnahmen wurden ___ verschärft.',['zur Eindämmung der Ausbreitung','trotz der Eindämmung der Ausbreitung','zur Eindämmung die Ausbreitung','zum Eindämmung der Ausbreitung'],'damit … nicht → <b>zur Eindämmung / Verhinderung + Genitiv</b>: Die Verneinung steckt im Nomen.','final: zu + Dativ; die Eindämmung → zur');
+F('N4','tech','Das Gerät funktioniert nur, <b>wenn</b> eine Internetverbindung <b>besteht</b>.','Das Gerät funktioniert nur ___ bestehender Internetverbindung.',['bei'],'wenn → <b>bei + Dativ</b>; Adjektiv ohne Artikel: bestehender.','konditional + Dativ');
+
+/* ---------- N5 Modalverben, dass & ob ---------- */
+M('N5','med','Der Patient <b>kann</b> wieder ohne Hilfe gehen.','Der Patient hat ___ zurückgewonnen, ohne Hilfe zu gehen.',['die Fähigkeit','die Bereitschaft','die Erlaubnis','die Notwendigkeit'],'können (körperlich/geistig) → <b>die Fähigkeit</b>; können (äußere Umstände) → die Möglichkeit.','Es geht um eine körperliche Kompetenz.');
+M('N5','tech','Man <b>kann</b> die App auch offline nutzen.','Es besteht ___, die App auch offline zu nutzen.',['die Möglichkeit','die Fähigkeit','die Pflicht','der Wunsch'],'können (äußere Umstände) → <b>die Möglichkeit</b>.','Die Technik erlaubt es.');
+M('N5','ges','Alle Bürger <b>müssen</b> ihre Steuern pünktlich zahlen.','Alle Bürger sind ___, ihre Steuern pünktlich zu zahlen.',['verpflichtet','berechtigt','befähigt','bereit'],'müssen (Regel) → <b>verpflichtet sein</b> / die Pflicht haben.','Eine Regel, kein Recht.');
+F('N5','med','In Krankenhäusern <b>darf</b> man <b>nicht</b> rauchen.','In Krankenhäusern gilt ein ___.',['Rauchverbot'],'nicht dürfen → <b>das Verbot</b>: hier als Kompositum das Rauchverbot.','Kompositum mit -verbot');
+M('N5','sport','Die Spielerin <b>will</b> unbedingt an Olympia teilnehmen.','Ihr ___ zur Olympiateilnahme ist ungebrochen.',['Wille','Wunsch','Verlangen','Bedürfnis'],'wollen → <b>der Wille zu</b>. Wunsch, Verlangen und Bedürfnis verlangen „nach“.','Achte auf die Präposition „zur“.');
+M('N5','psy','Die Therapeutin <b>soll</b> die Klientin über alle Risiken aufklären.','Die Therapeutin hat ___, die Klientin über alle Risiken aufzuklären.',['die Pflicht','das Recht','die Fähigkeit','den Wunsch'],'sollen (Auftrag, Norm) → <b>die Pflicht</b> / die Aufgabe.','Eine berufliche Norm.');
+F('N5','tech','Nur Administratoren <b>dürfen</b> Daten löschen.','Nur Administratoren haben die ___ zum Löschen von Daten.',['Berechtigung','Befugnis','Erlaubnis'],'dürfen → <b>die Berechtigung</b> / Befugnis / Erlaubnis.','dürfen = berechtigt sein');
+M('N5','ges','Das Unternehmen <b>will</b> 300 neue Stellen schaffen.','Das Unternehmen kündigte ___ an, 300 neue Stellen zu schaffen.',['seine Absicht','seine Pflicht','seine Fähigkeit','seine Erlaubnis'],'wollen (Plan) → <b>die Absicht</b>.','Ein Plan für die Zukunft.');
+F('N5','tech','Banken <b>müssen</b> verdächtige Überweisungen melden.','Für verdächtige Überweisungen besteht eine ___.',['Meldepflicht'],'müssen + Verb → <b>Kompositum mit -pflicht</b>: melden müssen → die Meldepflicht.','Verbstamm + -pflicht');
+M('N5','med','Die Studie belegt, <b>dass</b> das Medikament wirkt.','Die Studie belegt ___.',['die Wirksamkeit des Medikaments','die Wirksamkeit dem Medikament','die Wirksamkeit das Medikament','der Wirksamkeit des Medikaments'],'dass-Satz → <b>Akkusativobjekt</b>; Subjekt des dass-Satzes → Genitiv.','Was belegt die Studie? (Akkusativ)');
+M('N5','ges','Niemand weiß, <b>ob</b> das Projekt finanziert wird.','Die Frage ___ ist noch offen.',['nach der Finanzierung des Projekts','an der Finanzierung des Projekts','auf die Finanzierung des Projekts','für die Finanzierung des Projekts'],'ob-Satz → <b>die Frage nach + Dativ</b>.','fragen nach …');
+F('N5','tech','Bitte bestätigen Sie, <b>dass</b> Sie <b>teilnehmen</b>.','Bitte bestätigen Sie Ihre ___.',['Teilnahme'],'dass-Satz → Nomen als Objekt: <b>Ihre Teilnahme</b>.','teilnehmen → ?');
+M('N5','psy','Die Forscher fragen, <b>wie</b> Erinnerungen entstehen.','Die Forscher fragen nach ___.',['der Entstehung von Erinnerungen','die Entstehung von Erinnerungen','der Entstehung den Erinnerungen','der Entstehen von Erinnerungen'],'w-Satz → <b>nach + Dativ</b>; ohne Artikel im Plural: von Erinnerungen.','nach + Dativ');
+F('N5','sport','Der Verein gab bekannt, <b>dass</b> der Trainer <b>zurücktritt</b>.','Der Verein gab den ___ des Trainers bekannt.',['Rücktritt'],'dass-Satz → Nomen: <b>der Rücktritt des Trainers</b>.','zurücktreten → ?');
+F('N5','ges','Man <b>muss</b> das Pensionssystem dringend reformieren.','Es besteht die dringende ___ einer Pensionsreform.',['Notwendigkeit'],'müssen (sachlich) → <b>die Notwendigkeit</b>.','müssen = notwendig sein');
+F('N5','med','Die Ärzte <b>können</b> die Ursache nicht feststellen.','Die Ursache ist nicht ___.',['feststellbar'],'können + Passiv → <b>Adjektiv auf -bar</b>: Man kann sie nicht feststellen → nicht feststellbar.','Verbstamm + -bar');
+F('N5','tech','Man <b>kann</b> die Akkus nicht austauschen.','Die Akkus sind nicht ___.',['austauschbar'],'können + Passiv → <b>-bar</b>: austauschbar.','Verbstamm + -bar');
+
+/* ---------- N6 Funktionsverbgefüge ---------- */
+M('N6','ges','Die Regierung <b>berücksichtigt</b> die Kritik.','Die Regierung ___ die Kritik in Betracht.',['zieht','nimmt','stellt','bringt'],'berücksichtigen = <b>in Betracht ziehen</b>.','Bild: etwas zu sich heranholen.');
+M('N6','med','Die Ärztin <b>entschied</b> rasch.','Die Ärztin ___ rasch eine Entscheidung.',['traf','machte','gab','nahm'],'entscheiden = <b>eine Entscheidung treffen</b>. „machen“ ist hier ein Anglizismus.','Nicht „machen“!');
+M('N6','tech','Das neue Gesetz <b>gilt</b> ab Jänner.','Das neue Gesetz ___ im Jänner in Kraft.',['tritt','kommt','geht','steht'],'gültig werden = <b>in Kraft treten</b> (außer Kraft treten = ungültig werden).','in Kraft …');
+M('N6','sport','Der Trainer <b>kritisierte</b> die Schiedsrichter.','Der Trainer ___ Kritik an den Schiedsrichtern.',['übte','machte','gab','stellte'],'kritisieren = <b>Kritik üben an</b> + Dativ.','Ein Verb, das auch „trainieren“ bedeuten kann.');
+M('N6','psy','Die Therapeutin <b>geht</b> mit den Gefühlen der Klientin <b>behutsam um</b>.','Die Therapeutin ___ Rücksicht auf die Gefühle der Klientin.',['nimmt','zieht','gibt','hält'],'<b>Rücksicht nehmen auf</b> + Akkusativ.','Rücksicht …');
+M('N6','ges','Die Bürger <b>beantragten</b> eine Volksbefragung.','Die Bürger ___ einen Antrag auf eine Volksbefragung.',['stellten','machten','gaben','legten'],'beantragen = <b>einen Antrag stellen auf</b>.','Ebenso: eine Frage …, eine Forderung …');
+M('N6','tech','Die Firma <b>stellt</b> den Kunden die Software kostenlos <b>bereit</b>.','Die Firma ___ den Kunden die Software kostenlos zur Verfügung.',['stellt','setzt','gibt','legt'],'bereitstellen = <b>zur Verfügung stellen</b>.','zur Verfügung …');
+M('N6','med','Das Medikament <b>wirkt</b> erst nach einigen Stunden.','Das Medikament ___ seine Wirkung erst nach einigen Stunden.',['entfaltet','erhebt','ergreift','erstattet'],'wirken = <b>seine Wirkung entfalten</b>.','Bild: sich öffnen wie eine Blüte.');
+M('N6','ges','Die Regierung <b>handelte</b> sofort gegen die Inflation.','Die Regierung ___ sofort Maßnahmen gegen die Inflation.',['ergriff','erhob','entfaltete','erstattete'],'handeln = <b>Maßnahmen ergreifen</b>.','Bild: zupacken.');
+M('N6','sport','Die Athletin <b>hat</b> viel zum Erfolg des Teams <b>beigetragen</b>.','Die Athletin ___ einen wichtigen Beitrag zum Erfolg des Teams.',['leistete','machte','gab','brachte'],'beitragen = <b>einen Beitrag leisten</b>.','Ebenso: Hilfe …, Widerstand …');
+M('N6','psy','Er <b>sprach</b> das Problem in der Sitzung <b>an</b>.','Er ___ das Problem in der Sitzung zur Sprache.',['brachte','stellte','nahm','setzte'],'ansprechen = <b>zur Sprache bringen</b>.','zur Sprache …');
+M('N6','tech','Die Methode <b>wird</b> in vielen Firmen <b>angewendet</b>.','Die Methode ___ in vielen Firmen Anwendung.',['findet','nimmt','bringt','kommt'],'angewendet werden = <b>Anwendung finden</b> (Passiv-Ersatz!).','Das FVG hat passive Bedeutung.');
+M('N6','ges','Die Opposition <b>bezweifelt</b> die Zahlen.','Die Opposition ___ die Zahlen in Frage.',['stellt','zieht','bringt','setzt'],'bezweifeln = <b>in Frage stellen</b> (auch: infrage stellen).','in Frage …');
+M('N6','med','Der Patient <b>nutzt</b> die psychologische Beratung.','Der Patient ___ die psychologische Beratung in Anspruch.',['nimmt','zieht','stellt','bringt'],'nutzen = <b>in Anspruch nehmen</b>.','in Anspruch …');
+M('N6','sport','Der Verein <b>drängte</b> den Spieler, schnell zu unterschreiben.','Der Verein ___ den Spieler unter Druck, schnell zu unterschreiben.',['setzte','stellte','legte','brachte'],'drängen = <b>unter Druck setzen</b>.','unter Druck …');
+M('N6','psy','Die Klientin <b>verabschiedete sich</b> von alten Mustern.','Die Klientin ___ Abschied von alten Mustern.',['nahm','gab','machte','hielt'],'sich verabschieden = <b>Abschied nehmen von</b>.','Abschied …');
+M('N6','tech','Der Hersteller <b>äußerte sich</b> zu der Sicherheitslücke.','Der Hersteller ___ zu der Sicherheitslücke Stellung.',['nahm','gab','setzte','stellte'],'sich äußern = <b>Stellung nehmen zu</b> (auch: Stellung beziehen).','Stellung …');
+M('N6','ges','Die Parteien <b>vereinbarten</b> eine Zusammenarbeit.','Die Parteien ___ eine Vereinbarung über eine Zusammenarbeit.',['trafen','stellten','gaben','nahmen'],'vereinbaren = <b>eine Vereinbarung treffen</b> (wie: eine Entscheidung treffen).','Wie bei „Entscheidung“.');
+
+/* ---------- N7 Ganze Sätze nominalisieren ---------- */
+M('N7','med','Obwohl die Patientin intensiv behandelt wurde, verschlechterte sich ihr Zustand.','',['Trotz intensiver Behandlung verschlechterte sich der Zustand der Patientin.','Trotz intensiven Behandlung verschlechterte sich der Zustand der Patientin.','Wegen intensiver Behandlung verschlechterte sich der Zustand der Patientin.','Trotz intensive Behandlung verschlechterte sich der Zustand der Patientin.'],'obwohl → <b>trotz + Genitiv</b>; ohne Artikel starke Endung: intensiver Behandlung.','Konzessiv, Genitiv feminin ohne Artikel');
+M('N7','sport','Nachdem die Mannschaft knapp verloren hatte, trat der Trainer zurück.','',['Nach der knappen Niederlage der Mannschaft trat der Trainer zurück.','Nach der knappe Niederlage der Mannschaft trat der Trainer zurück.','Nach der knappen Niederlage die Mannschaft trat der Trainer zurück.','Vor der knappen Niederlage der Mannschaft trat der Trainer zurück.'],'nachdem → <b>nach + Dativ</b>; Subjekt → Genitiv (der Mannschaft).','Dativ nach „nach“, Genitivattribut');
+M('N7','tech','Weil die Server überlastet waren, konnten die Kunden nicht bestellen.','',['Aufgrund der Überlastung der Server konnten die Kunden nicht bestellen.','Aufgrund der Überlastung den Servern konnten die Kunden nicht bestellen.','Aufgrund die Überlastung der Server konnten die Kunden nicht bestellen.','Trotz der Überlastung der Server konnten die Kunden nicht bestellen.'],'weil → <b>aufgrund + Genitiv</b>; überlastet sein → die Überlastung.','aufgrund + Genitiv');
+M('N7','psy','Wenn Kinder früh gefördert werden, entwickeln sie sich besser.','',['Bei früher Förderung entwickeln sich Kinder besser.','Bei frühe Förderung entwickeln sich Kinder besser.','Bei frühen Förderung entwickeln sich Kinder besser.','Trotz früher Förderung entwickeln sich Kinder besser.'],'wenn → <b>bei + Dativ</b>; feminin ohne Artikel: früher Förderung.','bei + Dativ, starke Endung');
+M('N7','ges','Um den Klimawandel zu bremsen, müssen die Emissionen sinken.','',['Zur Eindämmung des Klimawandels müssen die Emissionen sinken.','Zur Eindämmung den Klimawandel müssen die Emissionen sinken.','Zum Eindämmung des Klimawandels müssen die Emissionen sinken.','Zur Eindämmung des Klimawandel müssen die Emissionen sinken.'],'um … zu → <b>zur + Nomen</b>; Objekt → Genitiv mit -s: des Klimawandels.','zur + Genitivattribut');
+M('N7','med','Seit das Medikament zugelassen wurde, wird es häufig verschrieben.','',['Seit seiner Zulassung wird das Medikament häufig verschrieben.','Seit seine Zulassung wird das Medikament häufig verschrieben.','Seit ihrer Zulassung wird das Medikament häufig verschrieben.','Bis zu seiner Zulassung wird das Medikament häufig verschrieben.'],'seit → <b>seit + Dativ</b>; das Medikament → <b>sein</b>- (nicht ihr-).','Worauf bezieht sich der Possessivartikel?');
+M('N7','tech','Indem man die Prozesse automatisierte, sparte die Firma viel Zeit.','',['Durch die Automatisierung der Prozesse sparte die Firma viel Zeit.','Durch der Automatisierung der Prozesse sparte die Firma viel Zeit.','Durch die Automatisierung die Prozesse sparte die Firma viel Zeit.','Trotz der Automatisierung der Prozesse sparte die Firma viel Zeit.'],'indem → <b>durch + Akkusativ</b>; Objekt → Genitiv.','durch + Akkusativ');
+M('N7','sport','Als die Läuferin die Ziellinie überquerte, brach sie zusammen.','',['Beim Überqueren der Ziellinie brach die Läuferin zusammen.','Bei dem Überqueren die Ziellinie brach die Läuferin zusammen.','Beim Überquerung der Ziellinie brach die Läuferin zusammen.','Vor dem Überqueren der Ziellinie brach die Läuferin zusammen.'],'als → <b>beim + substantivierter Infinitiv</b> (das Überqueren) + Genitiv.','bei + dem + neutrales Nomen');
+M('N7','ges','Da die Mieten ständig steigen, ziehen viele Familien aufs Land.','',['Infolge ständig steigender Mieten ziehen viele Familien aufs Land.','Infolge ständig steigenden Mieten ziehen viele Familien aufs Land.','Infolge ständig steigende Mieten ziehen viele Familien aufs Land.','Infolge ständiger steigender Mieten ziehen viele Familien aufs Land.'],'da → <b>infolge + Genitiv</b>; „ständig“ bleibt Adverb (ohne Endung), „steigender“ ist Genitiv Plural.','Welches Wort bekommt eine Endung?');
+M('N7','psy','Die Teilnehmer wurden gefilmt, ohne dass sie es wussten.','',['Die Teilnehmer wurden ohne ihr Wissen gefilmt.','Die Teilnehmer wurden ohne ihrem Wissen gefilmt.','Die Teilnehmer wurden ohne ihres Wissens gefilmt.','Die Teilnehmer wurden mit ihrem Wissen gefilmt.'],'ohne dass → <b>ohne + Akkusativ</b>: ohne ihr Wissen.','ohne + Akkusativ');
+M('N7','med','Bevor der Patient operiert wird, muss er nüchtern bleiben.','',['Vor der Operation muss der Patient nüchtern bleiben.','Vor die Operation muss der Patient nüchtern bleiben.','Bevor der Operation muss der Patient nüchtern bleiben.','Nach der Operation muss der Patient nüchtern bleiben.'],'bevor → <b>vor + Dativ</b>. „bevor“ ist nur Konjunktion, keine Präposition.','vor + Dativ');
+M('N7','tech','Obwohl die Software regelmäßig aktualisiert wird, treten Sicherheitslücken auf.','',['Trotz regelmäßiger Aktualisierung der Software treten Sicherheitslücken auf.','Trotz regelmäßiger Aktualisierung die Software treten Sicherheitslücken auf.','Trotz regelmäßigen Aktualisierung der Software treten Sicherheitslücken auf.','Dank regelmäßiger Aktualisierung der Software treten Sicherheitslücken auf.'],'obwohl → <b>trotz + Genitiv</b>; regelmäßig (Adverb) → regelmäßiger (Adjektiv).','trotz + Genitiv, starke Endung');
+M('N7','ges','Weil sich die Parteien nicht einigen konnten, scheiterten die Verhandlungen.','',['Mangels Einigung der Parteien scheiterten die Verhandlungen.','Mangels Einigung den Parteien scheiterten die Verhandlungen.','Trotz Einigung der Parteien scheiterten die Verhandlungen.','Dank Einigung der Parteien scheiterten die Verhandlungen.'],'weil … nicht → <b>mangels + Genitiv</b> (oder: aufgrund fehlender Einigung).','Die Verneinung steckt in der Präposition.');
+M('N7','psy','Während die Probandinnen den Text lasen, wurden ihre Augenbewegungen aufgezeichnet.','',['Während der Lektüre des Textes wurden die Augenbewegungen der Probandinnen aufgezeichnet.','Während die Lektüre des Textes wurden die Augenbewegungen der Probandinnen aufgezeichnet.','Während der Lektüre den Text wurden die Augenbewegungen der Probandinnen aufgezeichnet.','Während der Lektüre des Textes wurden die Augenbewegungen den Probandinnen aufgezeichnet.'],'während → <b>während + Genitiv</b>; Objekt und Besitzer → Genitiv.','Dreimal Genitiv');
+M('N7','sport','Weil der Torwart großartig reagierte, gewann das Team.','',['Dank der großartigen Reaktion des Torwarts gewann das Team.','Dank der großartige Reaktion des Torwarts gewann das Team.','Dank der großartigen Reaktion dem Torwart gewann das Team.','Trotz der großartigen Reaktion des Torwarts gewann das Team.'],'positiver Grund → <b>dank + Genitiv</b>; Adverb → Adjektiv mit Endung -en.','dank + Genitiv');
+M('N7','ges','Je mehr Menschen das Angebot nutzen, desto günstiger wird es.','',['Mit steigender Nutzerzahl wird das Angebot günstiger.','Mit steigenden Nutzerzahl wird das Angebot günstiger.','Durch steigende Nutzerzahl wird das Angebot teurer.','Mit steigender Nutzerzahl wird das Angebot teurer.'],'je … desto → <b>mit steigender / zunehmender … + Dativ</b>.','mit + Dativ feminin ohne Artikel: -er');
+
+/* ---------- V1 Präposition → Nebensatz ---------- */
+F('V1','med','<b>Bei Fieber</b> sollten Sie im Bett bleiben.','___ Sie Fieber haben, sollten Sie im Bett bleiben.',['Wenn','Falls','Sofern'],'bei (Bedingung) → <b>wenn / falls</b>.','Bedingung');
+F('V1','sport','<b>Trotz ihrer Verletzung</b> spielte sie bis zum Schluss.','___ sie verletzt war, spielte sie bis zum Schluss.',['Obwohl','Obgleich','Obschon'],'trotz → <b>obwohl</b>.','Gegengrund');
+F('V1','tech','<b>Vor der Installation</b> sollten Sie alle anderen Programme schließen.','___ Sie die Software installieren, sollten Sie alle anderen Programme schließen.',['Bevor','Ehe'],'vor → <b>bevor / ehe</b>.','zeitlich vorher');
+F('V1','ges','<b>Nach Abschluss</b> der Bauarbeiten wird die Straße wieder geöffnet.','___ die Bauarbeiten abgeschlossen sind, wird die Straße wieder geöffnet.',['Sobald','Nachdem','Wenn'],'nach → <b>nachdem / sobald</b>.','zeitlich danach');
+F('V1','psy','<b>Durch regelmäßige Meditation</b> lässt sich Stress reduzieren.','Stress lässt sich reduzieren, ___ man regelmäßig meditiert.',['indem','wenn'],'durch (Mittel) → <b>indem</b> (oder: dadurch, dass).','Mittel/Methode');
+F('V1','med','<b>Seit der Umstellung</b> seiner Ernährung fühlt er sich fitter.','___ er seine Ernährung umgestellt hat, fühlt er sich fitter.',['Seit','Seitdem'],'seit (Präposition) → <b>seit / seitdem</b> (Konjunktion).','Das Wort bleibt fast gleich.');
+F('V1','sport','<b>Zur Verbesserung</b> seiner Kondition läuft er täglich.','Er läuft täglich, ___ seine Kondition zu verbessern.',['um'],'zur (Zweck) → <b>um … zu</b> (gleiches Subjekt) / damit.','Infinitivsatz mit „zu“');
+F('V1','tech','<b>Ohne Zustimmung</b> der Nutzer dürfen keine Daten weitergegeben werden.','Daten dürfen nicht weitergegeben werden, ___ die Nutzer zugestimmt haben.',['ohne dass'],'ohne + Nomen → <b>ohne dass</b> (bei verschiedenen Subjekten).','Zwei Wörter');
+F('V1','ges','<b>Wegen der hohen Energiepreise</b> sparen viele Haushalte.','Viele Haushalte sparen, ___ die Energiepreise hoch sind.',['weil','da'],'wegen → <b>weil / da</b>.','Grund');
+M('V1','psy','<b>Bei der Begrüßung</b> lächelte sie verlegen.','___ sie uns begrüßte, lächelte sie verlegen.',['Als','Wenn','Wann','Ob'],'einmalig in der Vergangenheit → <b>als</b>; wiederholt oder in der Gegenwart → wenn.','Einmal, in der Vergangenheit.');
+F('V1','med','<b>Im Falle einer Allergie</b> ist das Präparat ungeeignet.','___ eine Allergie besteht, ist das Präparat ungeeignet.',['Falls','Wenn','Sofern'],'im Fall(e) → <b>falls / wenn / sofern</b>.','Bedingung');
+M('V1','sport','<b>Mangels Trainingsmöglichkeiten</b> wechselte der Schwimmer den Verein.','Der Schwimmer wechselte den Verein, ___.',['weil ihm Trainingsmöglichkeiten fehlten','obwohl ihm Trainingsmöglichkeiten fehlten','damit ihm Trainingsmöglichkeiten fehlten','sodass ihm Trainingsmöglichkeiten fehlten'],'mangels → <b>weil … fehlt / nicht vorhanden ist</b>.','mangels = aus Mangel an');
+M('V1','ges','<b>Infolge des Sturms</b> fiel in der ganzen Region der Strom aus.','In der ganzen Region fiel der Strom aus, ___.',['weil ein heftiger Sturm tobte','obwohl ein heftiger Sturm tobte','damit ein heftiger Sturm tobte','bevor ein heftiger Sturm tobte'],'infolge → <b>weil / da</b> (Ursache).','infolge = als Folge von');
+M('V1','tech','<b>Unter Verwendung</b> künstlicher Intelligenz wurden die Bilder ausgewertet.','Die Bilder wurden ausgewertet, ___.',['indem man künstliche Intelligenz verwendete','indem man künstlicher Intelligenz verwendete','sodass man künstliche Intelligenz verwendete','obwohl man künstliche Intelligenz verwendete'],'unter Verwendung + Genitiv → <b>indem man … verwendet</b>; Objekt im Akkusativ.','Mittel, Akkusativobjekt');
+M('V1','psy','<b>Aus Angst vor Ablehnung</b> meldete er sich nicht.','Er meldete sich nicht, ___.',['weil er Angst vor Ablehnung hatte','weil er Angst von Ablehnung hatte','obwohl er Angst vor Ablehnung hatte','damit er Angst vor Ablehnung hatte'],'aus (innerer Grund) → <b>weil</b>; Angst haben <b>vor</b>.','Grund + feste Präposition');
+F('V1','med','<b>Während der Narkose</b> überwacht die Anästhesistin die Atmung.','___ der Patient narkotisiert ist, überwacht die Anästhesistin die Atmung.',['Während','Solange'],'während (Präposition) → <b>während</b> (Konjunktion).','gleichzeitig');
+F('V1','ges','<b>Bis zur Fertigstellung</b> des Bahnhofs fahren Ersatzbusse.','Ersatzbusse fahren, ___ der Bahnhof fertiggestellt ist.',['bis'],'bis zu → <b>bis</b>.','Endpunkt');
+
+/* ---------- V2 Ganze Sätze verbalisieren ---------- */
+M('V2','med','Die Verabreichung des Medikaments erfolgt zweimal täglich.','',['Das Medikament wird zweimal täglich verabreicht.','Das Medikament verabreicht zweimal täglich.','Das Medikament wird zweimal täglich verabreichen.','Das Medikament hat zweimal täglich verabreicht.'],'„erfolgen + Nomen“ → <b>Passiv</b>: Die Verabreichung erfolgt → Das Medikament wird verabreicht.','erfolgen = geschehen → Passiv');
+M('V2','tech','Nach erfolgreicher Prüfung Ihrer Unterlagen erhalten Sie eine Bestätigung.','',['Nachdem Ihre Unterlagen erfolgreich geprüft worden sind, erhalten Sie eine Bestätigung.','Nachdem Ihre Unterlagen erfolgreich geprüft haben, erhalten Sie eine Bestätigung.','Bevor Ihre Unterlagen erfolgreich geprüft worden sind, erhalten Sie eine Bestätigung.','Nachdem Ihre Unterlagen erfolgreich prüfen worden sind, erhalten Sie eine Bestätigung.'],'nach → <b>nachdem + Passiv Perfekt</b>: geprüft worden sind.','Wer prüft? Nicht die Unterlagen → Passiv');
+M('V2','ges','Die Einführung der Maut stieß bei Pendlern auf heftige Kritik.','',['Dass die Maut eingeführt wurde, kritisierten Pendler heftig.','Dass die Maut eingeführt hat, kritisierten Pendler heftig.','Dass die Maut eingeführt wurde, lobten Pendler heftig.','Ob die Maut eingeführt wurde, kritisierten Pendler heftig.'],'Nomen als Subjekt → <b>dass-Satz</b>; „auf Kritik stoßen“ → kritisiert werden.','Die Maut führt nichts ein → Passiv');
+M('V2','sport','Die Steigerung ihrer Leistung verdankt die Schwimmerin einem neuen Trainingsplan.','',['Die Schwimmerin konnte ihre Leistung steigern, weil sie nach einem neuen Plan trainierte.','Die Schwimmerin konnte ihre Leistung steigen, weil sie nach einem neuen Plan trainierte.','Die Schwimmerin konnte ihre Leistung steigern, obwohl sie nach einem neuen Plan trainierte.','Die Schwimmerin konnte ihre Leistung gesteigert, weil sie nach einem neuen Plan trainierte.'],'die Steigerung → <b>steigern</b> (transitiv). „steigen“ hat kein Objekt.','steigen oder steigern?');
+M('V2','psy','Die Bewältigung von Stress ist erlernbar.','',['Man kann lernen, Stress zu bewältigen.','Man muss lernen, Stress zu bewältigen.','Man darf lernen, Stress zu bewältigen.','Man soll lernen, Stress zu bewältigen.'],'<b>-bar = können</b>: erlernbar → Man kann es lernen.','Was bedeutet -bar?');
+M('V2','med','Bei Überschreitung der empfohlenen Dosis drohen Nebenwirkungen.','',['Wenn man die empfohlene Dosis überschreitet, drohen Nebenwirkungen.','Wenn man der empfohlenen Dosis überschreitet, drohen Nebenwirkungen.','Obwohl man die empfohlene Dosis überschreitet, drohen Nebenwirkungen.','Als man die empfohlene Dosis überschritt, drohten Nebenwirkungen.'],'bei (allgemeine Bedingung) → <b>wenn</b>; Genitivattribut → Akkusativobjekt.','Allgemeine Regel, nicht einmalig');
+M('V2','tech','Die Speicherung der Daten erfolgt ausschließlich auf Servern in der EU.','',['Die Daten werden ausschließlich auf Servern in der EU gespeichert.','Die Daten speichern ausschließlich auf Servern in der EU.','Die Daten werden ausschließlich auf Servern in der EU speichern.','Die Daten wird man ausschließlich auf Servern in der EU gespeichert.'],'„erfolgen + Nomen“ → <b>werden + Partizip II</b> (Vorgangspassiv).','Passiv: werden + Partizip II');
+M('V2','ges','Trotz massiver Proteste der Anwohner wurde das Kraftwerk gebaut.','',['Obwohl die Anwohner massiv protestierten, wurde das Kraftwerk gebaut.','Obwohl die Anwohner massiv protestierten, hat das Kraftwerk gebaut.','Weil die Anwohner massiv protestierten, wurde das Kraftwerk gebaut.','Obwohl die Anwohner massiv protestiert, wurde das Kraftwerk gebaut.'],'trotz → <b>obwohl</b>; Genitivattribut → Subjekt; Adjektiv → Adverb.','Wer protestiert? → Subjekt');
+M('V2','psy','Die Klientin brachte ihre Enttäuschung deutlich zum Ausdruck.','',['Die Klientin drückte ihre Enttäuschung deutlich aus.','Die Klientin drückte ihre Enttäuschung deutlich ab.','Die Klientin brachte ihre Enttäuschung deutlich aus.','Die Klientin drückte sich ihre Enttäuschung deutlich aus.'],'zum Ausdruck bringen → <b>ausdrücken</b> (trennbar, ohne „sich“).','Ausdruck → aus-drücken');
+M('V2','med','Die Ärztin stellte die Diagnose einer seltenen Stoffwechselstörung.','',['Die Ärztin diagnostizierte eine seltene Stoffwechselstörung.','Die Ärztin diagnostizierte einer seltenen Stoffwechselstörung.','Die Ärztin wurde eine seltene Stoffwechselstörung diagnostiziert.','Die Ärztin diagnostizierte eine seltenen Stoffwechselstörung.'],'eine Diagnose stellen → <b>diagnostizieren</b> + Akkusativ.','Genitivattribut → Akkusativobjekt');
+M('V2','sport','Der Verein nahm Verhandlungen mit dem Stürmer auf.','',['Der Verein begann, mit dem Stürmer zu verhandeln.','Der Verein beendete, mit dem Stürmer zu verhandeln.','Der Verein begann, mit dem Stürmer verhandeln.','Der Verein begann, den Stürmer zu verhandeln.'],'Verhandlungen aufnehmen = <b>anfangen zu verhandeln</b>; verhandeln <b>mit</b> jemandem.','aufnehmen = beginnen');
+M('V2','ges','Die Stadt traf Vorkehrungen gegen Hochwasser.','',['Die Stadt sorgte gegen Hochwasser vor.','Die Stadt sorgte gegen Hochwasser nach.','Die Stadt versorgte gegen Hochwasser vor.','Die Stadt sorgte sich gegen Hochwasser vor.'],'Vorkehrungen treffen → <b>vorsorgen</b> (trennbar, nicht reflexiv).','vor + sorgen');
+M('V2','tech','Die Inbetriebnahme der neuen Anlage verzögert sich.','',['Die neue Anlage kann erst später in Betrieb genommen werden.','Die neue Anlage kann erst später in Betrieb nehmen werden.','Die neue Anlage kann früher als geplant in Betrieb genommen werden.','Die neue Anlage kann erst später in Betrieb genommen haben.'],'Inbetriebnahme → <b>in Betrieb nehmen</b>; Modalverb + Passiv-Infinitiv: genommen werden.','Modalverb + Partizip II + werden');
+M('V2','psy','Mit zunehmender Erschöpfung sinkt die Aufmerksamkeit.','',['Je erschöpfter man ist, desto weniger aufmerksam ist man.','Je erschöpfter ist man, desto weniger aufmerksam ist man.','Je erschöpfter man ist, desto weniger aufmerksam man ist.','Je erschöpfter man ist, umso aufmerksamer ist man.'],'mit zunehmendem … → <b>je + Komparativ (Verb am Ende), desto + Komparativ (Verb an Position 2)</b>.','Wortstellung im je- und im desto-Teil');
+M('V2','ges','Laut Angaben der Polizei gab es keine Verletzten.','',['Wie die Polizei angab, gab es keine Verletzten.','Wie die Polizei angab, es gab keine Verletzten.','Ob die Polizei angab, gab es keine Verletzten.','Was die Polizei angab, gab es keine Verletzten.'],'laut → <b>wie … angibt / mitteilt</b>; danach Verb auf Position 1 des Hauptsatzes.','Nach dem Nebensatz folgt sofort das Verb.');
+M('V2','med','Die Patientin ist zur Mitarbeit bereit.','',['Die Patientin ist bereit mitzuarbeiten.','Die Patientin ist bereit zu mitarbeiten.','Die Patientin ist bereit, mitarbeiten zu.','Die Patientin ist bereit mitarbeiten.'],'zur Mitarbeit → <b>mitzuarbeiten</b>: „zu“ steht bei trennbaren Verben zwischen Präfix und Stamm.','trennbares Verb + zu');
+
+/* ---------- V3 Partizip → Relativsatz ---------- */
+M('V3','med','Die <b>vor zwei Jahren eingeführte</b> Therapie zeigt gute Erfolge.','Die Therapie, ___, zeigt gute Erfolge.',['die vor zwei Jahren eingeführt wurde','die vor zwei Jahren eingeführt hat','die vor zwei Jahren einführt','die vor zwei Jahren einzuführen ist'],'Partizip II (transitives Verb) = <b>Passiv</b>; Zeit aus dem Kontext: Präteritum.','Wird die Therapie eingeführt oder führt sie ein?');
+M('V3','sport','Die <b>seit Wochen verletzte</b> Kapitänin kehrt zurück.','Die Kapitänin, ___, kehrt zurück.',['die seit Wochen verletzt ist','die seit Wochen verletzt wird','die seit Wochen verletzt hat','die seit Wochen verletzt werden muss'],'Zustand → <b>sein + Partizip II</b> (Zustandspassiv).','„seit Wochen“ = ein Zustand');
+M('V3','tech','Die <b>ständig wachsende</b> Datenmenge überfordert viele Firmen.','Die Datenmenge, ___, überfordert viele Firmen.',['die ständig wächst','die ständig gewachsen wird','die ständig wachsen muss','die ständig gewachsen hat'],'Partizip I = <b>aktiv und gleichzeitig</b>: wachsende → die wächst.','Partizip I');
+M('V3','psy','Die <b>von der Psychologin empfohlenen</b> Übungen helfen gegen Stress.','Die Übungen, ___, helfen gegen Stress.',['die die Psychologin empfohlen hat','die die Psychologin empfohlen wurde','die der Psychologin empfohlen hat','die die Psychologin empfehlen ist'],'„von + Person“ = Handelnde → im Aktiv wird sie zum <b>Subjekt</b>; die Übungen werden Akkusativobjekt.','Wer empfiehlt? → Subjekt');
+M('V3','ges','Die <b>noch zu klärenden</b> Fragen werden morgen besprochen.','Die Fragen, ___, werden morgen besprochen.',['die noch geklärt werden müssen','die noch geklärt haben müssen','die noch klären werden','die noch geklärt worden sind'],'<b>zu + Partizip I = müssen/können + Passiv</b>.','zu + Partizip I');
+M('V3','med','Die <b>im Labor untersuchten</b> Proben waren unauffällig.','Die Proben, ___, waren unauffällig.',['die im Labor untersucht worden waren','die im Labor untersucht hatten','die im Labor untersuchen','die im Labor zu untersuchen sind'],'Partizip II = <b>Passiv</b>; vorzeitig zur Vergangenheit → Plusquamperfekt Passiv.','Erst untersucht, dann unauffällig');
+M('V3','tech','Der <b>nicht zu unterschätzende</b> Vorteil der Cloud ist ihre Flexibilität.','Der Vorteil der Cloud, ___, ist ihre Flexibilität.',['den man nicht unterschätzen darf','der man nicht unterschätzen darf','den man nicht unterschätzt hat','der nicht unterschätzt hat'],'zu + Partizip I → <b>man darf/sollte nicht …</b>; Relativpronomen im Akkusativ: den.','„man“ ist Subjekt → Relativpronomen im Akkusativ');
+M('V3','sport','Der <b>in der 90. Minute eingewechselte</b> Stürmer erzielte das Siegtor.','Der Stürmer, ___, erzielte das Siegtor.',['der in der 90. Minute eingewechselt worden war','der in der 90. Minute eingewechselt hatte','den in der 90. Minute eingewechselt worden war','der in der 90. Minute einwechselte'],'Partizip II = <b>Passiv</b>, vorzeitig → Plusquamperfekt Passiv.','Er wurde eingewechselt.');
+M('V3','ges','Die <b>stark gestiegenen</b> Lebensmittelpreise belasten viele Haushalte.','Die Lebensmittelpreise, ___, belasten viele Haushalte.',['die stark gestiegen sind','die stark gestiegen haben','die stark gestiegen wurden','die stark steigen werden'],'Partizip II von Verben mit <b>sein</b>-Perfekt = aktiv und abgeschlossen: gestiegen → die gestiegen sind.','steigen → Perfekt mit sein');
+M('V3','psy','Das <b>sich langsam entwickelnde</b> Vertrauen ist die Basis der Therapie.','Das Vertrauen, ___, ist die Basis der Therapie.',['das sich langsam entwickelt','dem sich langsam entwickelt','das sich langsam entwickeln','das langsam sich entwickelt'],'Partizip I reflexiver Verben → <b>Relativsatz mit „sich“</b> direkt nach dem Relativpronomen.','Partizip I + sich');
+M('V3','med','Die <b>an der Studie teilnehmenden</b> Personen erhalten eine Aufwandsentschädigung.','Die Personen, ___, erhalten eine Aufwandsentschädigung.',['die an der Studie teilnehmen','die an der Studie teilgenommen werden','die an der Studie teilnehmend sind','denen an der Studie teilnehmen'],'Partizip I → <b>Aktiv, Präsens</b>; trennbares Verb im Nebensatz zusammen am Ende.','Partizip I = gleichzeitig, aktiv');
+M('V3','tech','Das <b>2025 auf den Markt gebrachte</b> Smartphone verkauft sich schlecht.','Das Smartphone, ___, verkauft sich schlecht.',['das 2025 auf den Markt gebracht wurde','das 2025 auf den Markt gebracht hat','das 2025 auf den Markt bringt','das 2025 auf den Markt gekommen wurde'],'Partizip II (transitiv) = <b>Passiv</b>, vergangener Zeitpunkt → Präteritum Passiv.','Das Smartphone bringt nichts – es wird gebracht.');
+
+/* ================= ZUSTAND ================= */
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let themes=new Set(Object.keys(TH));
+let MODE=store.get('nv-mode')||'fast';
+let S=null, timer=null;
+const $=id=>document.getElementById(id);
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pool(st){return EX.filter(x=>(st==='MIX'||x.s===st)&&themes.has(x.t))}
+
+/* ================= STARTSEITE ================= */
+function buildHome(){
+  const ch=$('chips');ch.innerHTML='';
+  const all=document.createElement('button');all.className='chip'+(themes.size===5?' on':'');all.textContent='Alle Fachgebiete';
+  all.onclick=()=>{themes=new Set(Object.keys(TH));buildHome()};ch.appendChild(all);
+  for(const k in TH){const b=document.createElement('button');b.className='chip'+(themes.size<5&&themes.has(k)?' on':'');b.textContent=TH[k];
+    b.onclick=()=>{if(themes.size===5){themes=new Set([k])}else{themes.has(k)?themes.delete(k):themes.add(k);if(!themes.size)themes=new Set(Object.keys(TH))}buildHome()};ch.appendChild(b)}
+  const card=(id,i)=>{const s=ST[id],n=pool(id).length;
+    return `<div class="st ${s.d==='N'?'n':'v'}" onclick="start('${id}')"><span class="k">STATION ${i}</span><b>${s.n}</b><small>${s.x}</small><span class="cnt">${n} Aufgaben</span></div>`};
+  const ids=Object.keys(ST);
+  $('gridN').innerHTML=ids.filter(i=>ST[i].d==='N').map((id,i)=>card(id,i+1)).join('');
+  $('gridV').innerHTML=ids.filter(i=>ST[i].d==='V').map((id,i)=>card(id,i+8)).join('');
+  const m=Math.min(30,pool('MIX').length);
+  $('gridM').innerHTML=`<div class="st mix" onclick="start('MIX')"><span class="k">ALLE STATIONEN GEMISCHT</span><b>Prüfungsmix: ${m} zufällige Aufgaben</b><small>Beide Richtungen, alle Phänomene – so wie in Prüfungstexten auf C1-Niveau.</small></div>`;
+}
+
+/* ================= SPIEL ================= */
+function start(st,list){
+  let items=list?list.slice():shuffle(pool(st));
+  if(!list&&st==='MIX')items=items.slice(0,30);
+  if(!items.length){alert('Für diese Auswahl gibt es keine Aufgaben. Wähle ein anderes Fachgebiet.');return}
+  S={st,items,i:0,ok:0,first:0,wrong:[],streak:0,best:0,per:{}};
+  show('play');next(true);
+}
+function show(id){['home','play','result'].forEach(s=>$(s).hidden=s!==id);window.scrollTo({top:0})}
+function goHome(){clearTimeout(timer);buildHome();show('home')}
+
+function next(first){
+  clearTimeout(timer);
+  if(!first)S.i++;
+  if(S.i>=S.items.length){finish();return}
+  const x=S.items[S.i];x._miss=false;x._done=false;
+  const st=ST[x.s];
+  $('pTitle').innerHTML=(S.st==='MIX'?'Prüfungsmix':S.st==='ERR'?'Fehler wiederholen':st.n)+`<small>${S.st==='MIX'||S.st==='ERR'?st.n:(st.d==='N'?'Verbalstil → Nominalstil':'Nominalstil → Verbalstil')}</small>`;
+  updStats();
+  const dirN=st.d==='N';
+  let target='';
+  if(x.g){
+    if(x.a){const w=Math.max(...x.a.map(s=>s.length))*0.62+2.2;
+      target=x.g.replace('___',`<input class="fill" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:${w}em">`)}
+    else target=x.g.replace('___','<span class="blank" id="blank">…</span>');
+  }
+  let opts='';
+  if(x.c){
+    x._ord=shuffle(x.c.map((t,k)=>({t,ok:k===0})));
+    const one=x.c.some(t=>t.length>34)||!x.g;
+    opts=`<div class="opts${one?' one':''}">`+x._ord.map((o,k)=>`<button class="opt" data-k="${k}" onclick="pick(${k})"><span class="num">${k+1}</span><span>${o.t}</span></button>`).join('')+'</div>';
+  }
+  $('card').innerHTML=`
+    <div class="tags"><span class="tag ${dirN?'n':'v'}">${st.n}</span><span class="tag th">${TH[x.t]}</span></div>
+    <div class="instr">${x.q||st.q}</div>
+    <div class="src ${dirN?'':'v'}"><div class="lbl">${dirN?'Verbalstil':'Nominalstil'}</div><div class="txt">${x.o}</div></div>
+    ${target?`<div class="lbl">${dirN?'Nominalstil':'Verbalstil'}</div><div class="target">${target}</div>`:''}
+    ${opts}
+    <div class="fb" id="fb"></div>
+    <div class="actions"><button class="btn" id="hintBtn" onclick="hint()">💡 Tipp</button>
+      <button class="btn primary" id="mainBtn" onclick="main()">${x.a?'Prüfen':'Weiter'}</button></div>`;
+  if(x.c)$('mainBtn').style.visibility='hidden';
+  const inp=$('inp');if(inp)setTimeout(()=>inp.focus({preventScroll:true}),40);
+  $('card').scrollIntoView({block:'nearest'});
+}
+function updStats(){
+  const n=S.items.length;
+  $('pStats').innerHTML=`Aufgabe <b>${Math.min(S.i+1,n)}</b>/${n} · ✓ <b>${S.first}</b> · Serie <b>${S.streak}</b>`;
+  $('pBar').style.width=(S.i/n*100)+'%';
+}
+function fb(cls,html){const f=$('fb');f.className='fb show '+cls;f.innerHTML=html}
+function hint(){const x=S.items[S.i];if(x._done)return;fb('hint','💡 <b>Tipp:</b> '+(x.h||'Lies den Originalsatz noch einmal genau.'))}
+function norm(s){return s.trim().replace(/\s+/g,' ').replace(/[.,!?;:]+$/,'').replace(/ß/g,'ss')}
+
+function record(ok){
+  const x=S.items[S.i];
+  S.per[x.s]=S.per[x.s]||{ok:0,n:0};S.per[x.s].n++;
+  if(ok){S.first++;S.per[x.s].ok++;S.streak++;S.best=Math.max(S.best,S.streak)}
+  else{S.streak=0;S.wrong.push(x)}
+  updStats();
+}
+function solved(extra){
+  const x=S.items[S.i];x._done=true;
+  const btn=$('mainBtn');btn.style.visibility='visible';btn.textContent='Weiter →';
+  $('hintBtn').disabled=true;
+  fb('ok','✓ <b>Richtig.</b> '+x.e+(extra||''));
+  if(MODE==='fast'&&!x._miss){timer=setTimeout(()=>next(),1700)}
+}
+function main(){
+  const x=S.items[S.i];
+  if(x._done){next();return}
+  if(x.a){
+    const inp=$('inp');const v=inp.value;if(!v.trim()){inp.focus();return}
+    const nv=norm(v);
+    const exact=x.a.find(a=>norm(a)===nv);
+    const loose=x.a.find(a=>norm(a).toLowerCase()===nv.toLowerCase());
+    inp.disabled=true;
+    if(exact||loose){
+      inp.classList.add('ok');record(true);
+      solved(!exact&&loose?` <br><small>Achte auf die Schreibung: <b>${loose}</b></small>`:'');
+    }else{
+      inp.classList.add('bad');record(false);x._miss=true;x._done=true;
+      $('hintBtn').disabled=true;$('mainBtn').textContent='Weiter →';
+      fb('bad',`✗ Richtig wäre: <b>${x.a[0]}</b>${x.a.length>1?' <small>(auch: '+x.a.slice(1).join(', ')+')</small>':''}<br>${x.e}`);
+    }
+  }
+}
+function pick(k){
+  const x=S.items[S.i];if(x._done)return;
+  const b=document.querySelector(`.opt[data-k="${k}"]`);if(!b||b.disabled)return;
+  const o=x._ord[k];
+  if(o.ok){
+    b.classList.add('ok');document.querySelectorAll('.opt').forEach(e=>e.disabled=true);
+    const bl=$('blank');if(bl){bl.textContent=o.t;bl.classList.add('filled')}
+    if(!x._miss)record(true);
+    solved('');
+  }else{
+    b.classList.add('bad');b.disabled=true;
+    if(!x._miss){x._miss=true;record(false)}
+    fb('bad','✗ <b>Noch nicht.</b> Versuch es noch einmal.'+(x.h?' <br>💡 '+x.h:''));
+  }
+}
+function finish(){
+  const n=S.items.length,p=Math.round(S.first/n*100);
+  const rows=Object.keys(S.per).map(k=>`<tr><td>${ST[k].n}</td><td>${S.per[k].ok}/${S.per[k].n}</td></tr>`).join('');
+  const msg=p>=90?'Hervorragend – du bewegst dich sicher zwischen den Stilen.':p>=70?'Sehr solide. Die Fehler unten lohnen einen zweiten Blick.':'Gute Basis. Wiederhole die Fehler und wirf einen Blick in den Spickzettel.';
+  $('resBox').innerHTML=`<h2>Station abgeschlossen</h2><div class="big">${p}%</div>
+    <p style="color:var(--muted)">${S.first} von ${n} beim ersten Versuch richtig · beste Serie: ${S.best}</p>
+    <p style="margin-top:6px">${msg}</p><table>${rows}</table>
+    <div class="row">${S.wrong.length?`<button class="btn gold" onclick="retry()">Fehler wiederholen (${S.wrong.length})</button>`:''}
+    <button class="btn" onclick="start(S.st==='ERR'?'MIX':S.st)">Noch einmal</button><button class="btn primary" onclick="goHome()">Andere Station</button></div>`;
+  show('result');
+}
+function retry(){const w=shuffle(S.wrong);start('ERR',w)}
+
+/* ================= MODUS-UMSCHALTER ================= */
+function setMode(m){MODE=m;store.set('nv-mode',m);document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+setMode(MODE);
+
+/* ================= TASTATUR ================= */
+document.addEventListener('keydown',e=>{
+  if($('play').hidden||$('cheat').classList.contains('show'))return;
+  if(e.key==='Enter'){e.preventDefault();const x=S.items[S.i];if(x._done||x.a)main();return}
+  if(/^[1-4]$/.test(e.key)&&document.activeElement.tagName!=='INPUT'){pick(+e.key-1)}
+});
+
+/* ================= SPICKZETTEL ================= */
+const CHEAT={
+'Wortbildung':`
+<h3>Verb → Nomen</h3>
+<table><tr><th>Muster</th><th>Beispiele</th></tr>
+<tr><td>-ung (feminin)</td><td>behandeln → die Behandlung, verlängern → die Verlängerung</td></tr>
+<tr><td>-ieren → -tion / -ation / -ion</td><td>reagieren → die Reaktion, qualifizieren → die Qualifikation</td></tr>
+<tr><td>ohne Suffix (oft maskulin)</td><td>steigen → der Anstieg, verzichten → der Verzicht, ausfallen → der Ausfall</td></tr>
+<tr><td>nehmen → -nahme</td><td>teilnehmen → die Teilnahme, übernehmen → die Übernahme</td></tr>
+<tr><td>-e</td><td>analysieren → die Analyse, helfen → die Hilfe</td></tr>
+<tr><td>-nis / -tum</td><td>erleben → das Erlebnis, wachsen → das Wachstum</td></tr>
+<tr><td>substantivierter Infinitiv (neutral)</td><td>überqueren → das Überqueren, aufwärmen → das Aufwärmen</td></tr></table>
+<h3>Adjektiv → Nomen</h3>
+<table><tr><th>Muster</th><th>Beispiele</th></tr>
+<tr><td>-heit / -keit / -igkeit</td><td>schüchtern → Schüchternheit, verfügbar → Verfügbarkeit, schnell → Schnelligkeit</td></tr>
+<tr><td>-ität (Fremdwörter)</td><td>stabil → Stabilität, kompatibel → Kompatibilität</td></tr>
+<tr><td>-ent → -enz, -ant → -anz</td><td>resistent → Resistenz, tolerant → Toleranz</td></tr>
+<tr><td>Umlaut + -e</td><td>hoch → Höhe, warm → Wärme, lang → Länge</td></tr>
+<tr><td>Sonderformen</td><td>arm → Armut, eifersüchtig → Eifersucht</td></tr></table>`,
+'Ergänzungen':`
+<table><tr><th>Verbalstil</th><th>Nominalstil</th></tr>
+<tr><td>Subjekt (intransitiv): <i>Die Fans protestieren.</i></td><td>Genitiv: der Protest <b>der Fans</b></td></tr>
+<tr><td>Akkusativobjekt: <i>Man impft die Kinder.</i></td><td>Genitiv: die Impfung <b>der Kinder</b></td></tr>
+<tr><td>Subjekt + Objekt: <i>Die Firma analysiert die Daten.</i></td><td>die Analyse der Daten <b>durch die Firma</b></td></tr>
+<tr><td>Präpositionalobjekt: <i>verzichten auf</i></td><td>Präposition bleibt: <b>der Verzicht auf</b></td></tr>
+<tr><td>Dativobjekt: <i>der Sache zustimmen</i></td><td>meist <b>zu</b>: die Zustimmung zur Sache</td></tr>
+<tr><td>Adverb: <i>schnell reagieren</i></td><td>Adjektiv: die <b>schnelle</b> Reaktion</td></tr>
+<tr><td>Pronomen: <i>er, sie, wir</i></td><td>Possessivartikel: <b>sein, ihr, unser</b></td></tr>
+<tr><td>Negation: <i>nicht kooperieren</i></td><td><b>mangelnde / fehlende</b> Kooperation, mangels Kooperation</td></tr></table>
+<div class="ex">Ohne Artikel kein Genitiv-s-Problem: <i>von</i> + Dativ → die Behandlung <b>von Kindern</b> (Plural ohne Artikel).</div>`,
+'Konnektoren':`
+<table><tr><th>Nebensatz</th><th>Präposition</th><th>Kasus</th></tr>
+<tr><td>weil, da</td><td>wegen, aufgrund, infolge</td><td>Genitiv</td></tr>
+<tr><td>weil (positiv)</td><td>dank</td><td>Genitiv/Dativ</td></tr>
+<tr><td>weil … nicht</td><td>mangels</td><td>Genitiv</td></tr>
+<tr><td>obwohl</td><td>trotz, ungeachtet</td><td>Genitiv</td></tr>
+<tr><td>wenn, falls (Bedingung)</td><td>bei, im Fall(e)</td><td>Dativ / Genitiv</td></tr>
+<tr><td>als (einmalig), wenn (wiederholt)</td><td>bei</td><td>Dativ</td></tr>
+<tr><td>bevor, ehe</td><td>vor</td><td>Dativ</td></tr>
+<tr><td>nachdem, sobald</td><td>nach</td><td>Dativ</td></tr>
+<tr><td>während</td><td>während</td><td>Genitiv</td></tr>
+<tr><td>seit(dem)</td><td>seit</td><td>Dativ</td></tr>
+<tr><td>bis</td><td>bis zu</td><td>Dativ</td></tr>
+<tr><td>damit, um … zu</td><td>zu (zum/zur), für</td><td>Dativ / Akk.</td></tr>
+<tr><td>indem, dadurch dass</td><td>durch, mittels, unter Verwendung</td><td>Akk. / Genitiv</td></tr>
+<tr><td>ohne dass, ohne … zu</td><td>ohne</td><td>Akkusativ</td></tr>
+<tr><td>statt dass, statt … zu</td><td>statt</td><td>Genitiv</td></tr>
+<tr><td>wie (Quelle)</td><td>laut, gemäß, nach, zufolge</td><td>Dativ</td></tr>
+<tr><td>je … desto</td><td>mit zunehmendem / steigendem …</td><td>Dativ</td></tr></table>`,
+'Modalverben':`
+<table><tr><th>Verbalstil</th><th>Nominalstil</th></tr>
+<tr><td>können (Kompetenz)</td><td>die Fähigkeit, imstande / in der Lage sein</td></tr>
+<tr><td>können (Umstände)</td><td>die Möglichkeit; Passiv → <b>-bar</b> (feststellbar)</td></tr>
+<tr><td>müssen</td><td>die Pflicht, die Notwendigkeit, verpflichtet sein, <b>-pflicht</b> (Meldepflicht)</td></tr>
+<tr><td>nicht dürfen</td><td>das Verbot (Rauchverbot)</td></tr>
+<tr><td>dürfen</td><td>die Erlaubnis, die Berechtigung, die Befugnis</td></tr>
+<tr><td>wollen</td><td>der Wille (zu), die Absicht, der Wunsch (nach)</td></tr>
+<tr><td>sollen</td><td>die Pflicht, die Aufgabe, der Auftrag</td></tr></table>
+<h3>dass-, ob- und w-Sätze</h3>
+<div class="ex">Er bestätigt, <b>dass er teilnimmt</b>. → Er bestätigt <b>seine Teilnahme</b>.</div>
+<div class="ex">Unklar ist, <b>ob</b> das Projekt finanziert wird. → Die Frage <b>nach der Finanzierung</b> ist unklar.</div>`,
+'FVG':`
+<table><tr><th>Funktionsverbgefüge</th><th>Vollverb</th></tr>
+<tr><td>eine Entscheidung treffen</td><td>entscheiden</td></tr><tr><td>Kritik üben an</td><td>kritisieren</td></tr>
+<tr><td>in Betracht / Erwägung ziehen</td><td>berücksichtigen / erwägen</td></tr><tr><td>in Kraft treten</td><td>gültig werden</td></tr>
+<tr><td>zur Verfügung stellen</td><td>bereitstellen</td></tr><tr><td>zur Sprache bringen</td><td>ansprechen</td></tr>
+<tr><td>zum Ausdruck bringen</td><td>ausdrücken</td></tr><tr><td>Anwendung finden</td><td>angewendet werden</td></tr>
+<tr><td>in Frage stellen</td><td>bezweifeln</td></tr><tr><td>in Anspruch nehmen</td><td>nutzen</td></tr>
+<tr><td>Maßnahmen ergreifen</td><td>handeln</td></tr><tr><td>einen Beitrag leisten</td><td>beitragen</td></tr>
+<tr><td>Stellung nehmen zu</td><td>sich äußern</td></tr><tr><td>unter Druck setzen</td><td>drängen</td></tr>
+<tr><td>seine Wirkung entfalten</td><td>wirken</td></tr><tr><td>einen Antrag stellen</td><td>beantragen</td></tr></table>
+<div class="ex">FVG mit „finden, erfahren, gelangen, kommen“ haben oft <b>passive</b> Bedeutung: Anwendung finden = angewendet werden.</div>`,
+'Partizipien':`
+<table><tr><th>Partizipialattribut</th><th>Relativsatz</th></tr>
+<tr><td>Partizip I: die <b>wachsende</b> Menge</td><td>die Menge, die wächst (aktiv, gleichzeitig)</td></tr>
+<tr><td>Partizip II transitiv: die <b>eingeführte</b> Therapie</td><td>die Therapie, die eingeführt wurde (Passiv)</td></tr>
+<tr><td>Partizip II mit sein-Perfekt: die <b>gestiegenen</b> Preise</td><td>die Preise, die gestiegen sind (aktiv, abgeschlossen)</td></tr>
+<tr><td>Zustand: die <b>verletzte</b> Spielerin</td><td>die Spielerin, die verletzt ist</td></tr>
+<tr><td>zu + Partizip I: die <b>zu klärenden</b> Fragen</td><td>die Fragen, die geklärt werden müssen/können</td></tr></table>`,
+'Stil':`
+<h3>Wann welcher Stil?</h3>
+<ul><li><b>Nominalstil</b>: Wissenschaft, Fachtexte, Nachrichten, Verwaltung, Grafikbeschreibung, Stellungnahme – kompakt, sachlich, präzise.</li>
+<li><b>Verbalstil</b>: Gespräch, Erzählung, Erklärung für Laien, Präsentation – lebendig, leicht verständlich.</li>
+<li>Vorsicht vor <b>Nominalketten</b> mit mehreren Genitiven hintereinander: Sie machen Sätze schwer lesbar. Dann lieber einen Teil verbal auflösen.</li></ul>
+<div class="ex"><b>Schwer:</b> Die Durchführung der Überprüfung der Einhaltung der Vorschriften erfolgt jährlich.<br><b>Besser:</b> Einmal im Jahr wird überprüft, ob die Vorschriften eingehalten werden.</div>
+<h3>Typische Signalverben des Nominalstils</h3>
+<p>erfolgen, stattfinden, vornehmen, durchführen, zur Folge haben, führen zu – sie tragen kaum Bedeutung, die Information steckt im Nomen.</p>`
+};
+function openCheat(){const t=$('cheatTabs');t.innerHTML=Object.keys(CHEAT).map((k,i)=>`<button class="chip${i?'':' on'}" onclick="cheatTab(this,'${k}')">${k}</button>`).join('');$('cheatBody').innerHTML=CHEAT[Object.keys(CHEAT)[0]];$('cheat').classList.add('show')}
+function cheatTab(b,k){document.querySelectorAll('#cheatTabs .chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');$('cheatBody').innerHTML=CHEAT[k]}
+function closeCheat(){$('cheat').classList.remove('show')}
+
+/* ================= HINTERGRUND ================= */
+(function(){const c=['#35567c','#5a4a7c','#1f6a72','#b0853a'],b=$('bubbles');
+ for(let i=0;i<9;i++){const s=document.createElement('span'),z=60+Math.random()*170;
+  s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${c[i%4]};animation-delay:${-Math.random()*26}s;animation-duration:${22+Math.random()*14}s`;b.appendChild(s)}})();
+
+buildHome();
+</script>
+</body>
+</html>
