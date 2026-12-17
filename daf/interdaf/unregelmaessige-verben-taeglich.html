@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unregelmäßige Verben – jeden Tag ein Stück</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f1f6; --card:#ffffff; --ink:#1d1b22; --muted:#5f5a6b; --line:#e2dde9;
+  --blue:#2f4b7c; --blue-soft:#e6ebf4;
+  --petrol:#1f6670; --petrol-soft:#e1eef0;
+  --lilac:#5b3f73; --lilac-soft:#eee7f3;
+  --gold:#a77c2f; --gold-soft:#f6eedf;
+  --wrong:#a8434a; --wrong-soft:#f8e6e7;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Lexend',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
+.wrap{max-width:820px;margin:0 auto;padding:10px 14px 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+header h1{font-size:1.25rem;margin:0;font-weight:600;color:var(--blue)}
+header h1 small{display:block;font-size:.78rem;font-weight:400;color:var(--muted)}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;font:inherit;font-size:.78rem;padding:5px 11px;border-radius:999px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+nav.tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+nav.tabs button{flex:1;min-width:max-content;border:1px solid var(--line);background:var(--card);font:inherit;font-size:.9rem;padding:8px 12px;border-radius:12px;cursor:pointer;color:var(--ink)}
+nav.tabs button.on{background:var(--lilac);border-color:var(--lilac);color:#fff}
+.card{background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:0 2px 10px rgba(40,30,60,.06);margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;font:inherit;font-weight:500;padding:10px 18px;border-radius:12px;cursor:pointer;background:var(--blue);color:#fff}
+.btn.alt{background:var(--blue-soft);color:var(--blue)}
+.btn.petrol{background:var(--petrol)}
+.btn.lilac{background:var(--lilac)}
+.btn.small{padding:6px 12px;font-size:.85rem}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+h2{font-size:1.1rem;margin:0 0 8px;color:var(--blue);font-weight:600}
+h3{font-size:1rem;margin:14px 0 6px;color:var(--lilac);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--blue-soft);border-radius:14px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:1.35rem;color:var(--blue)}
+.stat span{font-size:.75rem;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--petrol),var(--blue))}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+.pick button.on{background:var(--petrol);border-color:var(--petrol);color:#fff}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--lilac-soft);color:var(--lilac);font-size:.8rem;margin:2px 3px 2px 0}
+.chip.p{background:var(--petrol-soft);color:var(--petrol)}
+.chip.b{background:var(--blue-soft);color:var(--blue)}
+.chip.g{background:var(--gold-soft);color:var(--gold)}
+/* Lernkarte */
+.vcard .inf{font-size:2rem;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:10px}
+.forms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.forms div{background:var(--bg);border-radius:14px;padding:8px 10px}
+.forms span{display:block;font-size:.72rem;color:var(--muted)}
+.forms b{font-size:1.1rem;font-weight:600}
+.ex{background:var(--petrol-soft);border-radius:14px;padding:8px 12px;margin-top:6px}
+.ex b{color:var(--petrol)}
+.spk{border:0;background:var(--gold-soft);color:var(--gold);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;flex:none}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.qprompt{font-size:1.25rem;font-weight:500;margin:4px 0 4px}
+.qsub{font-size:.9rem;color:var(--muted);margin-bottom:8px}
+.gap{display:inline-block;min-width:70px;border-bottom:2px solid var(--lilac);text-align:center;color:var(--lilac)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.opts button{border:1.5px solid var(--line);background:#fff;font:inherit;padding:11px 12px;border-radius:14px;cursor:pointer;text-align:left;color:var(--ink)}
+.opts button:hover{border-color:var(--blue)}
+.opts button.ok{background:var(--petrol-soft);border-color:var(--petrol);color:var(--petrol);font-weight:500}
+.opts button.no{background:var(--wrong-soft);border-color:var(--wrong);color:var(--wrong)}
+.fb{min-height:48px;border-radius:14px;padding:8px 12px;font-size:.92rem;margin-top:4px}
+.fb.ok{background:var(--petrol-soft)}
+.fb.no{background:var(--wrong-soft)}
+.fb:empty{background:transparent}
+.tin{display:flex;gap:8px;margin:8px 0}
+.tin input{flex:1;font:inherit;font-size:1.15rem;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);outline:none}
+.tin input:focus{border-color:var(--blue)}
+.tin input.ok{border-color:var(--petrol);background:var(--petrol-soft)}
+.tin input.no{border-color:var(--wrong);background:var(--wrong-soft)}
+.uml{display:flex;gap:5px}
+.uml button{border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;height:34px;font:inherit;cursor:pointer}
+.navrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tlist button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;font:inherit;cursor:pointer}
+.tlist button b{display:block;color:var(--blue);font-weight:600}
+.tlist button span{font-size:.82rem;color:var(--muted)}
+.tlist button:hover{border-color:var(--lilac)}
+details{border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px;background:#fff}
+details summary{cursor:pointer;font-weight:600;color:var(--blue)}
+details p, details li{font-size:.95rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:.78rem}
+.vt tr.learned td:first-child{color:var(--petrol);font-weight:600}
+.mark{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:.75rem;padding:3px 7px;cursor:pointer;white-space:nowrap}
+.mark.on{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+.search{width:100%;font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px}
+.hl{color:var(--lilac);font-weight:600}
+.big{font-size:1.5rem;font-weight:600;color:var(--petrol)}
+@media (max-width:560px){
+  body{font-size:16px}
+  .opts{grid-template-columns:1fr}
+  .forms{grid-template-columns:1fr 1fr 1fr}
+  .forms b{font-size:.98rem}
+  .vcard .inf{font-size:1.6rem}
+  .hidemob{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Unregelmäßige Verben<small>Jeden Tag ein Stück – bald kannst du die ganze Liste</small></h1>
+  <div class="seg" title="Was passiert nach einer richtigen Antwort?">
+    <button id="mAuto">sofort weiter</button><button id="mExp">erst Erklärung, dann Weiter</button>
+  </div>
+</header>
+<nav class="tabs">
+  <button data-t="heute">Heute</button>
+  <button data-t="regeln">Regeln üben</button>
+  <button data-t="wissen">Wissen</button>
+  <button data-t="liste">Alle Verben</button>
+</nav>
+<main id="view"></main>
+</div>
+
+<script>
+/* ================= DATEN =================
+   Infinitiv;er-Präsens;er-Präteritum;Partizip II;Hilfsverb;Beispielsatz
+   Hilfsverb: h = hat, s = ist, hs = beides je nach Satz, hA = hat (in Österreich auch ist)
+   Trennbare Vorsilbe mit | markiert. {…} = Hilfsverb im Beispielsatz. */
+const RAW = `sein;ist;war;gewesen;s;Ich {bin} letzten Sommer zum ersten Mal in Rom gewesen.
+haben;hat;hatte;gehabt;h;Wir {haben} heute einen richtig guten Tag gehabt.
+werden;wird;wurde;geworden;s;Aus der kleinen Idee {ist} ein echtes Projekt geworden.
+gehen;geht;ging;gegangen;s;Nach dem Essen {sind} wir noch eine Runde gegangen.
+kommen;kommt;kam;gekommen;s;Zum Glück {ist} der Bus pünktlich gekommen.
+können;kann;konnte;gekonnt;h;Das {hat} sie schon als Kind gekonnt.
+müssen;muss;musste;gemusst;h;Am Freitag {haben} wir nicht ins Büro gemusst.
+wollen;will;wollte;gewollt;h;Genau das {habe} ich immer gewollt.
+dürfen;darf;durfte;gedurft;h;Als Kind {habe} ich das nie gedurft.
+sollen;soll;sollte;gesollt;h;Das {hast} du eigentlich nicht gesollt.
+mögen;mag;mochte;gemocht;h;Diesen Film {habe} ich sofort gemocht.
+wissen;weiß;wusste;gewusst;h;Das {habe} ich leider nicht gewusst.
+sehen;sieht;sah;gesehen;h;So einen Sonnenuntergang {habe} ich noch nie gesehen.
+geben;gibt;gab;gegeben;h;Meine Lehrerin {hat} mir einen wertvollen Tipp gegeben.
+nehmen;nimmt;nahm;genommen;h;Ich {habe} mir endlich Zeit für mich genommen.
+essen;isst;aß;gegessen;h;Wir {haben} auf dem Markt frische Feigen gegessen.
+trinken;trinkt;trank;getrunken;h;Am Morgen {habe} ich einen starken Tee getrunken.
+sprechen;spricht;sprach;gesprochen;h;Wir {haben} lange über unsere Pläne gesprochen.
+schreiben;schreibt;schrieb;geschrieben;h;Sie {hat} ihrer Großmutter einen langen Brief geschrieben.
+lesen;liest;las;gelesen;h;Dieses Buch {habe} ich in einer einzigen Nacht gelesen.
+finden;findet;fand;gefunden;h;Endlich {habe} ich eine schöne Wohnung gefunden.
+fahren;fährt;fuhr;gefahren;hs;Am Wochenende {sind} wir ans Meer gefahren.
+fliegen;fliegt;flog;geflogen;s;Im Herbst {sind} wir nach Lissabon geflogen.
+laufen;läuft;lief;gelaufen;s;Heute Morgen {bin} ich zehn Kilometer gelaufen.
+bleiben;bleibt;blieb;geblieben;s;Wegen des Regens {sind} wir zu Hause geblieben.
+stehen;steht;stand;gestanden;hA;Wir {haben} lange vor dem Museum gestanden.
+sitzen;sitzt;saß;gesessen;hA;Wir {haben} bis Mitternacht auf dem Balkon gesessen.
+liegen;liegt;lag;gelegen;hA;Am Sonntag {habe} ich lange in der Sonne gelegen.
+schlafen;schläft;schlief;geschlafen;h;Nach der Reise {habe} ich zwölf Stunden geschlafen.
+helfen;hilft;half;geholfen;h;Mein Nachbar {hat} mir beim Umzug geholfen.
+denken;denkt;dachte;gedacht;h;Ich {habe} oft an dich gedacht.
+bringen;bringt;brachte;gebracht;h;Der Kellner {hat} uns frisches Wasser gebracht.
+kennen;kennt;kannte;gekannt;h;Diesen Weg {habe} ich noch nicht gekannt.
+tun;tut;tat;getan;h;Du {hast} heute viel für dich getan.
+heißen;heißt;hieß;geheißen;h;Wie {hat} dein erster Lehrer geheißen?
+rufen;ruft;rief;gerufen;h;Sie {hat} mich laut beim Namen gerufen.
+an|rufen;ruft an;rief an;angerufen;h;Meine Schwester {hat} mich gestern Abend angerufen.
+beginnen;beginnt;begann;begonnen;h;Der Kurs {hat} pünktlich um neun begonnen.
+an|fangen;fängt an;fing an;angefangen;h;Ich {habe} mit einem neuen Hobby angefangen.
+halten;hält;hielt;gehalten;h;Er {hat} eine beeindruckende Rede gehalten.
+lassen;lässt;ließ;gelassen;h;Ich {habe} meinen Schirm im Café gelassen.
+fallen;fällt;fiel;gefallen;s;Das Glas {ist} vom Tisch gefallen.
+gefallen;gefällt;gefiel;gefallen;h;Die Ausstellung {hat} mir sehr gefallen.
+treffen;trifft;traf;getroffen;h;Ich {habe} zufällig eine alte Freundin getroffen.
+vergessen;vergisst;vergaß;vergessen;h;Ich {habe} meinen Schlüssel im Büro vergessen.
+verstehen;versteht;verstand;verstanden;h;Endlich {habe} ich diese Regel verstanden.
+bekommen;bekommt;bekam;bekommen;h;Ich {habe} eine wunderbare Nachricht bekommen.
+ein|laden;lädt ein;lud ein;eingeladen;h;Meine Kollegin {hat} mich zum Abendessen eingeladen.
+waschen;wäscht;wusch;gewaschen;h;Ich {habe} meine Lieblingsbluse mit der Hand gewaschen.
+tragen;trägt;trug;getragen;h;Zur Hochzeit {hat} sie ein blaues Kleid getragen.
+an|kommen;kommt an;kam an;angekommen;s;Wir {sind} spät in der Nacht angekommen.
+auf|stehen;steht auf;stand auf;aufgestanden;s;Heute {bin} ich schon um fünf aufgestanden.
+ein|schlafen;schläft ein;schlief ein;eingeschlafen;s;Beim Film {bin} ich leider eingeschlafen.
+an|ziehen;zieht an;zog an;angezogen;h;Ich {habe} mir einen warmen Pullover angezogen.
+ziehen;zieht;zog;gezogen;hs;Wir {sind} letztes Jahr nach Wien gezogen.
+um|ziehen;zieht um;zog um;umgezogen;s;Wir {sind} im Herbst aufs Land umgezogen.
+ein|steigen;steigt ein;stieg ein;eingestiegen;s;Wir {sind} in Wiener Neustadt in den Zug eingestiegen.
+aus|steigen;steigt aus;stieg aus;ausgestiegen;s;Ich {bin} eine Station zu früh ausgestiegen.
+um|steigen;steigt um;stieg um;umgestiegen;s;In Linz {sind} wir in einen anderen Zug umgestiegen.
+schwimmen;schwimmt;schwamm;geschwommen;s;Wir {sind} quer über den See geschwommen.
+singen;singt;sang;gesungen;h;Der Chor {hat} wunderschön gesungen.
+bitten;bittet;bat;gebeten;h;Ich {habe} meinen Chef um einen freien Tag gebeten.
+an|bieten;bietet an;bot an;angeboten;h;Man {hat} mir eine interessante Stelle angeboten.
+entscheiden;entscheidet;entschied;entschieden;h;Ich {habe} mich für das Studium entschieden.
+empfehlen;empfiehlt;empfahl;empfohlen;h;Die Ärztin {hat} mir mehr Bewegung empfohlen.
+mit|bringen;bringt mit;brachte mit;mitgebracht;h;Unsere Gäste {haben} Blumen mitgebracht.
+nach|denken;denkt nach;dachte nach;nachgedacht;h;Ich {habe} lange über deine Frage nachgedacht.
+mit|nehmen;nimmt mit;nahm mit;mitgenommen;h;Ich {habe} einen Regenschirm mitgenommen.
+aus|gehen;geht aus;ging aus;ausgegangen;s;Am Samstag {sind} wir schick ausgegangen.
+aus|sehen;sieht aus;sah aus;ausgesehen;h;Du {hast} auf dem Foto wunderbar ausgesehen.
+fern|sehen;sieht fern;sah fern;ferngesehen;h;Gestern {haben} wir kaum ferngesehen.
+an|sehen;sieht an;sah an;angesehen;h;Wir {haben} uns die alte Burg angesehen.
+ein|fallen;fällt ein;fiel ein;eingefallen;s;Mir {ist} gerade eine gute Idee eingefallen.
+verlieren;verliert;verlor;verloren;h;Er {hat} seine Brille im Zug verloren.
+gewinnen;gewinnt;gewann;gewonnen;h;Unsere Mannschaft {hat} das Finale gewonnen.
+schließen;schließt;schloss;geschlossen;h;Ich {habe} leise das Fenster geschlossen.
+ab|schließen;schließt ab;schloss ab;abgeschlossen;h;Sie {hat} ihr Studium mit Auszeichnung abgeschlossen.
+springen;springt;sprang;gesprungen;s;Die Kinder {sind} ins kalte Wasser gesprungen.
+sterben;stirbt;starb;gestorben;s;Der berühmte Maler {ist} sehr alt gestorben.
+steigen;steigt;stieg;gestiegen;s;Die Preise {sind} stark gestiegen.
+wachsen;wächst;wuchs;gewachsen;s;Die Tomaten {sind} dieses Jahr wunderbar gewachsen.
+werfen;wirft;warf;geworfen;h;Er {hat} den Ball über den Zaun geworfen.
+weg|werfen;wirft weg;warf weg;weggeworfen;h;Ich {habe} die alten Zeitungen weggeworfen.
+teil|nehmen;nimmt teil;nahm teil;teilgenommen;h;Sie {hat} an einem Malkurs teilgenommen.
+statt|finden;findet statt;fand statt;stattgefunden;h;Das Konzert {hat} im Freien stattgefunden.
+vor|schlagen;schlägt vor;schlug vor;vorgeschlagen;h;Mein Kollege {hat} eine bessere Lösung vorgeschlagen.
+ab|fahren;fährt ab;fuhr ab;abgefahren;s;Der Zug {ist} pünktlich abgefahren.
+los|fahren;fährt los;fuhr los;losgefahren;s;Wir {sind} früh am Morgen losgefahren.
+mit|kommen;kommt mit;kam mit;mitgekommen;s;Meine Schwester {ist} ins Kino mitgekommen.
+zurück|kommen;kommt zurück;kam zurück;zurückgekommen;s;Sie {ist} braun gebrannt aus dem Urlaub zurückgekommen.
+ab|geben;gibt ab;gab ab;abgegeben;h;Ich {habe} die Hausübung rechtzeitig abgegeben.
+aus|geben;gibt aus;gab aus;ausgegeben;h;Wir {haben} zu viel Geld für Kleidung ausgegeben.
+auf|geben;gibt auf;gab auf;aufgegeben;h;Trotz aller Schwierigkeiten {hat} er nie aufgegeben.
+vor|lesen;liest vor;las vor;vorgelesen;h;Die Mutter {hat} den Kindern ein Märchen vorgelesen.
+schneiden;schneidet;schnitt;geschnitten;h;Ich {habe} mir beim Kochen in den Finger geschnitten.
+streiten;streitet;stritt;gestritten;h;Die beiden {haben} sich um eine Kleinigkeit gestritten.
+leiden;leidet;litt;gelitten;h;Er {hat} lange unter dem Lärm gelitten.
+greifen;greift;griff;gegriffen;h;Sie {hat} nach meiner Hand gegriffen.
+scheinen;scheint;schien;geschienen;h;Den ganzen Tag {hat} die Sonne geschienen.
+schweigen;schweigt;schwieg;geschwiegen;h;Er {hat} zu allen Fragen geschwiegen.
+leihen;leiht;lieh;geliehen;h;Ich {habe} mir das Fahrrad meines Bruders geliehen.
+schreien;schreit;schrie;geschrien;h;Das Baby {hat} die halbe Nacht geschrien.
+treiben;treibt;trieb;getrieben;h;Früher {habe} ich viel Sport getrieben.
+beweisen;beweist;bewies;bewiesen;h;Sie {hat} ihr Talent längst bewiesen.
+verzeihen;verzeiht;verzieh;verziehen;h;Ich {habe} ihm seinen Fehler verziehen.
+unterschreiben;unterschreibt;unterschrieb;unterschrieben;h;Ich {habe} den Mietvertrag gestern unterschrieben.
+beschreiben;beschreibt;beschrieb;beschrieben;h;Er {hat} den Weg sehr genau beschrieben.
+erscheinen;erscheint;erschien;erschienen;s;Ihr neues Buch {ist} im Frühling erschienen.
+vermeiden;vermeidet;vermied;vermieden;h;Ich {habe} jeden Streit vermieden.
+verbieten;verbietet;verbot;verboten;h;Die Stadt {hat} das Grillen im Park verboten.
+schieben;schiebt;schob;geschoben;h;Wir {haben} das Sofa an die Wand geschoben.
+verschieben;verschiebt;verschob;verschoben;h;Leider {haben} wir den Termin verschoben.
+fließen;fließt;floss;geflossen;s;Nach dem Gewitter {ist} das Wasser in den Keller geflossen.
+schießen;schießt;schoss;geschossen;h;Der Stürmer {hat} ein herrliches Tor geschossen.
+genießen;genießt;genoss;genossen;h;Wir {haben} die Ruhe am See genossen.
+riechen;riecht;roch;gerochen;h;Es {hat} herrlich nach frischem Brot gerochen.
+frieren;friert;fror;gefroren;h;In der alten Wohnung {habe} ich im Winter oft gefroren.
+biegen;biegt;bog;gebogen;hs;Das Auto {ist} nach links in die Gasse gebogen.
+fliehen;flieht;floh;geflohen;s;Die Familie {ist} vor dem Krieg geflohen.
+wiegen;wiegt;wog;gewogen;h;Ich {habe} das Mehl genau gewogen.
+lügen;lügt;log;gelogen;h;Ich glaube, er {hat} gelogen.
+betrügen;betrügt;betrog;betrogen;h;Der Händler {hat} seine Kunden betrogen.
+heben;hebt;hob;gehoben;h;Er {hat} die schwere Kiste allein gehoben.
+schmelzen;schmilzt;schmolz;geschmolzen;s;Der Schnee {ist} in der Sonne geschmolzen.
+sinken;sinkt;sank;gesunken;s;Die Temperatur {ist} unter null gesunken.
+binden;bindet;band;gebunden;h;Sie {hat} die Blumen zu einem Strauß gebunden.
+verbinden;verbindet;verband;verbunden;h;Die Krankenschwester {hat} die Wunde verbunden.
+klingen;klingt;klang;geklungen;h;Deine Idee {hat} sehr spannend geklungen.
+gelingen;gelingt;gelang;gelungen;s;Der Kuchen {ist} dir wirklich gut gelungen.
+zwingen;zwingt;zwang;gezwungen;h;Niemand {hat} mich dazu gezwungen.
+stinken;stinkt;stank;gestunken;h;Der Müll {hat} fürchterlich gestunken.
+verschwinden;verschwindet;verschwand;verschwunden;s;Meine Katze {ist} plötzlich verschwunden.
+brechen;bricht;brach;gebrochen;hs;Ich {habe} mir beim Skifahren das Bein gebrochen.
+stehlen;stiehlt;stahl;gestohlen;h;Jemand {hat} mein Fahrrad gestohlen.
+gelten;gilt;galt;gegolten;h;Diese Regel {hat} schon immer gegolten.
+werben;wirbt;warb;geworben;h;Die Firma {hat} mit einem bekannten Gesicht geworben.
+bewerben;bewirbt;bewarb;beworben;h;Ich {habe} mich um die Stelle beworben.
+versprechen;verspricht;versprach;versprochen;h;Du {hast} mir einen Spaziergang versprochen.
+unternehmen;unternimmt;unternahm;unternommen;h;Am Wochenende {haben} wir einen Ausflug unternommen.
+zu|nehmen;nimmt zu;nahm zu;zugenommen;h;Der Verkehr {hat} in den letzten Jahren stark zugenommen.
+treten;tritt;trat;getreten;hs;Er {ist} mir aus Versehen auf den Fuß getreten.
+messen;misst;maß;gemessen;h;Die Ärztin {hat} meinen Blutdruck gemessen.
+geschehen;geschieht;geschah;geschehen;s;Was {ist} hier eigentlich geschehen?
+fressen;frisst;fraß;gefressen;h;Der Hund {hat} meine Wurstsemmel gefressen.
+raten;rät;riet;geraten;h;Meine Freundin {hat} mir zu einer Pause geraten.
+braten;brät;briet;gebraten;h;Wir {haben} die Pilze in Butter gebraten.
+laden;lädt;lud;geladen;h;Ich {habe} mein Handy über Nacht geladen.
+schlagen;schlägt;schlug;geschlagen;h;Unser Team {hat} den Favoriten geschlagen.
+graben;gräbt;grub;gegraben;h;Im Garten {haben} wir ein neues Beet gegraben.
+fangen;fängt;fing;gefangen;h;Die Katze {hat} eine Maus gefangen.
+empfangen;empfängt;empfing;empfangen;h;Die Gastgeberin {hat} uns herzlich empfangen.
+erfahren;erfährt;erfuhr;erfahren;h;Von der Hochzeit {habe} ich erst gestern erfahren.
+übertragen;überträgt;übertrug;übertragen;h;Das Fernsehen {hat} das Spiel live übertragen.
+überweisen;überweist;überwies;überwiesen;h;Ich {habe} die Miete schon überwiesen.
+unterhalten;unterhält;unterhielt;unterhalten;h;Wir {haben} uns den ganzen Abend gut unterhalten.
+erhalten;erhält;erhielt;erhalten;h;Ich {habe} Ihre Nachricht erhalten.
+behalten;behält;behielt;behalten;h;Das Geheimnis {habe} ich für mich behalten.
+verlassen;verlässt;verließ;verlassen;h;Er {hat} das Haus ohne Jacke verlassen.
+hängen;hängt;hing;gehangen;hA;Das Bild {hat} jahrelang über dem Sofa gehangen.
+stoßen;stößt;stieß;gestoßen;hs;Ich {habe} mir den Kopf am Regal gestoßen.
+reißen;reißt;riss;gerissen;hs;Das Seil {ist} plötzlich gerissen.
+beißen;beißt;biss;gebissen;h;Der Hund {hat} den Briefträger gebissen.
+pfeifen;pfeift;pfiff;gepfiffen;h;Er {hat} fröhlich eine Melodie gepfiffen.
+reiten;reitet;ritt;geritten;s;Wir {sind} am Strand entlang geritten.
+schleichen;schleicht;schlich;geschlichen;s;Die Katze {ist} leise ins Zimmer geschlichen.
+kriechen;kriecht;kroch;gekrochen;s;Die Schnecke {ist} langsam über den Weg gekrochen.
+vergleichen;vergleicht;verglich;verglichen;h;Ich {habe} die Preise genau verglichen.
+verbringen;verbringt;verbrachte;verbracht;h;Wir {haben} den Sommer am See verbracht.
+nennen;nennt;nannte;genannt;h;Sie {haben} ihre Tochter Lena genannt.
+erkennen;erkennt;erkannte;erkannt;h;Ich {habe} dich mit der neuen Frisur kaum erkannt.
+rennen;rennt;rannte;gerannt;s;Ich {bin} zum Bahnhof gerannt.
+brennen;brennt;brannte;gebrannt;h;Die Kerze {hat} die ganze Nacht gebrannt.
+senden;sendet;sandte;gesandt;h;Sie {hat} mir herzliche Grüße gesandt.
+entstehen;entsteht;entstand;entstanden;s;Aus einem Gespräch {ist} eine Freundschaft entstanden.
+bestehen;besteht;bestand;bestanden;h;Sie {hat} die Prüfung mit Bravour bestanden.
+besitzen;besitzt;besaß;besessen;h;Meine Großeltern {haben} nie ein Auto besessen.
+aus|ziehen;zieht aus;zog aus;ausgezogen;hs;Mein Sohn {ist} letzten Monat ausgezogen.
+ein|ziehen;zieht ein;zog ein;eingezogen;s;Wir {sind} im November ins neue Haus eingezogen.
+leid|tun;tut leid;tat leid;leidgetan;h;Das {hat} mir wirklich leidgetan.
+weh|tun;tut weh;tat weh;wehgetan;h;Nach dem Training {hat} mir alles wehgetan.
+`;
+
+const REG = `machen;macht;machte;gemacht;h
+kaufen;kauft;kaufte;gekauft;h
+spielen;spielt;spielte;gespielt;h
+lernen;lernt;lernte;gelernt;h
+arbeiten;arbeitet;arbeitete;gearbeitet;h
+wohnen;wohnt;wohnte;gewohnt;h
+sagen;sagt;sagte;gesagt;h
+kochen;kocht;kochte;gekocht;h
+warten;wartet;wartete;gewartet;h
+hören;hört;hörte;gehört;h
+reisen;reist;reiste;gereist;s
+ein|kaufen;kauft ein;kaufte ein;eingekauft;h
+auf|räumen;räumt auf;räumte auf;aufgeräumt;h
+besuchen;besucht;besuchte;besucht;h
+erzählen;erzählt;erzählte;erzählt;h
+verkaufen;verkauft;verkaufte;verkauft;h`;
+
+const IEREN = `studieren;h;Meine Tochter hat in Graz Medizin ___.
+telefonieren;h;Ich habe gestern lange mit meiner Schwester ___.
+reparieren;h;Der Mechaniker hat das Auto schnell ___.
+fotografieren;h;Im Urlaub haben wir jeden Sonnenaufgang ___.
+passieren;s;Was ist denn hier ___?
+funktionieren;h;Die neue Kaffeemaschine hat sofort ___.
+diskutieren;h;Wir haben stundenlang über das Thema ___.
+informieren;h;Die Schule hat die Eltern rechtzeitig ___.
+probieren;h;Hast du schon den Apfelstrudel ___?
+organisieren;h;Sie hat die ganze Feier allein ___.
+trainieren;h;Er hat ein Jahr lang für den Marathon ___.
+kopieren;h;Ich habe die Unterlagen für alle ___.
+reservieren;h;Wir haben einen Tisch am Fenster ___.
+gratulieren;h;Alle haben ihr zum Geburtstag ___.
+präsentieren;h;Das Team hat seine Ergebnisse ___.
+marschieren;s;Die Musikkapelle ist durch den ganzen Ort ___.`;
+
+function parse(txt, irr){
+  return txt.trim().split('\n').map((l,i)=>{
+    const [inf,pres,prae,part,aux,ex] = l.split(';');
+    return {inf, d:inf.replace('|',''), sep:inf.includes('|')?inf.split('|')[0]:'', pres, prae, part, aux, ex:ex||'', irr, i};
+  });
+}
+const VERBS = parse(RAW, true);
+const REGV = parse(REG, false);
+const IER = IEREN.trim().split('\n').map(l=>{const [inf,aux,s]=l.split(';');const st=inf.replace(/ieren$/,'');
+  return {inf, d:inf, sep:'', pres:st+'iert', prae:st+'ierte', part:st+'iert', aux, s, irr:false, ieren:true};});
+const BYINF = {}; VERBS.forEach(v=>BYINF[v.inf]=v);
+
+/* Verbfamilien (Ablaut) */
+const FAM = [
+ ['ei – ie – ie',['bleiben','schreiben','schweigen','steigen','scheinen','leihen','treiben','schreien','beweisen','verzeihen','entscheiden','unterschreiben','beschreiben','erscheinen','vermeiden','überweisen']],
+ ['ei – i – i',['schneiden','streiten','reiten','greifen','leiden','pfeifen','reißen','beißen','vergleichen','schleichen']],
+ ['ie – o – o',['fliegen','ziehen','schießen','schließen','verlieren','frieren','riechen','fließen','bieten','biegen','fliehen','wiegen','genießen','verbieten','schieben','verschieben','kriechen']],
+ ['ü/e – o – o',['lügen','betrügen','heben','schmelzen']],
+ ['i – a – u',['finden','singen','trinken','springen','sinken','binden','verbinden','klingen','gelingen','zwingen','stinken','verschwinden']],
+ ['i – a – o',['beginnen','gewinnen','schwimmen']],
+ ['e – a – o',['sprechen','helfen','nehmen','treffen','brechen','sterben','werfen','stehlen','empfehlen','gelten','werben','bewerben','versprechen','unternehmen']],
+ ['e – a – e',['geben','lesen','sehen','essen','vergessen','messen','treten','geschehen','fressen']],
+ ['a – i/ie – a',['schlafen','lassen','fallen','gefallen','halten','raten','braten','fangen','empfangen','hängen','verlassen','behalten','erhalten','unterhalten','laufen','heißen','rufen','stoßen']],
+ ['a – u – a',['fahren','tragen','schlagen','laden','waschen','wachsen','graben','erfahren','übertragen']],
+ ['Mischverben',['bringen','denken','kennen','nennen','rennen','brennen','wissen','senden','verbringen','erkennen']],
+ ['Modalverben',['können','müssen','wollen','dürfen','sollen','mögen']],
+ ['Einzelgänger',['sein','haben','werden','gehen','stehen','verstehen','entstehen','bestehen','tun','kommen','bekommen','sitzen','besitzen','liegen','bitten']]
+];
+function family(v){
+  const base = v.inf.split('|').pop();
+  for(const [n,arr] of FAM){ if(arr.includes(v.inf.replace('|',''))||arr.includes(base)) return {n, others:arr.filter(x=>x!==base && x!==v.d && BYINF[x]).slice(0,3)}; }
+  return null;
+}
+const ZUSTAND = new Set(['werden','wachsen','sterben','ein|schlafen','gelingen','geschehen','sinken','steigen','verschwinden','entstehen','erscheinen','schmelzen','ein|fallen','reißen']);
+const GEPRE = new Set(['gefallen','gewinnen','genießen','gelingen','geschehen']);
+const WCH='A-Za-zÄÖÜäöüß';
+const wordRe = w=>new RegExp('(^|[^'+WCH+'])'+w+'(?!['+WCH+'])');
+const INSEP = ['über','unter','hinter','emp','ent','zer','miss','ver','be','er','ge'];
+
+/* ================= HILFSFUNKTIONEN ================= */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pickN = (a,n)=>shuffle(a).slice(0,n);
+const baseOf = v=>v.inf.split('|').pop();
+const stemOf = v=>{const b=baseOf(v);return b.endsWith('en')?b.slice(0,-2):b.slice(0,-1);};
+function regPres3(v){const s=stemOf(v);let f=/[td]$/.test(s)?s+'et':s+'t'; if(/[sßzx]$/.test(s)) f=s+'t'; return v.sep?f+' '+v.sep:f;}
+const presDiff = v=>v.pres!==regPres3(v);
+const auxWord = v=>({h:'hat',s:'ist',hs:'hat/ist',hA:'hat'}[v.aux]);
+const auxOpts = v=>({h:['hat'],s:['ist'],hs:['hat','ist'],hA:['hat','ist']}[v.aux]);
+const perf = v=>auxWord(v)+' '+v.part;
+function kind(v){
+  if(v.sep) return 'sep';
+  if(v.ieren||/ieren$/.test(v.inf)) return 'ieren';
+  const b=baseOf(v);
+  if(v.part.startsWith('ge') && !GEPRE.has(b)) return 'base';
+  return 'insep';
+}
+const insepPrefix = v=>INSEP.find(p=>v.d.startsWith(p))||'';
+const praeFirst = v=>v.prae.split(' ')[0];
+const isStrong = v=>!praeFirst(v).endsWith('te');
+function group(v){ if(!v.irr) return 'reg'; return isStrong(v)?'stark':'gemischt'; }
+function geSplit(v){ // Partizip mit markiertem ge
+  const k=kind(v), p=v.part;
+  if(k==='sep'){const rest=p.slice(v.sep.length); return v.sep+'·<span class="hl">ge</span>·'+rest.slice(2);}
+  if(k==='base') return '<span class="hl">ge</span>·'+p.slice(2);
+  return p;
+}
+function auxReason(v){
+  if(v.aux==='h') return 'hat – wie die meisten Verben';
+  if(v.aux==='hA') return 'hat – in Österreich und Süddeutschland auch: ist';
+  if(v.aux==='hs') return 'hat oder ist – je nach Satz';
+  if(v.inf==='sein'||v.inf==='bleiben') return 'ist – sein und bleiben immer mit sein';
+  if(ZUSTAND.has(v.inf)) return 'ist – Veränderung eines Zustands';
+  return 'ist – Bewegung von A nach B';
+}
+function vowelChange(v){
+  if(v.inf==='sein'||v.inf==='haben') return '';
+  const pre=v.sep?'':insepPrefix(v); const a=(baseOf(v).slice(pre.length).match(/[aeiouäöü]+/)||[''])[0], b=(v.pres.split(' ')[0].slice(pre.length).match(/[aeiouäöü]+/)||[''])[0];
+  return a!==b?a+' → '+b:'';
+}
+function geExplain(v){
+  const k=kind(v);
+  if(k==='sep') return `<b>${v.sep}-</b> ist eine trennbare Vorsilbe (betont: er ${esc(v.pres)}). Darum steht ge- <b>dazwischen</b>: ${geSplit(v)}.`;
+  if(k==='ieren') return `-ieren-Verben bekommen <b>nie</b> ge- und enden immer auf <b>-iert</b>: ${v.part}.`;
+  if(k==='insep'){const p=insepPrefix(v); return `<b>${p}-</b> ist eine untrennbare Vorsilbe (unbetont) – das Partizip bekommt <b>kein ge-</b>: ${v.part}.`;}
+  return `Verb ohne Vorsilbe – ge- steht <b>vorne</b>: ${geSplit(v)}.`;
+}
+const tipStrong = v=>{
+  if(!v.irr) return `${praeFirst(v)} endet auf -te → regelmäßig → Partizip auf -t`;
+  return isStrong(v)?`${praeFirst(v)} ohne -te → starkes Verb → Partizip auf -en`:`${praeFirst(v)} endet auf -te → Partizip auf -t`;
+};
+
+/* Sprechen – nur auf Knopfdruck */
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+const triple = v=>`${v.d}, ${v.prae}, ${perf(v).replace('hat/ist','hat oder ist')}`;
+
+/* ================= SPEICHER ================= */
+const KEY='uv-tagesverben-v1';
+const today = ()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const INTERVAL=[0,1,3,7,14,30,60];
+let S={perDay:2,learned:{},day:null,streak:0,lastDone:null,auto:true,mine:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)); if(s) S=Object.assign(S,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const learnedList=()=>VERBS.filter(v=>S.learned[v.inf]);
+const dueList=()=>{const t=today();return VERBS.filter(v=>{const l=S.learned[v.inf];return l&&!l.known&&l.due<=t;});};
+function learn(v){ if(!S.learned[v.inf]) S.learned[v.inf]={box:1,due:addDays(today(),1)}; }
+function review(v,ok){const l=S.learned[v.inf]; if(!l) return; l.box=ok?Math.min(l.box+1,6):1; l.due=addDays(today(),INTERVAL[l.box]); }
+
+/* ================= MODUS-UMSCHALTER ================= */
+function paintMode(){$('#mAuto').classList.toggle('on',S.auto);$('#mExp').classList.toggle('on',!S.auto);}
+$('#mAuto').onclick=()=>{S.auto=true;save();paintMode();};
+$('#mExp').onclick=()=>{S.auto=false;save();paintMode();};
+paintMode();
+
+/* ================= TABS ================= */
+let TAB='heute';
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render();});
+function render(){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
+  ({heute:viewHeute,regeln:viewRegeln,wissen:viewWissen,liste:viewListe})[TAB]();
+}
+const V=$('#view');
+
+/* ================= HEUTE ================= */
+function ensureDay(){
+  const t=today();
+  if(!S.day||S.day.date!==t){
+    const next=VERBS.filter(v=>!S.learned[v.inf]).slice(0,S.perDay).map(v=>v.inf);
+    S.day={date:t,verbs:next,done:false}; save();
+  }
+}
+function viewHeute(){
+  ensureDay();
+  const L=learnedList().length, T=VERBS.length, due=dueList().length;
+  const dv=S.day.verbs.map(i=>BYINF[i]);
+  const streakShown = (S.lastDone===today()||S.lastDone===addDays(today(),-1))?S.streak:0;
+  const daysLeft = Math.ceil((T-L)/Math.max(1,S.perDay));
+  V.innerHTML=`
+  <div class="card">
+    <h2>Deine Verben für heute</h2>
+    <div class="bar"><i style="width:${(L/T*100).toFixed(1)}%"></i></div>
+    <div class="stats">
+      <div class="stat"><b>${L}</b><span>von ${T} Verben</span></div>
+      <div class="stat"><b>${streakShown}</b><span>Tage in Folge</span></div>
+      <div class="stat"><b>${L>=T?0:daysLeft}</b><span>Tage bis zur ganzen Liste</span></div>
+    </div>
+    <div class="small muted" style="margin-bottom:6px">Wie viele neue Verben möchtest du pro Tag lernen?</div>
+    <div class="pick" id="pd">${[1,2,3,4,5,7,10].map(n=>`<button class="${n===S.perDay?'on':''}" data-n="${n}">${n}</button>`).join('')}</div>
+    <div style="margin:12px 0 4px">${dv.length?dv.map(v=>`<span class="chip b">${v.d}</span>`).join(''):'<span class="muted">Du hast alle Verben der Liste gelernt – jetzt nur noch wiederholen.</span>'}</div>
+    <div class="row" style="margin-top:10px">
+      ${S.day.done
+        ?`<span class="chip p">✓ Für heute geschafft</span><button class="btn alt small" id="again">Heutige Verben noch einmal</button><button class="btn lilac small" id="more">Noch ein Verb dazunehmen</button>`
+        :(dv.length?`<button class="btn" id="go">Los geht's</button>`:'')}
+      <button class="btn petrol ${due?'':'alt'}" id="rev" ${due?'':'disabled'}>Wiederholen${due?` (${due} fällig)`:''}</button>
+      ${L?`<button class="btn alt small" id="free">Alle gelernten üben</button>`:''}
+    </div>
+  </div>
+  <div class="card small muted">So funktioniert's: Jeden Tag kommen neue Verben dazu. Gelernte Verben kommen nach 1, 3, 7, 14 und 30 Tagen zur Wiederholung zurück – so bleiben sie dauerhaft im Kopf. Kennst du ein Verb schon? Unter „Alle Verben“ kannst du es mit „kann ich“ abhaken.</div>`;
+  V.querySelectorAll('#pd button').forEach(b=>b.onclick=()=>{S.perDay=+b.dataset.n; if(!S.day.done){S.day=null;} save(); viewHeute();});
+  const go=$('#go'); if(go) go.onclick=()=>startDay(dv);
+  const ag=$('#again'); if(ag) ag.onclick=()=>startDay(dv,true);
+  const mo=$('#more'); if(mo) mo.onclick=()=>{const n=VERBS.find(v=>!S.learned[v.inf]&&!S.day.verbs.includes(v.inf)); if(!n) return; S.day.verbs.push(n.inf); save(); startDay([n],true);};
+  $('#rev').onclick=()=>startReview(dueList().slice(0,15));
+  const fr=$('#free'); if(fr) fr.onclick=()=>startReview(pickN(learnedList(),10),true);
+}
+
+function startDay(list,extra){
+  let i=0;
+  const showCard=()=>{
+    const v=list[i];
+    V.innerHTML=`<div class="card vcard">
+      <div class="qhead"><span>Neues Verb ${i+1} von ${list.length}</span><span>Lernkarte</span></div>
+      ${cardHTML(v)}
+      <div class="navrow"><button class="btn alt small" id="bk" ${i?'':'disabled'}>Zurück</button>
+      <button class="btn" id="nx">${i<list.length-1?'Nächstes Verb':'Jetzt üben'}</button></div></div>`;
+    wireSpk();
+    $('#bk').onclick=()=>{i--;showCard();};
+    $('#nx').onclick=()=>{ if(i<list.length-1){i++;showCard();} else typingPhase(); };
+  };
+  const typingPhase=()=>{
+    const items=[];
+    list.forEach(v=>{ if(presDiff(v)) items.push({v,f:'pres'}); items.push({v,f:'prae'}); items.push({v,f:'perf'}); });
+    runTyping(shuffleKeep(items),'Formen eintippen',()=>rulePhase());
+  };
+  const rulePhase=()=>{
+    const qs=[];
+    list.forEach(v=>{ qs.push(qGe(v)); const a=qAux(v); if(a) qs.push(a); qs.push(qEnding(v)); });
+    runMC(shuffle(qs),'Regel-Check zu deinen Verben',()=>finish());
+  };
+  const finish=()=>{
+    list.forEach(learn);
+    if(!S.day.done){ const t=today(); S.streak=(S.lastDone===addDays(t,-1))?S.streak+1:(S.lastDone===t?S.streak:1); S.lastDone=t; S.day.done=true; }
+    save();
+    V.innerHTML=`<div class="card" style="text-align:center">
+      <div class="big">Geschafft!</div>
+      <p>Diese Verben gehören jetzt dir:</p>
+      <div>${list.map(v=>`<span class="chip p">${v.d} – ${v.prae} – ${perf(v)}</span>`).join(' ')}</div>
+      <p class="muted small">Morgen kommen sie zur ersten Wiederholung zurück.</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="hm">Zur Übersicht</button><button class="btn lilac" id="rr">Regeln üben</button></div></div>`;
+    $('#hm').onclick=()=>viewHeute();
+    $('#rr').onclick=()=>{TAB='regeln';render();};
+  };
+  showCard();
+}
+function shuffleKeep(items){ // mischen, aber nicht zweimal dasselbe Verb direkt hintereinander, wenn möglich
+  for(let t=0;t<30;t++){const s=shuffle(items); if(s.every((x,i)=>!i||x.v!==s[i-1].v)) return s;}
+  return shuffle(items);
+}
+function cardHTML(v){
+  const f=family(v), k=kind(v);
+  const chips=[];
+  chips.push(`<span class="chip">${group(v)==='stark'?'stark: Partizip auf -en':(partVowel(v)?'Mischverb: Vokalwechsel, Partizip auf -t':'Präteritum -te → Partizip auf -t')}</span>`);
+  chips.push(`<span class="chip b">${{sep:'trennbar: ge in der Mitte',insep:'untrennbar: kein ge-',base:'ge- vorne',ieren:'-ieren: kein ge-'}[k]}</span>`);
+  chips.push(`<span class="chip p">${auxReason(v)}</span>`);
+  const vc=vowelChange(v); if(presDiff(v)&&vc) chips.push(`<span class="chip g">Präsens: ${vc} (du, er/sie/es)</span>`);
+  const ex=v.ex.replace(/\{(.+?)\}/,'<b>$1</b>').replace(wordRe(v.part),'$1<b>'+v.part+'</b>');
+  return `<div class="inf">${v.d}<button class="spk" data-say="${esc(triple(v))}" title="Vorlesen">🔊</button></div>
+    <div class="forms">
+      <div><span>Präsens · er/sie/es</span><b>${v.pres}</b></div>
+      <div><span>Präteritum · er/sie/es</span><b>${v.prae}</b></div>
+      <div><span>Perfekt · er/sie/es</span><b>${auxWord(v)} ${geSplit(v)}</b></div>
+    </div>
+    <div>${chips.join('')}</div>
+    ${f?`<div class="small" style="margin-top:6px">${famLine(v,f)}</div>`:''}
+    <div class="ex">${ex}</div>`;
+}
+function partVowel(v){const pre=v.sep?'':insepPrefix(v);const a=(baseOf(v).slice(pre.length).match(/[aeiouäöü]+/)||[''])[0];const p=v.part.slice(v.sep.length).replace(/^ge/,'').slice(pre.length);const b=(p.match(/[aeiouäöü]+/)||[''])[0];return a!==b;}
+function famLine(v,f){
+  if(f.n==='Einzelgänger') return `<b class="hl">Einzelgänger</b> – eigene Formen, die man einfach auswendig lernt (wie ${f.others.join(', ')})`;
+  if(f.n==='Mischverben'||f.n==='Modalverben') return `<b class="hl">${f.n}</b> – genauso gebaut: ${f.others.join(', ')}`;
+  return `<b class="hl">Familie ${f.n}</b>${f.others.length?` – genauso wie: ${f.others.join(', ')}`:''}`;
+}
+function wireSpk(){V.querySelectorAll('.spk').forEach(b=>b.onclick=()=>speak(b.dataset.say));}
+
+function startReview(list,free){
+  if(!list.length){viewHeute();return;}
+  const items=list.map(v=>{const fs=['prae','perf']; if(presDiff(v)) fs.push('pres'); return {v,f:fs[Math.floor(Math.random()*fs.length)],rev:true};});
+  runTyping(items, free?'Freies Üben':'Wiederholung', res=>{
+    if(!free){ list.forEach(v=>review(v,!res.wrong.has(v.inf))); save(); }
+    V.innerHTML=`<div class="card" style="text-align:center"><div class="big">${list.length-res.wrong.size} von ${list.length} auf Anhieb gewusst</div>
+      ${res.wrong.size?`<p>Diese Verben kommen morgen noch einmal:</p><div>${[...res.wrong].map(i=>`<span class="chip">${BYINF[i].d} – ${BYINF[i].prae} – ${perf(BYINF[i])}</span>`).join('')}</div>`:'<p>Alles saß. Die Verben rücken eine Stufe weiter und kommen erst später wieder.</p>'}
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="hm">Zur Übersicht</button></div></div>`;
+    $('#hm').onclick=()=>viewHeute();
+  });
+}
+
+/* ================= TIPP-ÜBUNG ================= */
+const LABEL={pres:'Präsens · er/sie/es',prae:'Präteritum · er/sie/es',perf:'Perfekt · er/sie/es – mit hat oder ist'};
+function norm(s){return s.toLowerCase().replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim().replace(/^(er|sie|es|man) /,'').replace(/\bsich /,'');}
+const ssn=s=>s.replace(/ß/g,'ss');
+function expected(v,f){ if(f==='pres') return [v.pres]; if(f==='prae') return [v.prae]; return auxOpts(v).map(a=>a+' '+v.part); }
+function check(v,f,inp){
+  const n=norm(inp), ex=expected(v,f).map(e=>e.toLowerCase());
+  if(ex.includes(n)) return {ok:true};
+  if(ex.map(ssn).includes(ssn(n))) return {ok:true,ss:true};
+  if(f==='perf'){
+    if(n===v.part.toLowerCase()||ssn(n)===ssn(v.part.toLowerCase())) return {ok:false,soft:'Fast! Es fehlt noch das Hilfsverb: hat oder ist?'};
+    const parts=n.split(' '); if(parts.length===2 && ssn(parts[1])===ssn(v.part.toLowerCase())) return {ok:false,auxWrong:true};
+  }
+  return {ok:false};
+}
+function tipFor(v,f){
+  if(f==='perf') return `${auxWord(v)} ${geSplit(v)} · ${tipStrong(v)} · ${auxReason(v)}`;
+  if(f==='prae'){const fa=family(v); return `ich/er/sie/es ${v.prae} – ohne Endung${fa?` · Familie ${fa.n}`:''}`;}
+  const vc=vowelChange(v); return `${v.pres}${vc?` · Vokalwechsel ${vc} nur bei du und er/sie/es`:''}`;
+}
+function runTyping(items,title,done){
+  let i=0, wrong=new Set(), copyMode=false;
+  const show=()=>{
+    const it=items[i], v=it.v; copyMode=false;
+    V.innerHTML=`<div class="card">
+      <div class="qhead"><span>${title}</span><span>${i+1} / ${items.length}</span></div>
+      <div class="bar" style="height:6px;margin-bottom:8px"><i style="width:${(i/items.length*100)}%"></i></div>
+      <div class="qprompt">${v.d} <button class="spk" data-say="${esc(v.d)}" title="Vorlesen" style="width:30px;height:30px;font-size:.85rem">🔊</button></div>
+      <div class="qsub">${LABEL[it.f]}</div>
+      <div class="tin"><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${it.f==='perf'?'z. B. ist gegangen':'Form eintippen'}"><button class="btn" id="ck">Prüfen</button></div>
+      <div class="row"><div class="uml">${['ä','ö','ü','ß'].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>
+        <button class="btn alt small" id="sol">Weiß ich nicht</button></div>
+      <div class="fb" id="fb"></div>
+      <div class="navrow" id="nv"></div></div>`;
+    wireSpk();
+    const inp=$('#ti'); inp.focus();
+    V.querySelectorAll('.uml button').forEach(b=>b.onclick=()=>{const s=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,s)+b.dataset.c+inp.value.slice(inp.selectionEnd??s);inp.focus();inp.selectionStart=inp.selectionEnd=s+1;});
+    const fb=$('#fb');
+    const right=extra=>{
+      inp.className='ok'; inp.disabled=true; $('#ck').disabled=true; $('#sol').disabled=true;
+      fb.className='fb ok'; fb.innerHTML=(copyMode?'Jetzt sitzt es. ':'Richtig! ')+tipFor(v,it.f)+(extra||'');
+      const next=()=>{i++; i<items.length?show():done({wrong});};
+      if(S.auto && !copyMode){ setTimeout(next, 1700); }
+      else { $('#nv').innerHTML='<span></span><button class="btn" id="wn">Weiter</button>'; $('#wn').onclick=next; $('#wn').focus(); }
+    };
+    const reveal=msg=>{
+      wrong.add(v.inf); copyMode=true; inp.className='no'; inp.value=''; inp.focus();
+      fb.className='fb no'; fb.innerHTML=`${msg||''}Richtig ist: <b>${expected(v,it.f).join(' / ')}</b>. Tippe die Form jetzt einmal ab – so prägt sie sich ein.`;
+    };
+    const doCheck=()=>{
+      const val=inp.value; if(!val.trim()) return;
+      const r=check(v,it.f,val);
+      if(r.ok) return right(r.ss?' <br><span class="small">Achtung: Im österreichischen und deutschen Deutsch schreibt man hier <b>ß</b>.</span>':'');
+      if(copyMode){ inp.className='no'; fb.innerHTML=`Noch nicht ganz. Richtig ist: <b>${expected(v,it.f).join(' / ')}</b> – tippe genau diese Form.`; return; }
+      if(r.soft){ fb.className='fb no'; fb.innerHTML=r.soft; return; }
+      if(r.auxWrong) return reveal(`Das Partizip stimmt, nur das Hilfsverb nicht (${auxReason(v)}). `);
+      reveal('');
+    };
+    $('#ck').onclick=doCheck;
+    inp.onkeydown=e=>{ if(e.key==='Enter'){ if(inp.disabled){const w=$('#wn'); if(w) w.click();} else doCheck(); } };
+    $('#sol').onclick=()=>reveal('');
+  };
+  show();
+}
+
+/* ================= MULTIPLE CHOICE ================= */
+function runMC(qs,title,done){
+  let i=0, first=0;
+  const show=()=>{
+    const q=qs[i]; let tried=false;
+    const opts=shuffle(q.options);
+    V.innerHTML=`<div class="card">
+      <div class="qhead"><span>${title}</span><span>${i+1} / ${qs.length}</span></div>
+      <div class="bar" style="height:6px;margin-bottom:8px"><i style="width:${(i/qs.length*100)}%"></i></div>
+      <div class="qprompt">${q.prompt}</div>
+      ${q.sub?`<div class="qsub">${q.sub}</div>`:''}
+      <div class="opts">${opts.map((o,k)=>`<button data-k="${k}">${o.t}</button>`).join('')}</div>
+      <div class="fb" id="fb"></div>
+      <div class="navrow" id="nv"></div></div>`;
+    wireSpk();
+    const fb=$('#fb');
+    V.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+      const o=opts[+b.dataset.k];
+      if(o.ok){
+        b.classList.add('ok'); if(!tried) first++;
+        V.querySelectorAll('.opts button').forEach(x=>x.disabled=true);
+        fb.className='fb ok'; fb.innerHTML=q.explain;
+        const next=()=>{i++; i<qs.length?show():(done?done(first):mcEnd(first,qs.length,title));};
+        if(S.auto&&!tried) setTimeout(next,1800);
+        else {$('#nv').innerHTML='<span></span><button class="btn" id="wn">Weiter</button>';$('#wn').onclick=next;$('#wn').focus();}
+      } else {
+        tried=true; b.classList.add('no'); b.disabled=true;
+        fb.className='fb no'; fb.innerHTML=q.hint||'Noch nicht – schau dir die Formen noch einmal genau an und versuch es weiter.';
+      }
+    });
+  };
+  show();
+}
+function mcEnd(n,t,title){
+  V.innerHTML=`<div class="card" style="text-align:center"><div class="big">${n} von ${t} auf Anhieb richtig</div>
+  <p class="muted">${title}</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="ag">Noch eine Runde</button><button class="btn alt" id="bk">Zur Regel-Übersicht</button></div></div>`;
+  $('#ag').onclick=()=>startTraining(LAST);
+  $('#bk').onclick=()=>viewRegeln();
+}
+
+/* ---- Fragengeneratoren ---- */
+function qEnding(v){
+  const ok=v.irr?(isStrong(v)?'en':'t'):'t';
+  return {prompt:`${v.d} <span class="muted small">· Präteritum: ${v.prae}</span>`, sub:'Worauf endet das Partizip II?',
+    options:[{t:'Partizip auf -en',ok:ok==='en'},{t:'Partizip auf -t',ok:ok==='t'}],
+    hint:'Tipp: Schau aufs Präteritum. Endet es auf -te?',
+    explain:`${tipStrong(v)}: <b>${perf(v)}</b>${v.irr&&!isStrong(v)&&partVowel(v)?' (Mischverb: -te und -t, aber trotzdem Vokalwechsel)':''}.`};
+}
+function qGe(v){
+  const k=kind(v);
+  return {prompt:`${v.d}`, sub:'Wo steht ge- im Partizip II?',
+    options:[{t:'ge- vorne: ge…',ok:k==='base'},{t:'ge- nach der Vorsilbe: …ge…',ok:k==='sep'},{t:'kein ge- im Partizip',ok:k==='insep'||k==='ieren'}],
+    hint:'Tipp: Hat das Verb eine Vorsilbe? Ist sie betont und trennbar (an-, auf-, mit-…) oder unbetont (be-, ver-, er-…)?',
+    explain:geExplain(v)};
+}
+const AUXPAIR={habe:'bin',hast:'bist',hat:'ist',haben:'sind',habt:'seid',bin:'habe',bist:'hast',ist:'hat',sind:'haben',seid:'habt'};
+function qAux(v){
+  if(v.aux==='hA'||!v.ex) return null;
+  const m=v.ex.match(/\{(.+?)\}/); if(!m) return null;
+  const a=m[1], other=AUXPAIR[a]; if(!other) return null;
+  const isSein=['bin','bist','ist','sind','seid'].includes(a);
+  let why;
+  if(v.aux==='hs') why=isSein?`${v.d} geht mit hat und ist. Hier beschreibt es eine Bewegung oder Veränderung ohne Akkusativobjekt → <b>${a}</b>.`:`${v.d} geht mit hat und ist. Hier hat es ein Akkusativobjekt → <b>${a}</b>.`;
+  else why=`Perfekt mit ${isSein?'sein':'haben'}: ${auxReason(v).replace(/^(hat|ist) – /,'')} → <b>${a} ${v.part}</b>.`;
+  return {prompt:v.ex.replace(/\{.+?\}/,'<span class="gap">___</span>'), sub:'hat oder ist? Wähle die passende Form.',
+    options:[{t:a,ok:true},{t:other,ok:false}], hint:'Tipp: Bewegung von A nach B oder Veränderung eines Zustands → sein. Sonst meistens haben.', explain:why};
+}
+function qIeren(v){
+  const opts=[{t:v.part,ok:true},{t:'ge'+v.part,ok:false},{t:v.prae,ok:false},{t:v.inf,ok:false}];
+  return {prompt:v.s.replace('___','<span class="gap">___</span>'), sub:`Perfekt von <b>${v.inf}</b>`,
+    options:opts, hint:'Tipp: -ieren-Verben sind regelmäßig und bekommen im Partizip nie ge-.',
+    explain:`${v.inf} → <b>${v.part}</b>: kein ge-, Endung -iert${v.aux==='s'?' (hier mit ist: '+(v.inf==='passieren'?'passieren geht immer mit sein':'Bewegung')+')':''}.`};
+}
+function qPres(v){
+  const reg=regPres3(v);
+  const cand=[{t:v.pres,ok:true},{t:reg,ok:false},{t:v.prae,ok:false},{t:v.part,ok:false}];
+  const seen=new Set(); const opts=cand.filter(o=>!seen.has(o.t)&&seen.add(o.t));
+  const vc=vowelChange(v);
+  return {prompt:`${v.d}`, sub:'Präsens · er/sie/es – welche Form ist richtig?', options:opts,
+    hint:'Tipp: Gesucht ist die Gegenwart. Viele starke Verben wechseln im Präsens bei du und er/sie/es den Vokal.',
+    explain:`er/sie/es <b>${v.pres}</b>${vc?` – Vokalwechsel ${vc}, aber nur bei du und er/sie/es (ich ${stemOf(v)}e${v.sep?' '+v.sep:''}, wir ${baseOf(v)}${v.sep?' '+v.sep:''})`:''}.`};
+}
+function wirPrae(v){const t=v.prae.split(' ');t[0]+=t[0].endsWith('e')?'n':'en';return t.join(' ');}
+function qPraePerson(v){
+  const p=['ich','er/sie/es','wir'][Math.floor(Math.random()*3)];
+  const ichPr=stemOf(v)+'e'+(v.sep?' '+v.sep:''), wirPr=baseOf(v)+(v.sep?' '+v.sep:'');
+  const correct=p==='wir'?wirPrae(v):v.prae;
+  const presP={ich:ichPr,'er/sie/es':v.pres,wir:wirPr}[p];
+  const cand=[{t:correct,ok:true},{t:p==='wir'?v.prae:wirPrae(v),ok:false},{t:presP,ok:false},{t:v.part,ok:false}];
+  const seen=new Set(); const opts=cand.filter(o=>!seen.has(o.t)&&seen.add(o.t));
+  return {prompt:`${v.d} <span class="muted small">· Präteritum</span>`, sub:`Welche Form passt zu <b>${p}</b>?`, options:opts,
+    hint:'Tipp: Gesucht ist die Vergangenheit (Präteritum) – nicht das Präsens und nicht das Partizip.',
+    explain:`${p} <b>${correct}</b>. Im Präteritum haben ich und er/sie/es <b>keine Endung</b> (ich ${v.prae}, er ${v.prae}), wir und sie bekommen -en (wir ${wirPrae(v)}).`};
+}
+function qGroup(v){
+  const g=group(v);
+  return {prompt:`${v.d} – ${v.prae} – ${perf(v)}`, sub:'Zu welcher Gruppe gehört das Verb?',
+    options:[{t:'stark: Vokalwechsel, Partizip auf -en',ok:g==='stark'},{t:'gemischt: Vokalwechsel und -te / -t',ok:g==='gemischt'},{t:'regelmäßig: kein Vokalwechsel, -te / -t',ok:g==='reg'}],
+    hint:'Tipp: Achte auf zwei Dinge – ändert sich der Vokal, und gibt es die Endungen -te und -t?',
+    explain:{stark:`${v.prae} ohne -te, Partizip ${v.part} auf -en → <b>starkes Verb</b>.`,gemischt:`${v.prae} und ${v.part}: Endungen wie regelmäßige Verben, aber mit Vokalwechsel → <b>Mischverb</b>.`,reg:`${v.prae}, ${v.part}: Stamm bleibt gleich, -te und -t → <b>regelmäßig</b>.`}[g]};
+}
+function qGap(v){
+  const m=v.ex.match(/\{(.+?)\}/); const s=v.ex.replace(/\{(.+?)\}/,'$1');
+  const cand=[{t:v.part,ok:true},{t:v.prae,ok:false},{t:v.pres,ok:false},{t:v.d,ok:false}];
+  const seen=new Set(); const opts=cand.filter(o=>!seen.has(o.t)&&seen.add(o.t));
+  return {prompt:s.replace(wordRe(v.part),'$1<span class="gap">___</span>'), sub:`Perfekt von <b>${v.d}</b> – welche Form fehlt?`, options:opts,
+    hint:'Tipp: Mit hat/ist im Satz brauchst du das Partizip II.',
+    explain:`${m[1]} … <b>${v.part}</b> – Partizip II · ${tipStrong(v)}.`};
+}
+
+/* ================= REGELN ÜBEN ================= */
+const TRAININGS=[
+ {id:'end',t:'-en oder -t?',d:'Starke Verben → Partizip auf -en, Präteritum mit -te → -t'},
+ {id:'ge',t:'Wo steht ge-?',d:'trennbar, untrennbar, -ieren oder ohne Vorsilbe'},
+ {id:'aux',t:'hat oder ist?',d:'Bewegung, Veränderung – oder haben'},
+ {id:'ier',t:'-ieren-Verben',d:'kein ge-, immer -iert'},
+ {id:'grp',t:'stark, gemischt, regelmäßig',d:'Erkenne die Gruppe an den Formen'},
+ {id:'pres',t:'Präsens: Vokalwechsel',d:'er fährt, sie liest, er nimmt'},
+ {id:'praep',t:'Präteritum: ich, er, wir',d:'ich ging, er ging, wir gingen'},
+ {id:'gap',t:'Lückensätze Perfekt',d:'Das richtige Partizip im Satz'},
+ {id:'mix',t:'Großer Mix',d:'Alles durcheinander'}
+];
+let LAST='mix';
+function pool(){ const L=learnedList(); return (S.mine&&L.length>=6)?L:VERBS; }
+const EXC_END=new Set(['werden']);
+function genQs(id,n=10){
+  const P=pool();
+  const gen={
+    end:()=>pickN([...P.filter(v=>!EXC_END.has(v.inf)),...pickN(REGV,4)],n).map(qEnding),
+    ge:()=>pickN([...P,...pickN(REGV,3),...pickN(IER,3)],n).map(qGe),
+    aux:()=>pickN(P.filter(v=>v.aux!=='hA'),n).map(qAux).filter(Boolean),
+    ier:()=>pickN(IER,n).map(qIeren),
+    grp:()=>pickN([...P.filter(v=>!EXC_END.has(v.inf)&&v.inf!=='haben'),...pickN(REGV,4)],n).map(qGroup),
+    pres:()=>pickN(P.filter(v=>presDiff(v)&&vowelChange(v)),n).map(qPres),
+    praep:()=>pickN(P.filter(v=>!['sein','haben','werden','können','müssen','wollen','dürfen','sollen','mögen','wissen'].includes(v.inf)),n).map(qPraePerson),
+    gap:()=>pickN(P,n).map(qGap),
+  };
+  if(id==='mix'){ const ids=Object.keys(gen); return shuffle(ids.flatMap(k=>gen[k]().slice(0,2))).slice(0,n); }
+  return gen[id]();
+}
+function startTraining(id){ LAST=id; const t=TRAININGS.find(x=>x.id===id); runMC(genQs(id),t.t); }
+function viewRegeln(){
+  const L=learnedList().length;
+  V.innerHTML=`<div class="card"><h2>Regeln üben</h2>
+   <div class="row small" style="margin-bottom:10px"><span class="muted">Verben aus:</span>
+    <div class="seg"><button id="pa" class="${!S.mine?'on':''}">der ganzen Liste</button><button id="pm" class="${S.mine?'on':''}" ${L<6?'disabled title="ab 6 gelernten Verben"':''}>meinen gelernten (${L})</button></div></div>
+   <div class="tlist">${TRAININGS.map(t=>`<button data-id="${t.id}"><b>${t.t}</b><span>${t.d}</span></button>`).join('')}</div></div>`;
+  $('#pa').onclick=()=>{S.mine=false;save();viewRegeln();};
+  $('#pm').onclick=()=>{if(L>=6){S.mine=true;save();viewRegeln();}};
+  V.querySelectorAll('.tlist button').forEach(b=>b.onclick=()=>startTraining(b.dataset.id));
+}
+
+/* ================= WISSEN ================= */
+function viewWissen(){
+  const famRows=FAM.map(([n,a])=>`<tr><td><b>${n}</b></td><td>${a.filter(x=>BYINF[x]).slice(0,8).join(', ')}</td></tr>`).join('');
+  V.innerHTML=`<div class="card"><h2>Alles, was du über unregelmäßige Verben wissen musst</h2>
+  <details open><summary>So schaffst du die ganze Liste</summary>
+   <p>Die Liste ist lang – auf einmal ist sie zu viel. Ein bis drei Verben pro Tag dagegen gehen leicht, und nach ein paar Wochen kennst du alle. Lerne immer die <b>ganze Reihe</b> mit Hilfsverb: <i>gehen – ging – ist gegangen</i>. Gelernte Verben kommen nach 1, 3, 7, 14 und 30 Tagen zur Wiederholung zurück. Erst durch dieses Wiederholen wandern sie ins Langzeitgedächtnis.</p></details>
+  <details><summary>Die goldene Regel: -en oder -t?</summary>
+   <p>Schau aufs Präteritum:</p>
+   <ul><li>Präteritum <b>ohne -te</b> (ging, sprach, fuhr) → starkes Verb → Partizip auf <b>-en</b>: gegangen, gesprochen, gefahren.</li>
+   <li>Präteritum <b>mit -te</b> → Partizip auf <b>-t</b>. Das gilt für regelmäßige Verben (machte – gemacht) und für die Mischverben (brachte – gebracht).</li></ul>
+   <p class="small muted">Ausnahme: werden – wurde – geworden.</p></details>
+  <details><summary>Drei Gruppen: stark, gemischt, regelmäßig</summary>
+   <table><tr><th>Gruppe</th><th>Merkmal</th><th>Beispiel</th></tr>
+   <tr><td>stark</td><td>Vokalwechsel, Präteritum ohne Endung, Partizip -en</td><td>trinken – trank – getrunken</td></tr>
+   <tr><td>gemischt</td><td>Vokalwechsel <i>und</i> -te / -t</td><td>denken – dachte – gedacht</td></tr>
+   <tr><td>regelmäßig</td><td>kein Vokalwechsel, -te / -t</td><td>kaufen – kaufte – gekauft</td></tr></table>
+   <p class="small">Mischverben: bringen, denken, kennen, nennen, rennen, brennen, wissen, senden, dazu die Modalverben (können – konnte – gekonnt).</p></details>
+  <details><summary>Wo steht ge-?</summary>
+   <ul><li><b>Ohne Vorsilbe:</b> ge- vorne → <span class="hl">ge</span>gangen, <span class="hl">ge</span>schrieben.</li>
+   <li><b>Trennbare Vorsilbe</b> (betont, im Satz am Ende: „Er kommt <u>an</u>.“): ge- steht <b>zwischen</b> Vorsilbe und Verb → an<span class="hl">ge</span>kommen, ein<span class="hl">ge</span>laden, teil<span class="hl">ge</span>nommen.<br><span class="small muted">ab-, an-, auf-, aus-, bei-, ein-, fern-, los-, mit-, nach-, vor-, weg-, zu-, zurück-, teil-, statt- …</span></li>
+   <li><b>Untrennbare Vorsilbe</b> (unbetont, bleibt immer am Verb): <b>kein ge-</b> → verstanden, bekommen, empfohlen, entschieden.<br><span class="small muted">be-, emp-, ent-, er-, ge-, miss-, ver-, zer-</span></li>
+   <li><b>-ieren-Verben:</b> kein ge- → studiert, telefoniert.</li></ul>
+   <p class="small">Doppelgänger: <b>um-, über-, unter-, durch-</b> können beides sein. umsteigen ist trennbar (umgestiegen), unterschreiben ist untrennbar (unterschrieben). Der Trick: Liegt die Betonung auf der Vorsilbe, ist sie trennbar.</p></details>
+  <details><summary>Die -ieren-Verben</summary>
+   <p>Sie sind alle <b>regelmäßig</b>, bekommen <b>nie ge-</b> und enden im Partizip immer auf <b>-iert</b>: studieren – studierte – hat studiert, passieren – passierte – ist passiert.</p></details>
+  <details><summary>haben oder sein?</summary>
+   <p><b>sein</b> brauchst du bei:</p>
+   <ul><li>Bewegung von A nach B: gehen, fahren, fliegen, laufen, kommen, steigen, umziehen …</li>
+   <li>Veränderung eines Zustands: werden, wachsen, sterben, einschlafen, aufwachen, schmelzen, verschwinden …</li>
+   <li>immer: sein, bleiben, passieren, geschehen, gelingen</li></ul>
+   <p><b>haben</b> brauchen alle anderen Verben – auch alle Verben mit Akkusativobjekt und alle reflexiven Verben (ich habe mich beworben).</p>
+   <p>Manche Verben gehen mit beidem: „Ich <b>bin</b> nach Graz gefahren“ (Bewegung), aber „Ich <b>habe</b> das Auto in die Garage gefahren“ (Akkusativobjekt).</p>
+   <p class="small"><b>Österreich und Süddeutschland:</b> Bei sitzen, stehen, liegen und hängen sagt man meist <i>ist</i>: Ich bin lange gesessen. In Deutschland: Ich habe lange gesessen. Beides ist richtig.</p>
+   <p class="small">Unter „Alle Verben“ findest du mit dem Filter „Perfekt mit sein“ alle sein-Verben der Liste.</p></details>
+  <details><summary>Präsens: Vokalwechsel bei du und er/sie/es</summary>
+   <p>Viele starke Verben ändern im Präsens den Vokal – aber <b>nur bei du und er/sie/es</b>:</p>
+   <table><tr><th>Wechsel</th><th>Beispiel</th></tr>
+   <tr><td>e → i</td><td>sprechen: du sprichst, er spricht</td></tr>
+   <tr><td>e → ie</td><td>lesen: du liest, er liest</td></tr>
+   <tr><td>a → ä</td><td>fahren: du fährst, er fährt</td></tr>
+   <tr><td>au → äu</td><td>laufen: du läufst, er läuft</td></tr>
+   <tr><td>o → ö</td><td>stoßen: du stößt, er stößt</td></tr></table>
+   <p class="small">ich spreche, wir sprechen, ihr sprecht – hier bleibt der Vokal.</p></details>
+  <details><summary>Präteritum: die Endungen</summary>
+   <table><tr><td>ich ging</td><td>wir gingen</td></tr><tr><td>du gingst</td><td>ihr gingt</td></tr><tr><td>er/sie/es ging</td><td>sie/Sie gingen</td></tr></table>
+   <p>Wichtig: <b>ich</b> und <b>er/sie/es</b> haben im Präteritum <b>keine Endung</b>. Bei den Mischverben bleibt das -e: ich brachte, wir brachten.</p></details>
+  <details><summary>Verbfamilien – gleiche Vokalreihe, leichter merken</summary>
+   <p>Viele starke Verben folgen demselben Vokalmuster. Wer eines kennt, kennt die ganze Familie.</p>
+   <table>${famRows}</table></details>
+  <details><summary>Modalverben, haben, sein, werden</summary>
+   <table><tr><th>Infinitiv</th><th>Präsens</th><th>Präteritum</th><th>Perfekt</th></tr>
+   ${['sein','haben','werden','können','müssen','wollen','dürfen','sollen','mögen','wissen'].map(i=>{const v=BYINF[i];return `<tr><td>${v.d}</td><td>${v.pres}</td><td>${v.prae}</td><td>${perf(v)}</td></tr>`;}).join('')}</table>
+   <p class="small">Modalverben verlieren im Präteritum den Umlaut: können – konnte, müssen – musste, dürfen – durfte. Mit einem zweiten Verb steht im Perfekt der Infinitiv: Ich habe nicht kommen können.</p></details>
+  </div>`;
+}
+
+/* ================= ALLE VERBEN ================= */
+let FILTER='alle', Q='';
+function viewListe(){
+  const F={alle:'Alle',offen:'Noch offen',gelernt:'Gelernt',sein:'Perfekt mit sein',misch:'Mischverben',sep:'trennbar',insep:'untrennbar'};
+  V.innerHTML=`<div class="card"><h2>Alle Verben (${VERBS.length})</h2>
+   <input class="search" id="sq" placeholder="Verb suchen …" value="${esc(Q)}">
+   <div style="margin-bottom:8px">${Object.entries(F).map(([k,t])=>`<button class="mark ${FILTER===k?'on':''}" data-f="${k}" style="margin:2px">${t}</button>`).join('')}</div>
+   <div id="tb"></div></div>`;
+  $('#sq').oninput=e=>{Q=e.target.value;table();};
+  V.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;viewListe();});
+  table();
+}
+function table(){
+  const q=Q.toLowerCase().trim();
+  const list=VERBS.filter(v=>{
+    if(q && !(v.d+' '+v.prae+' '+v.part+' '+v.pres).toLowerCase().includes(q)) return false;
+    const l=S.learned[v.inf];
+    return {alle:true,offen:!l,gelernt:!!l,sein:v.aux==='s'||v.aux==='hs',misch:v.irr&&!isStrong(v),sep:kind(v)==='sep',insep:kind(v)==='insep'}[FILTER];
+  });
+  $('#tb').innerHTML=`<table class="vt"><tr><th>Infinitiv</th><th class="hidemob">Präsens</th><th>Präteritum</th><th>Perfekt</th><th></th></tr>
+  ${list.map(v=>{const l=S.learned[v.inf];return `<tr class="${l?'learned':''}"><td>${v.d}</td><td class="hidemob">${v.pres}</td><td>${v.prae}</td><td>${perf(v)}${v.aux==='hA'?'<span class="small muted"> (AT: ist)</span>':''}</td>
+   <td style="white-space:nowrap"><button class="mark spkl" data-say="${esc(triple(v))}">🔊</button> <button class="mark ${l?'on':''}" data-k="${v.inf}">${l?'✓ gelernt':'kann ich'}</button></td></tr>`;}).join('')}</table>
+   ${list.length?'':'<p class="muted">Keine Verben gefunden.</p>'}`;
+  $('#tb').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k; if(S.learned[k]) delete S.learned[k]; else S.learned[k]={box:5,due:addDays(today(),30),known:false}; if(S.day&&!S.day.done) S.day=null; save(); table();});
+  $('#tb').querySelectorAll('.spkl').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+}
+
+render();
+</script>
+</body>
+</html>
