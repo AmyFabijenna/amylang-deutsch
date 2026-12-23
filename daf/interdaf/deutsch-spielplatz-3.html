@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deutsch-Spielplatz 3 · Német játszótér 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2f7;--card:#fff;--ink:#1d1b24;--muted:#5f5b6b;--line:#e2dcea;--blue:#2f4270;--petrol:#2b7480;--lilac:#6a4c8c;--rose:#a8607a;--gold:#b8913f;--ok:#2b7480;--bad:#a8475a;--radius:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Lexend',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:7px 18px;background:var(--blue);color:#fff;flex:0 0 auto}
+header h1{font-size:20px;font-weight:600}
+header .sub{font-size:13px;opacity:.85;font-weight:300}
+.hspace{flex:1}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer}
+.pill.on{background:#fff;color:var(--blue)}
+.stars{font-weight:600;font-size:18px;background:rgba(255,255,255,.14);padding:5px 14px;border-radius:999px}
+.stars.pop{animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.25)}}
+main{flex:1;min-height:0;position:relative}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:10px 18px 12px;gap:8px}
+.screen.active{display:flex}
+body.nohu .hu{visibility:hidden}
+/* Menü */
+.menu{flex:1;min-height:0;display:flex;gap:14px}
+.case{flex:0 0 33%;display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 3px 14px rgba(40,30,70,.12);border:none;cursor:pointer;text-align:center}
+.case .pic{flex:1;min-height:0;background:#26345c}
+.case .pic svg{width:100%;height:100%;display:block}
+.case .txt{padding:9px 12px 11px;display:flex;flex-direction:column;gap:5px;align-items:center}
+.case .ct{font-size:clamp(18px,3vh,24px);font-weight:600;color:var(--blue)}
+.slots{display:flex;gap:7px;justify-content:center}
+.slot{width:34px;height:34px;border-radius:50%;border:2px dashed #c9bfd8;display:flex;align-items:center;justify-content:center;font-size:17px;color:#a99fba}
+.slot.on{border:2px solid var(--gold);background:#faf3e2}
+.cbtn{background:var(--gold);color:#fff;border-radius:999px;padding:7px 20px;font-size:17px;font-weight:600;box-shadow:0 3px 0 #8d6e2c}
+.menu-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:11px}
+.tile{position:relative;background:var(--card);border:none;border-top:6px solid var(--c);border-radius:var(--radius);box-shadow:0 2px 10px rgba(40,30,70,.08);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .15s,box-shadow .15s;padding:4px}
+.tile:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(40,30,70,.13)}
+.tile .ico{font-size:clamp(26px,5.2vh,46px)}
+.tile .de{font-weight:600;font-size:clamp(14px,2.3vh,18px);text-align:center;line-height:1.2}
+.tile .hu{font-size:13px}
+.tile .clue{position:absolute;top:6px;right:9px;font-size:12px;font-weight:600;color:#7a5c1c;background:#faf3e2;border-radius:99px;padding:2px 8px}
+/* Spielrahmen */
+.gbar{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.back{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;cursor:pointer;color:var(--blue);font-weight:500;white-space:nowrap}
+.gtitle{font-weight:600;font-size:20px}
+.gsub{font-weight:400;color:var(--muted);font-size:16px}
+.ghu{color:var(--muted);font-size:15px}
+.dots{display:flex;gap:6px;margin-left:auto;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;background:#ddd6e6}
+.dot.on{background:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
+.chips:empty{display:none}
+.chip{border:1.5px solid #d8d2e3;background:#fff;border-radius:999px;padding:5px 13px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--lilac);border-color:var(--lilac);color:#fff}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.7vh,15px);width:100%}
+.speak{background:var(--petrol);color:#fff;border:none;border-radius:999px;font-weight:600;cursor:pointer;padding:5px 13px;font-size:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.q{font-size:clamp(23px,4vh,34px);font-weight:600;color:var(--blue);text-align:center;line-height:1.25}
+.hu{color:var(--muted);font-size:clamp(14px,2.1vh,17px);text-align:center}
+.info{font-size:14px;color:var(--muted)}
+.say{font-size:15px;color:var(--rose);font-weight:500;text-align:center}
+.tip{background:#f1ecf7;border-radius:12px;padding:6px 14px;font-size:15px;color:#543a73;text-align:center}
+.bq{min-width:clamp(110px,19vh,160px);height:clamp(100px,18vh,150px);padding:0 22px;font-size:clamp(56px,10.5vh,96px);display:flex;align-items:center;justify-content:center;gap:14px;background:#fff;border-radius:24px;box-shadow:0 2px 10px rgba(40,30,70,.07)}
+.bq small{font-size:.62em}
+.opts{display:grid;gap:clamp(8px,1.6vh,14px)}
+.opts.s2{grid-template-columns:repeat(2,minmax(220px,370px))}
+.opts.s3{grid-template-columns:repeat(3,minmax(160px,270px))}
+.opt{background:#fff;border:2px solid var(--line);border-radius:16px;cursor:pointer;font-size:clamp(18px,3vh,25px);font-weight:500;padding:clamp(9px,1.8vh,16px) 16px;text-align:center;transition:transform .1s}
+.opt:hover{transform:translateY(-2px);border-color:#cfc5dd}
+.opt.right{border-color:var(--ok);background:#e3f0f1}
+.wrong{border-color:var(--bad)!important;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:46px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(16px,2.5vh,21px);text-align:center;flex-wrap:wrap;max-width:1100px}
+.fb.ok{color:#1f5e68}.fb.no{color:var(--bad)}
+.next{background:var(--gold);color:#fff;border:none;border-radius:999px;padding:9px 22px;font-size:18px;font-weight:600;cursor:pointer;box-shadow:0 3px 0 #8d6e2c}
+.next:disabled{opacity:.35;cursor:default}
+/* Bausteine */
+.bklab{font-size:14px;color:var(--muted)}
+.bkrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1050px}
+.bkc{background:#fff;border:1.5px solid #d8d2e3;border-radius:999px;padding:6px 14px;font-size:clamp(15px,2.35vh,19px);cursor:pointer}
+.bkc.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bkc.c.on{background:var(--lilac);border-color:var(--lilac)}
+.bkc .sw{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #8a8496;margin-right:7px;vertical-align:-2px}
+.word{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:clamp(8px,1.6vh,14px) 20px;font-size:clamp(21px,3.6vh,31px);font-weight:500;cursor:pointer}
+.word.used{opacity:.18;pointer-events:none}
+.line{min-height:clamp(72px,13vh,104px);min-width:min(760px,94%);background:#fff;border-radius:20px;box-shadow:0 2px 10px rgba(40,30,70,.07);display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;padding:8px 24px;font-size:clamp(25px,4.6vh,40px);font-weight:600;color:var(--blue);text-align:center}
+.line .gap{width:74px;border-bottom:4px dashed #c9bfd8;height:.9em}
+/* Detektivwand */
+.board{flex:1;min-height:0;display:flex;gap:16px}
+.sus{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:10px;min-height:0}
+.s{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:0;padding:5px}
+.s svg{flex:1;min-height:0;width:100%}
+.s b{font-size:clamp(16px,2.6vh,21px);font-weight:600}
+.s.out{opacity:.32}
+.s.out::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;color:var(--bad)}
+.s.win{border:4px solid var(--gold);background:#fdf8ea}
+.notes{flex:0 0 34%;background:#fff;border-radius:20px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;border-left:8px solid var(--gold);min-height:0}
+.notes h3{font-size:20px;color:var(--blue)}
+.note{font-size:clamp(16px,2.6vh,21px);font-weight:500;padding:5px 0;border-bottom:1px solid var(--line);line-height:1.25}
+.note .hu{text-align:left;font-weight:400;font-size:14px}
+.note.no{color:#8c8499;font-weight:400}
+/* Haus */
+.house{flex:1;min-height:0;display:flex;gap:18px;width:100%}
+.hl{flex:0 0 47%;min-height:0;border-radius:22px;overflow:hidden;box-shadow:0 2px 12px rgba(40,30,70,.12)}
+.hl svg,.hp svg{width:100%;height:100%;display:block}
+.hr{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-height:0}
+.hr .bkrow{justify-content:flex-start}
+.tell{background:#fff;border:2px solid var(--line);border-radius:14px;padding:clamp(5px,1.05vh,10px) 18px;font-size:clamp(18px,3vh,25px);font-weight:500;text-align:left;cursor:pointer;width:100%}
+.tell.open{background:#e9f2f4;border-color:var(--petrol)}
+.pair{display:flex;gap:16px;flex:1;min-height:0;width:100%;justify-content:center}
+.hp{flex:1;max-width:520px;min-height:0;display:flex;flex-direction:column;gap:5px;align-items:center;font-weight:600;font-size:19px;color:var(--blue)}
+.hp .hx{flex:1;min-height:0;width:100%;border-radius:18px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 10px rgba(40,30,70,.12)}
+.hp.good .hx{border-color:var(--gold)}
+/* Geschichte */
+.story{flex:1;min-height:0;width:min(100%,1120px);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:12px}
+.sp{background:#fff;border:2px solid var(--line);border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:0;padding:6px 10px;position:relative}
+.sp .n{position:absolute;top:8px;left:10px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center}
+.sp .em{font-size:clamp(38px,8.5vh,76px);line-height:1.1}
+.sp .tx{font-size:clamp(17px,2.8vh,23px);font-weight:500;text-align:center;min-height:1.3em;line-height:1.25}
+.sp .tx u{text-decoration:none;border-bottom:3px dashed var(--rose);color:transparent;padding:0 6px}
+.sp .tx em{font-style:normal;color:var(--rose);font-weight:600}
+/* Sack */
+.sack{flex:1;min-height:0;width:100%;display:flex;gap:16px}
+.ob{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:9px}
+.o{background:#fff;border:2px solid var(--line);border-radius:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;font-size:clamp(15px,2.4vh,19px);font-weight:500}
+.o span{font-size:clamp(28px,6vh,52px);line-height:1.15}
+.o.out{opacity:.25}
+.o.right{border-color:var(--gold);background:#fdf8ea}
+.sq{flex:0 0 44%;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.sq .tell{padding:clamp(5px,1vh,9px) 16px;font-size:clamp(17px,2.7vh,21px);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sq .tell i{font-style:normal;font-weight:600;color:var(--lilac);text-align:right}
+/* Zählbild */
+.field{width:min(760px,94%);height:clamp(170px,36vh,320px);background:linear-gradient(#e6ecf5,#fff);border-radius:22px;box-shadow:0 2px 10px rgba(40,30,70,.08);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr)}
+.field span{display:flex;align-items:center;justify-content:center;font-size:clamp(30px,6.6vh,58px)}
+/* Walzen */
+.reels{display:flex;gap:14px;width:min(1080px,98%)}
+.reel{flex:1;background:#fff;border-radius:22px;border-top:7px solid var(--c);box-shadow:0 3px 12px rgba(40,30,70,.1);height:clamp(150px,29vh,230px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.reel .em{font-size:clamp(50px,11vh,92px);line-height:1.1}
+.reel .w{font-size:clamp(18px,3.3vh,27px);font-weight:600;text-align:center}
+/* Tresor */
+.safe{display:flex;gap:24px;align-items:center;justify-content:center;width:100%}
+.lcd{display:flex;gap:9px}
+.lcd div{width:clamp(48px,9vh,70px);height:clamp(58px,11vh,86px);border-radius:12px;background:#27304a;color:#f2d58c;font-size:clamp(32px,6.6vh,52px);font-weight:600;display:flex;align-items:center;justify-content:center;border:3px solid #27304a}
+.lcd div.now{border-color:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(105px,160px));gap:9px}
+.tbar{width:min(600px,90%);height:12px;background:#e4dfeb;border-radius:99px;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--gold);transition:width 1s linear}
+.big{font-size:22px;padding:14px 40px}
+.gg{flex:1;min-height:0;width:min(100%,1100px);display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:9px}
+.gg button{background:#fff;border:2px solid var(--line);border-radius:15px;cursor:pointer;font-size:clamp(16px,2.6vh,21px);font-weight:600;line-height:1.3}
+.gg .hu{font-size:13px;font-weight:400}
+/* Fenster */
+#ov{position:fixed;inset:0;background:rgba(28,34,60,.62);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#ov.on{display:flex}
+.box{background:#fff;border-radius:28px;padding:26px 40px;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;border-top:9px solid var(--gold);animation:in .35s}
+@keyframes in{from{transform:scale(.85);opacity:0}}
+.box .bi{font-size:64px;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:820px){
+ html,body{height:auto}body{overflow:auto}header{flex-wrap:wrap}main{position:static}.screen{position:static}
+ .menu,.board,.house,.sack,.pair,.safe{flex-direction:column}.case .pic{height:200px;flex:none}.menu-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:120px}
+ .hl{flex:none;height:260px}.hp{max-width:none;width:100%}.hp .hx{height:200px;flex:none}.sus{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:170px}
+ .opts.s2,.opts.s3{grid-template-columns:1fr;width:100%}.story{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:170px}
+ .ob{grid-template-columns:repeat(3,1fr);grid-template-rows:none;grid-auto-rows:100px}.keys{grid-template-columns:repeat(2,1fr)}.gg{grid-template-columns:repeat(2,1fr);grid-auto-rows:70px}.reel .w{font-size:15px}.line{min-width:0;width:100%}.dots{margin-left:0}.gbar{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Deutsch-Spielplatz 3</h1><div class="sub">Német játszótér 3</div></div>
+  <div class="hspace"></div>
+  <button class="pill on" id="huBtn" title="Magyar segítség be / ki">Magyar: an</button>
+  <button class="pill" id="slowBtn" title="Langsamer vorlesen · lassabb felolvasás">🐢 langsam</button>
+  <button class="pill" id="modeBtn" title="Nach richtiger Antwort">⚡ sofort weiter</button>
+  <div class="stars" id="stars">⭐ 0</div>
+</header>
+<main>
+  <section class="screen active" id="menu"><div class="menu">
+    <button class="case" id="caseBtn"></button>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div></section>
+</main>
+<div id="ov"></div>
+<script>
+/* ---------- Grundfunktionen ---------- */
+const $=s=>document.querySelector(s);
+function h(tag,props={},...kids){const e=document.createElement(tag);for(const k in props){const v=props[k];if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')e.style.cssText=v;else e.setAttribute(k,v);}kids.flat().forEach(c=>{if(c==null)return;e.append(c.nodeType?c:document.createTextNode(c));});return e;}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const low=s=>s[0].toLowerCase()+s.slice(1);
+const praise=()=>pick(['Richtig!','Super!','Toll!','Prima!','Genau!','Klasse!','Spitze!','Bravo!']);
+let slow=false,deVoice=null,instant=true;
+function loadVoices(){try{const vs=speechSynthesis.getVoices();deVoice=vs.find(v=>v.lang==='de-DE')||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('de'))||null;}catch(e){}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(deVoice)u.voice=deVoice;u.rate=slow?0.6:0.85;speechSynthesis.speak(u);}
+const spk=t=>h('button',{class:'speak','aria-label':'Vorlesen',onclick:()=>say(typeof t==='function'?t():t)},'🔊');
+$('#modeBtn').onclick=()=>{instant=!instant;$('#modeBtn').textContent=instant?'⚡ sofort weiter':'📖 erst Erklärung, dann Weiter';};
+$('#slowBtn').onclick=()=>{slow=!slow;$('#slowBtn').classList.toggle('on',slow);};
+$('#huBtn').onclick=()=>{const off=document.body.classList.toggle('nohu');$('#huBtn').classList.toggle('on',!off);$('#huBtn').textContent=off?'Magyar: aus':'Magyar: an';};
+/* ---------- Spielstand ---------- */
+const KEY='deutsch-spielplatz-3';
+let S={stars:0,clues:[],out:[],solved:false,intro:false,sus:null,who:0};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.sus)S=x;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+function addStar(n=1){S.stars+=n;save();const s=$('#stars');s.textContent='⭐ '+S.stars;s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');}
+let timer=null;
+function feedback(box,ok,html,speech,next){
+  clearTimeout(timer);box.className='fb '+(ok?'ok':'no');box.innerHTML='';box.append(h('span',{html}));
+  if(speech)box.append(spk(speech));
+  if(ok&&next){if(instant)timer=setTimeout(next,2000);else box.append(h('button',{class:'next',onclick:next},'Weiter ➜'));}
+}
+const shake=b=>{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');};
+function mc(box,cls,items,correct,label,onRight,onWrong){
+  const o=h('div',{class:'opts '+cls});let lock=false;
+  shuffle(items).forEach(c=>{const b=h('button',{class:'opt'},label(c));b.onclick=()=>{if(lock)return;if(c===correct){lock=true;b.classList.remove('wrong');b.classList.add('right');addStar();onRight(c);}else{shake(b);onWrong(c);}};o.append(b);});
+  box.append(o);
+}
+function stageOf(id){const st=$('#'+id+'stage');st.innerHTML='';return st;}
+function dots(id,i,n){const d=$('#'+id+'dots');d.innerHTML='';for(let k=0;k<n;k++)d.append(h('span',{class:'dot'+(k<i?' on':'')}));}
+function modal(...k){const o=$('#ov');o.innerHTML='';o.append(h('div',{class:'box'},...k));o.classList.add('on');}
+const closeModal=()=>$('#ov').classList.remove('on');
+
+/* ---------- Der Fall ---------- */
+const NAMES=['Tino','Mila','Bruno','Frida','Pauli','Lotte','Oskar','Wanda'];
+/* Merkmale: 0 Mütze rot/blau, 1 Brille, 2 Schal, 3 Laterne, 4 Jacke gelb/lila */
+const CL=[
+ v=>v?['Der Wichtel hat eine rote Mütze.','A manónak piros sapkája van.']:['Der Wichtel hat eine blaue Mütze.','A manónak kék sapkája van.'],
+ v=>v?['Der Wichtel hat eine Brille.','A manónak van szemüvege.']:['Der Wichtel hat keine Brille.','A manónak nincs szemüvege.'],
+ v=>v?['Der Wichtel hat einen Schal.','A manónak van sálja.']:['Der Wichtel hat keinen Schal.','A manónak nincs sálja.'],
+ v=>v?['Der Wichtel hat eine Laterne.','A manónak van lámpása.']:['Der Wichtel hat keine Laterne.','A manónak nincs lámpása.'],
+ v=>v?['Der Wichtel hat eine gelbe Jacke.','A manónak sárga kabátja van.']:['Der Wichtel hat eine lila Jacke.','A manónak lila kabátja van.']];
+function newCase(){
+  const x=[0,1,2,3,4].map(()=>Math.random()<.5?1:0);
+  const flip=(...i)=>x.map((v,k)=>i.includes(k)?1-v:v);
+  const p=shuffle([0,1,2,3,4]);
+  const all=shuffle([{w:1,a:x},...[0,1,2,3,4].map(i=>({a:flip(i)})),{a:flip(p[0],p[1])},{a:flip(p[2],p[3])}]);
+  S.sus=all.map(o=>o.a);S.who=all.findIndex(o=>o.w);S.clues=[];S.out=[];S.solved=false;S.intro=false;S.order=shuffle([0,1,2,3,4]);S.by=[];save();
+}
+if(!S.sus)newCase();
+function wichtel(i){
+  const a=S.sus[i],girl=i%2,hat=a[0]?'#b23b45':'#35599b',coat=a[4]?'#e0b13c':'#7d57a3',hair=['#6b4426','#c98a3c','#2e2a2c','#9c4a2a'][(i>>1)%4];
+  return `<svg viewBox="0 0 160 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <path d="M38 168 Q38 112 80 110 Q122 112 122 168Z" fill="${coat}"/><circle cx="80" cy="140" r="4" fill="#fff"/><circle cx="80" cy="156" r="4" fill="#fff"/>
+  ${girl?`<path d="M42 70 Q34 112 46 122 M118 70 Q126 112 114 122" stroke="${hair}" stroke-width="13" fill="none" stroke-linecap="round"/>`:''}
+  <circle cx="80" cy="82" r="35" fill="#f3cfae"/><path d="M46 76 Q50 56 80 56 Q110 56 114 76 Q98 66 80 67 Q62 66 46 76Z" fill="${hair}"/>
+  <circle cx="67" cy="85" r="4.2" fill="#231f28"/><circle cx="93" cy="85" r="4.2" fill="#231f28"/><circle cx="80" cy="93" r="5" fill="#e39f7d"/>
+  <path d="M69 102 Q80 111 91 102" stroke="#8c4338" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="56" cy="96" r="6" fill="#ec9f90" opacity=".6"/><circle cx="104" cy="96" r="6" fill="#ec9f90" opacity=".6"/>
+  <path d="M42 66 Q56 20 100 6 Q98 34 118 66Z" fill="${hat}"/><rect x="38" y="58" width="84" height="14" rx="7" fill="#fff" stroke="#e2dcea"/><circle cx="101" cy="9" r="8" fill="#fff" stroke="#e2dcea"/>
+  ${a[1]?'<g fill="#ffffff66" stroke="#231f28" stroke-width="3.4"><circle cx="66" cy="85" r="12"/><circle cx="94" cy="85" r="12"/><path d="M78 85h4M54 83l-8-3M106 83l8-3"/></g>':''}
+  ${a[2]?'<path d="M50 111 Q80 128 110 111 L112 122 Q80 139 48 122Z" fill="#c2573f"/><path d="M96 122 l14 -4 l6 34 l-14 3Z" fill="#a94733"/>':''}
+  ${a[3]?'<path d="M22 118v8" stroke="#3a3340" stroke-width="3"/><rect x="10" y="126" width="24" height="30" rx="4" fill="#ffd970" stroke="#3a3340" stroke-width="3"/><path d="M8 126h28L22 114Z" fill="#3a3340"/><path d="M36 134 L46 140" stroke="#f3cfae" stroke-width="7" stroke-linecap="round"/><path d="M22 148q-6-6 0-13q6 7 0 13" fill="#e0742f"/>':''}
+  </svg>`;
+}
+function village(lit){
+  let sn='';for(let i=0;i<34;i++)sn+=`<circle cx="${(i*i*37+i*131)%400}" cy="${(i*i*13+i*89)%262}" r="${1.4+i%3}" fill="#fff" opacity=".75"/>`;
+  const hs=(x,y,c)=>`<g transform="translate(${x} ${y})"><rect width="66" height="50" fill="${c}"/><path d="M-9 4 L33 -32 L75 4Z" fill="#fff"/><rect x="11" y="16" width="15" height="15" fill="#ffd970"/><rect x="41" y="20" width="15" height="30" fill="#3a2c3f"/></g>`;
+  const col=['#d9694f','#e6b84a','#6fa3d6','#c67fb0'];let b='';
+  [[186,150],[214,166],[180,190],[206,206],[232,214],[168,228],[196,240],[224,246]].forEach((p,i)=>b+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${lit?col[i%4]:'#4b5573'}"/>`);
+  return `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="320" fill="#26345c"/><circle cx="286" cy="50" r="24" fill="#f3e6bd"/><circle cx="276" cy="44" r="21" fill="#26345c"/>
+  ${lit?'<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd970" stop-opacity=".75"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="96" r="95" fill="url(#gl)"/>':''}<path d="M0 230 Q90 190 200 236 T400 218 V320 H0Z" fill="#c8d2e8"/>${hs(30,190,'#7d4d5a')}${hs(305,184,'#4f6890')}
+  <rect x="191" y="262" width="18" height="26" fill="#6d4b36"/><path d="M200 104 L240 170 H222 L254 218 H232 L266 268 H134 L168 218 H146 L178 170 H160Z" fill="${lit?'#2f6e5a':'#23424a'}"/>${b}
+  ${lit?'<path d="M200 62 l9 21 23 2 -17 15 5 23 -20 -12 -20 12 5 -23 -17 -15 23 -2Z" fill="#ffd34d"/>':'<text x="200" y="100" font-size="46" font-weight="700" text-anchor="middle" fill="#ffd970" font-family="Lexend,sans-serif">?</text>'}
+  <path d="M0 278 Q120 252 230 282 T400 270 V320 H0Z" fill="#fff"/><g fill="#8e9cbd">${[[232,300],[252,293],[272,300],[292,292],[312,298],[332,289],[352,295],[372,286]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="6" ry="3.6"/>`).join('')}</g>${sn}</svg>`;
+}
+const slots=()=>h('div',{class:'slots'},...[0,1,2,3,4].map(i=>h('span',{class:'slot'+(i<S.clues.length?' on':'')},i<S.clues.length?'🔍':String(i+1))));
+function renderCase(){
+  const c=$('#caseBtn');c.innerHTML='';
+  c.append(h('div',{class:'pic',html:village(S.solved)}),h('div',{class:'txt'},h('div',{class:'ct'},S.solved?'Der Stern ist wieder da!':'Der Stern ist weg!'),h('div',{class:'hu'},S.solved?'Megvan a csillag!':'Eltűnt a csillag! Gyűjts 5 nyomot!'),slots(),h('span',{class:'cbtn'},S.intro?'Zur Detektivwand':'Der Fall beginnt …')));
+  c.onclick=()=>S.intro?show('fall'):intro(0);
+  document.querySelectorAll('.tile .clue').forEach(e=>{const d=S.by.includes(e.dataset.g);e.textContent=d?'✓ Hinweis':'🔍 Hinweis';});
+}
+const INTRO=[['🌙','Es ist Nacht. Es schneit.','Éjszaka van. Havazik.'],['🏘️','Das ganze Dorf schläft.','Az egész falu alszik.'],['🎄','Plötzlich ist der Weihnachtsbaum dunkel!','Hirtelen sötét lesz a karácsonyfa!'],['⭐','Der goldene Stern ist weg!','Eltűnt az arany csillag!'],['👣','Im Schnee sind kleine Spuren …','A hóban apró lábnyomok vannak…'],['🧝','Acht Wichtel sind noch wach.','Nyolc manó még ébren van.'],['🕵️','Wer hat den Stern? Du bist der Detektiv!','Kinél van a csillag? Te vagy a detektív!']];
+function intro(i){const x=INTRO[i],last=i===INTRO.length-1;
+  modal(h('div',{class:'bi'},x[0]),h('div',{class:'q'},x[1]),h('div',{class:'hu'},x[2]),h('div',{class:'row'},spk(x[1]),h('button',{class:'next',onclick:()=>{if(last){S.intro=true;save();closeModal();show('fall');}else intro(i+1);}},last?'Los geht’s!':'Weiter ➜')),h('div',{class:'say'},'🗣️ Lies es spannend vor! · Olvasd fel izgalmasan!'));}
+function giveClue(game){
+  dots(game,99,0);
+  if(S.by.includes(game)||S.clues.length>=5||S.solved){modal(h('div',{class:'bi'},'🏅'),h('div',{class:'q'},'Geschafft! Super gemacht!'),h('div',{class:'hu'},'Kész! Szuper voltál!'),h('div',{class:'row'},h('button',{class:'next',onclick:()=>{closeModal();show(game);}},'Noch einmal ↻'),h('button',{class:'back',onclick:()=>{closeModal();show('menu');}},'← Spiele')));return;}
+  const k=S.order[S.clues.length];S.clues.push(k);S.by.push(game);S.intro=true;save();
+  const t=CL[k](S.sus[S.who][k]);
+  modal(h('div',{class:'bi'},'🔍'),h('div',{class:'say'},`Hinweis ${S.clues.length} von 5 · ${S.clues.length}. nyom`),h('div',{class:'q'},t[0]),h('div',{class:'hu'},t[1]),h('div',{class:'row'},spk(t[0]),h('button',{class:'next',onclick:()=>{closeModal();show('fall');}},'Zur Detektivwand ➜')));
+}
+const conflict=i=>S.clues.find(k=>S.sus[i][k]!==S.sus[S.who][k]);
+const susSay=(i,k)=>CL[k](S.sus[i][k])[0].replace('Der Wichtel',NAMES[i]);
+function initFall(msg){
+  const st=stageOf('fall');const fb=h('div',{class:'fb'},h('span',{class:'say'},S.solved?'':S.clues.length?'🗣️ Wer ist es nicht? Sag: „Tino ist es nicht.“ · Ki nem lehet? Mondd ki!':'🗣️ Schau die Wichtel an! Wer hat eine Brille? Wer hat einen Schal? · Nézd meg a manókat!'));
+  const g=h('div',{class:'sus'});
+  NAMES.forEach((n,i)=>{const b=h('button',{class:'s'+(S.out.includes(i)?' out':'')+(S.solved&&i===S.who?' win':''),'aria-label':n,html:wichtel(i)});b.append(h('b',{},n));
+    b.onclick=()=>{if(S.solved||S.out.includes(i)){say(n);return;}
+      const k=conflict(i);
+      if(k!==undefined){S.out.push(i);addStar();const t=`${susSay(i,k)} ${n} ist es nicht.`;initFall([true,`Genau! <b>${t}</b>`,t]);}
+      else if(S.clues.length===5&&i===S.who){S.solved=true;addStar(5);solve(0);}
+      else{shake(b);feedback(fb,false,`Hm … ${n} passt noch! <span class="hu">${n} még gyanús. Olvasd el újra a nyomokat!</span>`);}};
+    g.append(b);});
+  const nt=h('div',{class:'notes'},h('h3',{},'🔍 Hinweise · Nyomok'));
+  for(let i=0;i<5;i++){if(i<S.clues.length){const t=CL[S.clues[i]](S.sus[S.who][S.clues[i]]);nt.append(h('div',{class:'note'},t[0],h('div',{class:'hu'},t[1])));}else nt.append(h('div',{class:'note no'},`${i+1}. Hinweis: ???`));}
+  nt.append(h('div',{class:'row',style:'margin-top:auto'},S.solved?h('button',{class:'next',onclick:()=>{newCase();show('menu');}},'Neuer Fall ↻'):h('button',{class:'next',onclick:()=>show('menu')},S.clues.length<5?'Nächster Hinweis ➜':'← Spiele')));
+  if(S.clues.length===5&&!S.solved){nt.append(h('div',{class:'say'},'Jetzt kannst du den Fall lösen! Sag: „Ich glaube, es ist …“'));}
+  st.append(h('div',{class:'board',style:'width:100%'},g,nt),fb);if(msg)feedback(fb,...msg);
+}
+function solve(i){const n=NAMES[S.who];const L=[['🎉',`Ja! ${n} hat den Stern!`,`Igen! A csillag ennél a manónál van: ${n}!`],['🧽',`${n} sagt: „Der Stern war schmutzig. Jetzt ist er sauber!“`,`${n} azt mondja: „A csillag piszkos volt. Most már tiszta!”`],['🌟','Der Baum leuchtet wieder. Frohe Weihnachten!','A fa újra világít. Boldog karácsonyt!']];const x=L[i];
+  modal(h('div',{class:'bi'},x[0]),h('div',{class:'q'},x[1]),h('div',{class:'hu'},x[2]),h('div',{class:'row'},spk(x[1]),h('button',{class:'next',onclick:()=>{if(i<2)solve(i+1);else{closeModal();show('menu');}}},'Weiter ➜')));}
+
+/* ---------- Missionen: Ablauf ---------- */
+const M={};
+function mission(id,list,render){M[id]={list,i:0,render};step(id);}
+function step(id){const m=M[id];dots(id,m.i,m.list.length);if(m.i>=m.list.length){giveClue(id);return;}m.render(m.list[m.i],()=>{m.i++;step(id);});}
+
+/* 1 · Wer? Was? Wo? */
+const AN=[['🐻','Der Bär','Er','A medve'],['🐱','Die Katze','Sie','A macska'],['🐶','Der Hund','Er','A kutya'],['🐭','Die Maus','Sie','Az egér'],['🦁','Der Löwe','Er','Az oroszlán'],['🐸','Der Frosch','Er','A béka'],['🐮','Die Kuh','Sie','A tehén'],['🐷','Das Schwein','Es','A malac'],['🐴','Das Pferd','Es','A ló']];
+const AC=[['📖','liest','olvas'],['😴','schläft','alszik'],['💃','tanzt','táncol'],['🎤','singt','énekel'],['🎨','malt','fest'],['🍕','isst','eszik'],['🥤','trinkt','iszik']];
+const PL=[['🛏️','im Bett','az ágyban'],['🚗','im Auto','az autóban'],['🚂','im Zug','a vonaton'],['⛺','im Zelt','a sátorban'],['🏫','in der Schule','az iskolában'],['🏖️','am Strand','a strandon'],['⛰️','auf dem Berg','a hegyen'],['🎪','im Zirkus','a cirkuszban'],['🌙','auf dem Mond','a Holdon']];
+function initFrag(){
+  const a=shuffle(AN),p=shuffle(PL),c=shuffle([...AC,...AC]);
+  const t=[...shuffle([0,1,2]),...shuffle([0,1,2]),...shuffle([0,1])];
+  mission('frag',t.map((q,i)=>({a:a[i],p:p[i],c:c[i],q})),({a,p,c,q},next)=>{
+    const st=stageOf('frag'),fb=h('div',{class:'fb'});
+    const A=[`${a[1]}.`,`${a[2]} ${c[1]}.`,`${cap(p[1])}.`];
+    const Q=[`Wer ${c[1]} ${p[1]}?`,`Was macht ${low(a[1])}?`,`Wo ${c[1]} ${low(a[1])}?`][q];
+    const Qh=[`Ki ${c[2]} ${p[2]}?`,`Mit csinál ${low(a[3])}?`,`Hol ${c[2]} ${low(a[3])}?`][q];
+    const full=`${a[1]} ${c[1]} ${p[1]}.`;
+    st.append(h('div',{class:'bq'},a[0],h('small',{},c[0]),h('small',{},p[0])),h('div',{class:'row'},h('div',{class:'q'},Q),spk(Q)),h('div',{class:'hu'},Qh));
+    mc(st,'s3',A,A[q],x=>x,()=>feedback(fb,true,`${praise()} Sag den ganzen Satz: <b>${full}</b>`,full,next),()=>feedback(fb,false,`Hoppá! <b>${['Wer? = Ki?','Was macht …? = Mit csinál?','Wo? = Hol?'][q]}</b> Próbáld újra!`));
+    st.append(fb,h('div',{class:'tip'},'Wer? = Ki? · Was macht …? = Mit csinál …? · Wo? = Hol?'));
+  });
+}
+/* 2 · Satz-Puzzle */
+const PZ=[['Heute schneit es .','Ma havazik.'],['Wo ist meine Mütze ?','Hol van a sapkám?'],['Wir gehen ins Kino .','Moziba megyünk.'],['Hast du einen Bruder ?','Van fiútestvéred?'],['Kannst du gut schwimmen ?','Jól tudsz úszni?'],['Was machst du heute ?','Mit csinálsz ma?'],['Der Stern ist nicht hier .','A csillag nincs itt.'],['Der Hund spielt im Garten .','A kutya a kertben játszik.'],['Mein Bruder spielt gern Fußball .','A fiútestvérem szeret focizni.'],['Ich habe einen kleinen Hund .','Van egy kis kutyám.'],['Im Winter trinke ich Kakao .','Télen kakaót iszom.'],['Meine Oma backt einen Kuchen .','A nagymamám süteményt süt.'],['Der Schneemann hat keine Nase .','A hóembernek nincs orra.'],['Ich möchte ein Eis essen .','Szeretnék enni egy fagyit.'],['Ich kann sehr schnell laufen .','Nagyon gyorsan tudok futni.'],['Die Katze schläft auf dem Sofa .','A macska a kanapén alszik.']];
+function initPuz(){
+  const L=x=>x[0].split(' ').length;
+  mission('puz',[...shuffle(PZ.slice(0,6)).slice(0,3),...shuffle(PZ.slice(6)).slice(0,4)].sort((a,b)=>L(a)-L(b)),(p,next)=>{
+    const st=stageOf('puz'),fb=h('div',{class:'fb'},h('span',{class:'say'},'🗣️ Welches Wort kommt jetzt? Sag es! · Melyik szó jön most? Mondd ki!'));
+    const w=p[0].split(' '),end=w.pop(),full=w.join(' ')+end;let i=0;
+    const line=h('div',{class:'line'});
+    const draw=()=>{line.innerHTML='';w.forEach((x,k)=>line.append(k<i?h('span',{},x+(k===w.length-1?end:'')):h('span',{class:'gap'})));};draw();
+    let mix;do{mix=shuffle(w);}while(mix.join()===w.join());
+    st.append(h('div',{class:'hu',style:'font-size:20px'},p[1]),line,h('div',{class:'bkrow'},...mix.map(x=>{const b=h('button',{class:'word'},x);b.onclick=()=>{if(b.classList.contains('used'))return;if(x===w[i]){i++;b.classList.remove('wrong');b.classList.add('used');draw();if(i===w.length){addStar();feedback(fb,true,`${praise()} Und jetzt der ganze Satz, laut!`,full,next);}}else{shake(b);feedback(fb,false,i===0?'Hoppá! Az első szó nagybetűvel kezdődik.':'Hoppá! Még nem ez a szó jön. Próbáld újra!');}};return b;})),fb);
+  });
+}
+/* 3 · Was sagst du? */
+const PH={'Ich habe Hunger.':'Éhes vagyok.','Ich habe Durst.':'Szomjas vagyok.','Ich bin müde.':'Fáradt vagyok.','Mir ist kalt.':'Fázom.','Ich habe Angst.':'Félek.','Danke schön!':'Köszönöm szépen!','Tut mir leid!':'Sajnálom!','Gute Nacht!':'Jó éjszakát!','Guten Appetit!':'Jó étvágyat!','Alles Gute!':'Minden jót!','Gute Besserung!':'Jobbulást!','Noch einmal, bitte!':'Még egyszer, kérem!','Das weiß ich nicht.':'Ezt nem tudom.','Ich bin fertig!':'Kész vagyok!','Das ist lecker!':'Ez finom!','Guten Morgen!':'Jó reggelt!'};
+const SI=[['🍽️','Korog a hasad.','Ich habe Hunger.','Ich habe Durst.','Ich bin müde.','Mir ist kalt.'],['🥵','Sokat futottál, inni szeretnél.','Ich habe Durst.','Ich habe Hunger.','Ich habe Angst.','Mir ist kalt.'],['🥱','Késő este van, ásítasz.','Ich bin müde.','Ich habe Hunger.','Mir ist kalt.','Ich habe Durst.'],['🥶','Kabát nélkül állsz a hóban.','Mir ist kalt.','Ich bin müde.','Ich habe Durst.','Ich habe Hunger.'],['👻','Sötét van, és furcsa hangot hallasz.','Ich habe Angst.','Ich habe Hunger.','Ich habe Durst.','Ich bin fertig!'],['🎁','Ajándékot kapsz.','Danke schön!','Tut mir leid!','Gute Nacht!','Guten Appetit!'],['🦶','Véletlenül rálépsz valakinek a lábára.','Tut mir leid!','Danke schön!','Guten Appetit!','Alles Gute!'],['🛌','Lefekszel aludni.','Gute Nacht!','Guten Morgen!','Guten Appetit!','Danke schön!'],['🍲','Mindenki az asztalnál ül, kezdődik az ebéd.','Guten Appetit!','Gute Besserung!','Gute Nacht!','Tut mir leid!'],['🎂','A barátodnak ma van a születésnapja.','Alles Gute!','Gute Besserung!','Guten Appetit!','Tut mir leid!'],['🤒','A barátod beteg.','Gute Besserung!','Guten Appetit!','Guten Morgen!','Danke schön!'],['👂','Nem hallottad jól, mit mondott a tanár.','Noch einmal, bitte!','Das ist lecker!','Ich bin fertig!','Gute Nacht!'],['🤷','A tanár kérdez valamit, de nem tudod a választ.','Das weiß ich nicht.','Das ist lecker!','Ich bin fertig!','Ich habe Hunger.'],['✅','Megcsináltad az összes feladatot.','Ich bin fertig!','Ich habe Angst.','Das weiß ich nicht.','Noch einmal, bitte!'],['🍰','Megkóstolod a sütit – nagyon ízlik!','Das ist lecker!','Das weiß ich nicht.','Ich bin fertig!','Tut mir leid!'],['🌅','Reggel van, bemész a konyhába.','Guten Morgen!','Gute Nacht!','Gute Besserung!','Das weiß ich nicht.']];
+function initSit(){
+  mission('sit',shuffle(SI).slice(0,8),(s,next)=>{
+    const st=stageOf('sit'),fb=h('div',{class:'fb'});
+    st.append(h('div',{class:'bq'},s[0]),h('div',{style:'font-size:clamp(19px,3.2vh,26px);font-weight:500;text-align:center'},s[1]),h('div',{class:'q'},'Was sagst du?'));
+    mc(st,'s2',s.slice(2),s[2],x=>x,c=>feedback(fb,true,`${praise()} <b>${c}</b> = ${PH[c]} 🎭 Spiel es wie im Theater!`,c,next),c=>feedback(fb,false,`Hoppá! <b>${c}</b> = ${PH[c]} Próbáld újra!`));
+    st.append(fb);
+  });
+}
+/* 4 · Reporter: Frag mich! */
+const IV=[
+{e:'🍝',q:'Was isst du gern?',hu:'Mit szeretsz enni?',s:'Ich esse gern',m:1,o:[['🍕','Pizza','pizza'],['🍝','Nudeln','tészta'],['🍲','Suppe','leves'],['🍦','Eis','fagyi'],['🍎','Äpfel','alma'],['🍫','Schokolade','csoki']]},
+{e:'🥤',q:'Was trinkst du gern?',hu:'Mit szeretsz inni?',s:'Ich trinke gern',m:1,o:[['☕','Kakao','kakaó'],['🫖','Tee','tea'],['💧','Wasser','víz'],['🧃','Saft','gyümölcslé'],['🥛','Milch','tej'],['🍋','Limonade','limonádé']]},
+{e:'🎲',q:'Was spielst du gern?',hu:'Mit szeretsz játszani?',s:'Ich spiele gern',m:1,o:[['⚽','Fußball','foci'],['🎮','Videospiele','videójáték'],['🃏','Karten','kártya'],['🏀','Basketball','kosárlabda'],['🫣','Verstecken','bújócska'],['♟️','Schach','sakk']]},
+{e:'🐾',q:'Hast du ein Haustier?',hu:'Van háziállatod?',s:'Ich habe',o:[['🐶','einen Hund','kutya'],['🐱','eine Katze','macska'],['🐹','einen Hamster','hörcsög'],['🐟','Fische','halak'],['🐰','einen Hasen','nyúl'],['🤷','kein Haustier','nincs háziállat']]},
+{e:'🧒',q:'Hast du Geschwister?',hu:'Van testvéred?',s:'Ich habe',o:[['👧','eine Schwester','egy lánytestvér'],['👦','einen Bruder','egy fiútestvér'],['👭','zwei Schwestern','két lánytestvér'],['👬','zwei Brüder','két fiútestvér'],['🤷','keine Geschwister','nincs testvér']]},
+{e:'🎁',q:'Was möchtest du zu Weihnachten?',hu:'Mit szeretnél karácsonyra?',s:'Ich möchte',m:1,o:[['🚲','ein Fahrrad','biciklit'],['📚','ein Buch','könyvet'],['⚽','einen Ball','labdát'],['🎮','ein Spiel','játékot'],['🐶','einen Hund','kutyát'],['🛷','einen Schlitten','szánkót']]},
+{e:'💪',q:'Was kannst du gut?',hu:'Mit tudsz jól csinálni?',s:'Ich kann gut',m:1,o:[['🏊','schwimmen','úszni'],['🎤','singen','énekelni'],['🎨','malen','festeni'],['➕','rechnen','számolni'],['🚲','Rad fahren','biciklizni'],['🧑‍🍳','kochen','főzni']]},
+{e:'🌈',q:'Was ist deine Lieblingsfarbe?',hu:'Mi a kedvenc színed?',s:'Meine Lieblingsfarbe ist',o:[['🔵','Blau','kék'],['🔴','Rot','piros'],['🟡','Gelb','sárga'],['🟢','Grün','zöld'],['🟣','Lila','lila'],['⚫','Schwarz','fekete']]},
+{e:'🦁',q:'Welche Tiere magst du?',hu:'Milyen állatokat szeretsz?',s:'Ich mag',m:1,o:[['🐶','Hunde','kutyák'],['🐱','Katzen','macskák'],['🐴','Pferde','lovak'],['🦁','Löwen','oroszlánok'],['🐵','Affen','majmok'],['🐬','Delfine','delfinek']]},
+{e:'🙅',q:'Was magst du nicht?',hu:'Mit nem szeretsz?',s:'Ich mag',m:1,o:[['🥬','keinen Spinat','spenót'],['🧅','keine Zwiebeln','hagyma'],['🐟','keinen Fisch','hal'],['🍅','keine Tomaten','paradicsom'],['🕷️','keine Spinnen','pók'],['🍲','keine Suppe','leves']]},
+{e:'🧳',q:'Wohin möchtest du fahren?',hu:'Hová szeretnél utazni?',s:'Ich möchte',z:'fahren',o:[['🌊','ans Meer','a tengerhez'],['⛰️','in die Berge','a hegyekbe'],['🎡','nach Wien','Bécsbe'],['🍕','nach Italien','Olaszországba'],['🗽','nach Amerika','Amerikába']]},
+{e:'🦸',q:'Du bist ein Superheld! Was kannst du?',hu:'Szuperhős vagy! Mit tudsz?',s:'Ich kann',m:1,o:[['🕊️','fliegen','repülni'],['🪄','zaubern','varázsolni'],['🐘','mit Tieren sprechen','állatokkal beszélni'],['⚡','sehr schnell laufen','nagyon gyorsan futni'],['🏋️','ein Auto heben','felemelni egy autót']]}];
+function initInt(){
+  mission('int',shuffle(IV).slice(0,6),(v,next)=>{
+    const st=stageOf('int');let sel=[],done=false;
+    const sentence=()=>`${v.s} ${sel.map(x=>x[1]).join(' und ')}${v.z?' '+v.z:''}.`;
+    const draw=()=>{st.innerHTML='';
+      st.append(h('div',{class:'row'},h('span',{style:'font-size:clamp(44px,8vh,70px)'},v.e),h('div',{},h('div',{class:'q'},v.q),h('div',{class:'hu'},v.hu)),spk(v.q)),
+       h('div',{class:'line'},h('span',{},sel.length?sentence():`${v.s} …${v.z?' '+v.z+'.':''}`)),
+       h('div',{class:'bkrow'},...v.o.map(o=>h('button',{class:'bkc c'+(sel.includes(o)?' on':''),onclick:()=>{if(sel.includes(o))sel=sel.filter(x=>x!==o);else sel=v.m?[...sel,o].slice(-2):[o];draw();}},o[0]+' '+o[1]+' ',h('span',{class:'hu',style:'font-size:13px;color:inherit;opacity:.75'},'('+o[2]+')')))),
+       h('div',{class:'say'},v.m?'🗣️ Sag deinen Satz! Du kannst zwei Dinge sagen – oder etwas ganz anderes! · Mondhatsz kettőt is, vagy valami egészen mást!':'🗣️ Sag deinen Satz! Oder etwas ganz anderes! · Mondd ki a mondatodat, vagy valami egészen mást!'));
+      if(!done)st.append(h('button',{class:'next',onclick:()=>{done=true;addStar(2);draw();}},'Gesagt! ⭐⭐'));
+      else st.append(h('div',{class:'fb ok'},h('span',{html:`🎤 Super! Jetzt fragst <b>du</b>: „<b>${v.q.replace('Du bist ein Superheld! ','')}</b>“ <span class="hu">Most te kérdezel!</span>`}),h('button',{class:'next',onclick:next},'Weiter ➜')));
+    };draw();
+  });
+}
+/* 5 · Der Tresor */
+const ZW=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun'];
+const TQ=[[4,'🐶','Wie viele Beine hat der Hund?','Hány lába van a kutyának?'],[8,'🕷️','Wie viele Beine hat die Spinne?','Hány lába van a póknak?'],[7,'📅','Wie viele Tage hat die Woche?','Hány napból áll a hét?'],[2,'👀','Wie viele Augen hast du?','Hány szemed van?'],[5,'🖐️','Wie viele Finger hat eine Hand?','Hány ujj van egy kézen?'],[1,'👃','Wie viele Nasen hast du?','Hány orrod van?'],[6,'🐜','Wie viele Beine hat die Ameise?','Hány lába van a hangyának?'],[0,'🐟','Wie viele Beine hat der Fisch?','Hány lába van a halnak?'],[4,'🚗','Wie viele Räder hat das Auto?','Hány kereke van az autónak?'],[2,'🐦','Wie viele Flügel hat der Vogel?','Hány szárnya van a madárnak?'],[9,'➖','Was ist zehn minus eins?','Mennyi tíz mínusz egy?'],[3,'➖','Was ist sieben minus vier?','Mennyi hét mínusz négy?'],[8,'➕','Was ist fünf plus drei?','Mennyi öt meg három?'],[6,'➕','Was ist vier plus zwei?','Mennyi négy meg kettő?'],[9,'➕','Was ist sechs plus drei?','Mennyi hat meg három?']];
+const TR=[['🧀','Im Tresor ist … ein altes Käsebrot!','A széfben … egy régi sajtos kenyér van!'],['🧦','Im Tresor ist … eine rosa Socke!','A széfben … egy rózsaszín zokni van!'],['🦆','Im Tresor ist … eine kleine Ente!','A széfben … egy kis kacsa van!'],['🥒','Im Tresor ist … eine Gurke mit Hut!','A széfben … egy kalapos uborka van!']];
+function initTre(){
+  let L,t=0;do{L=shuffle(TQ).slice(0,5);}while(new Set(L.map(x=>x[0])).size<5&&t++<200);
+  mission('tre',L,(x,next)=>{
+    const st=stageOf('tre'),fb=h('div',{class:'fb'}),i=M.tre.i;let lock=false;
+    const lcd=h('div',{class:'lcd'},...L.map((y,k)=>h('div',{class:k===i?'now':''},k<i?String(y[0]):'?')));
+    const keys=h('div',{class:'keys'},...ZW.map((w,n)=>{const b=h('button',{class:'opt'},w);b.onclick=()=>{if(lock)return;if(n===x[0]){lock=true;b.classList.add('right');lcd.children[i].textContent=n;addStar();
+      if(i<4)feedback(fb,true,`Klick! 🔓 ${praise()} ${n} = <b>${w}</b>`,w,next);
+      else{const s=pick(TR);modal(h('div',{class:'bi'},s[0]),h('div',{class:'q'},s[1]),h('div',{class:'hu'},s[2]),h('div',{class:'say'},'… und da ist noch ein Zettel! · … és van itt még egy cetli is!'),h('div',{class:'row'},spk(s[1]),h('button',{class:'next',onclick:()=>{closeModal();next();}},'Zettel lesen ➜')));}
+    }else{shake(b);feedback(fb,false,`Piep! 🔒 <b>${w}</b> = ${n}. Próbáld újra!`);}};return b;}));
+    st.append(h('div',{class:'row'},h('span',{style:'font-size:clamp(44px,9vh,76px)'},'🔐'),lcd),h('div',{class:'row'},h('span',{style:'font-size:46px'},x[1]),h('div',{class:'q'},x[2]),spk(x[2])),h('div',{class:'hu'},x[3]),keys,fb);
+  });
+}
+
+/* ---------- Haus ---------- */
+const PT=[['dach','Das Dach','a tető'],['wand','Die Wand','a fal'],['tuer','Die Tür','az ajtó'],['fenster','Das Fenster','az ablak'],['kamin','Der Schornstein','a kémény'],['zaun','Der Zaun','a kerítés'],['post','Der Briefkasten','a postaláda']];
+const FA=[['rot','#b8434a','piros'],['blau','#3f64a8','kék'],['gelb','#e8c04a','sárga'],['grün','#4f8a62','zöld'],['orange','#d98338','narancssárga'],['lila','#7d57a3','lila'],['rosa','#e09db5','rózsaszín'],['braun','#7b553b','barna'],['weiß','#ffffff','fehér'],['schwarz','#2c2a33','fekete']];
+const fc=n=>{const f=FA.find(x=>x[0]===n);return f?f[1]:'#f1eef5';};
+const EX=[['schnee','❄️ Es schneit.','Havazik.'],['nacht','🌙 Es ist Nacht.','Éjszaka van.'],['mann','⛄ Ein Schneemann steht im Garten.','Egy hóember áll a kertben.'],['katze','🐱 Eine Katze sitzt auf dem Dach.','Egy macska ül a tetőn.'],['hund','🐶 Ein Hund spielt im Garten.','Egy kutya játszik a kertben.']];
+function houseSVG(c,x=[]){
+  const n=x.includes('nacht'),st='stroke="#4a4354" stroke-width="3" stroke-linejoin="round"';let sn='';
+  if(x.includes('schnee'))for(let i=0;i<46;i++)sn+=`<circle cx="${(i*i*37+i*131)%520}" cy="${(i*i*13+i*89)%330}" r="${2.5+i%3}" fill="#fff" stroke="#b9c4da" stroke-width=".8"/>`;
+  let z='';for(let i=0;i<13;i++){if(i>=5&&i<=6)continue;z+=`<path d="M${8+i*39} 372 V318 l11 -12 l11 12 V372Z" fill="${fc(c.zaun)}" ${st}/>`;}
+  return `<svg viewBox="0 0 520 390" preserveAspectRatio="xMidYMid slice"><rect width="520" height="390" fill="${n?'#33436f':'#cfdff0'}"/>${n?'<circle cx="452" cy="58" r="29" fill="#f3e6bd"/><g fill="#f3e6bd"><circle cx="60" cy="50" r="3"/><circle cx="120" cy="92" r="2.5"/><circle cx="380" cy="34" r="3"/><circle cx="36" cy="136" r="2.5"/></g>':'<circle cx="452" cy="60" r="31" fill="#f4cf62"/>'}
+  <path d="M0 312 Q130 288 270 308 T520 300 V390 H0Z" fill="#f4f6fb"/>
+  <rect x="318" y="52" width="38" height="84" fill="${fc(c.kamin)}" ${st}/>
+  <rect x="132" y="168" width="256" height="156" fill="${fc(c.wand)}" ${st}/>
+  <path d="M104 172 L260 58 L416 172Z" fill="${fc(c.dach)}" ${st}/>
+  <rect x="166" y="212" width="82" height="66" rx="4" fill="${fc(c.fenster)}" ${st}/><path d="M207 212v66M166 245h82" stroke="#4a4354" stroke-width="3"/>
+  <rect x="292" y="222" width="60" height="102" rx="5" fill="${fc(c.tuer)}" ${st}/><circle cx="341" cy="276" r="5" fill="#d9b04f" stroke="#4a4354" stroke-width="1.5"/>
+  <path d="M438 326 V268" stroke="#4a4354" stroke-width="8"/><rect x="412" y="236" width="54" height="36" rx="9" fill="${fc(c.post)}" ${st}/><path d="M424 250h30" stroke="#4a4354" stroke-width="4"/>
+  ${x.includes('katze')?'<text x="188" y="112" font-size="50" text-anchor="middle">🐱</text>':''}${x.includes('mann')?'<text x="66" y="312" font-size="84" text-anchor="middle">⛄</text>':''}${z}${x.includes('hund')?'<text x="226" y="378" font-size="56" text-anchor="middle">🐶</text>':''}${sn}</svg>`;
+}
+const hs=(p,c)=>`${p[1]} ist ${c}.`;
+const haus={mode:'malen',c:{},x:[],p:PT[0],tell:false};
+function initHaus(){
+  const c=$('#hauschips');c.innerHTML='';[['malen','🎨 Mein Haus malen'],['erz','🗣️ Mein Haus erzählen'],['welch','📖 Welches Haus ist es?']].forEach(([k,l])=>c.append(h('button',{class:'chip'+(haus.mode===k?' on':''),onclick:()=>{haus.mode=k;initHaus();}},l)));
+  ({malen:drawMalen,erz:drawErz,welch:drawWelch})[haus.mode]();
+}
+function drawMalen(){
+  const st=stageOf('haus'),p=haus.p,col=haus.c[p[0]];
+  const parts=h('div',{class:'bkrow'},...PT.map(q=>h('button',{class:'bkc'+(q===p?' on':''),onclick:()=>{haus.p=q;drawMalen();}},(haus.c[q[0]]?'✓ ':'')+q[1])));
+  const cols=h('div',{class:'bkrow'},...FA.map(f=>h('button',{class:'bkc c'+(col===f[0]?' on':''),onclick:()=>{if(!haus.c[p[0]])addStar();haus.c[p[0]]=f[0];drawMalen();}},h('span',{class:'sw',style:'background:'+f[1]}),f[0])));
+  const ex=h('div',{class:'bkrow'},...EX.map(e=>h('button',{class:'bkc'+(haus.x.includes(e[0])?' on':''),title:e[2],onclick:()=>{haus.x=haus.x.includes(e[0])?haus.x.filter(y=>y!==e[0]):[...haus.x,e[0]];drawMalen();}},e[1])));
+  const all=PT.every(q=>haus.c[q[0]]);
+  st.append(h('div',{class:'house'},h('div',{class:'hl',html:houseSVG(haus.c,haus.x)}),h('div',{class:'hr'},
+    h('div',{class:'line',style:'min-width:0;flex-direction:column;gap:2px'},h('div',{class:'row'},h('span',{},`${p[1]} ist ${col||'…'}${col?'.':''}`),col?spk(hs(p,col)):null),h('div',{class:'hu',style:'font-weight:400'},`${cap(p[2])} ${col?FA.find(f=>f[0]===col)[2]+'.':'…'}`)),
+    h('div',{class:'bklab'},'1 · Was malst du? · Mit festesz?'),parts,h('div',{class:'bklab'},'2 · Welche Farbe? · Milyen színűre?'),cols,h('div',{class:'bklab'},'3 · Was siehst du noch? · Mit látsz még?'),ex,
+    all?h('button',{class:'next',style:'align-self:flex-start',onclick:()=>{haus.mode='erz';initHaus();}},'Fertig! Jetzt erzähle ich ➜'):null)));
+}
+function drawErz(){
+  const st=stageOf('haus');
+  PT.forEach(q=>{if(!haus.c[q[0]])haus.c[q[0]]=pick(FA)[0];});
+  const box=h('div',{class:'hr'},h('div',{class:'q',style:'text-align:left'},'Das ist mein Haus!'),h('div',{class:'say',style:'text-align:left'},'🗣️ Sag den ganzen Satz, dann schauen wir nach! · Mondd ki az egész mondatot, aztán megnézzük!'));
+  const L=PT.map(q=>[`${q[1]} ist …`,hs(q,haus.c[q[0]])]);
+  haus.x.forEach(k=>{const e=EX.find(y=>y[0]===k),t=e[1].replace(/^\S+ /,'');L.push([e[1].split(' ')[0]+' '+t.split(' ').slice(0,k==='schnee'||k==='nacht'?1:2).join(' ')+' …',t]);});
+  const grid=h('div',{style:`display:grid;gap:9px;grid-template-columns:${L.length>8?'1fr 1fr':'1fr'}`});
+  L.forEach(([a,b])=>{const t=h('button',{class:'tell'},a);t.onclick=()=>{if(t.classList.contains('open')){say(b);return;}t.classList.add('open');t.textContent=b;addStar();};grid.append(t);});
+  box.append(grid);st.append(h('div',{class:'house'},h('div',{class:'hl',html:houseSVG(haus.c,haus.x)}),box));
+}
+const CC=['rot','blau','gelb','grün','weiß','schwarz'];
+const rndH=()=>{const c={};PT.forEach(p=>c[p[0]]=pick(CC));return c;};
+const other=v=>pick(CC.filter(x=>x!==v));
+function drawWelch(){
+  const st=stageOf('haus'),fb=h('div',{class:'fb'}),A=rndH(),ps=shuffle(PT).slice(0,4);
+  const B={...A},C={...A};B[ps[0][0]]=other(A[ps[0][0]]);B[ps[1][0]]=other(A[ps[1][0]]);C[ps[2][0]]=other(A[ps[2][0]]);C[ps[3][0]]=other(A[ps[3][0]]);
+  const T=shuffle(ps).map(p=>hs(p,A[p[0]])),L=shuffle([A,B,C]);let lock=false;
+  st.append(h('div',{class:'row'},h('div',{class:'q',style:'max-width:1050px'},T.join(' ')),spk(T.join(' '))));
+  st.append(h('div',{class:'pair'},...L.map((c,i)=>{const d=h('div',{class:'hp'},h('div',{class:'hx',html:houseSVG(c)}));const b=h('button',{class:'opt',style:'padding:7px 30px'},`Haus ${i+1}`);b.onclick=()=>{if(lock)return;if(c===A){lock=true;d.classList.add('good');b.classList.add('right');addStar();feedback(fb,true,`${praise()} Es ist <b>Haus ${i+1}</b>!`,`Es ist Haus ${i+1}.`,()=>{if(haus.mode==='welch')drawWelch();});}else{shake(b);const p=ps.find(p=>c[p[0]]!==A[p[0]]);feedback(fb,false,`Schau genau! In Haus ${i+1}: <b>${hs(p,c[p[0]])}</b>`);}};d.append(b);return d;})),fb);
+}
+/* Unterschiede */
+function initDiff(){
+  const st=stageOf('diff'),A=rndH(),B={...A},ps=shuffle(PT).slice(0,4);ps.forEach(p=>B[p[0]]=other(A[p[0]]));let found=0;dots('diff',0,4);
+  const fb=h('div',{class:'fb'},h('span',{class:'say'},'🗣️ „Links ist die Tür rot. Rechts ist die Tür blau.“ – Was ist anders? · Mi a különbség?'));
+  st.append(h('div',{class:'pair'},...[['Links · bal',A],['Rechts · jobb',B]].map(x=>h('div',{class:'hp'},x[0],h('div',{class:'hx',html:houseSVG(x[1])})))),
+   h('div',{class:'bkrow'},...PT.map(p=>{const b=h('button',{class:'bkc',style:'padding:9px 18px'},p[1]);b.onclick=()=>{if(b.classList.contains('on'))return;const n=low(p[1]);
+     if(ps.includes(p)){b.classList.remove('wrong');b.classList.add('on');found++;addStar();dots('diff',found,4);const t=`Links ist ${n} ${A[p[0]]}. Rechts ist ${n} ${B[p[0]]}.`;feedback(fb,true,`${praise()} <b>${t}</b>`,t);if(found===4)fb.append(h('button',{class:'next',onclick:initDiff},'Neues Bild ➜'));}
+     else{shake(b);feedback(fb,false,`Nein, ${n} ist links <b>${A[p[0]]}</b> und rechts <b>${B[p[0]]}</b>. <span class="hu">Ugyanolyan!</span>`);}};return b;})),fb);
+}
+/* Bildergeschichte */
+const GE=[
+{t:'⛄ Der Hund und der Schneemann',b:[['🐶❄️','Der Hund {spielt} im Schnee.','A kutya játszik a hóban.'],['🐶👀⛄','Er {sieht} einen Schneemann.','Meglát egy hóembert.'],['⛄🥕','Der Schneemann hat eine {Karotte}.','A hóembernek van egy répája.'],['🐶💭🥕','Der Hund hat {Hunger}.','A kutya éhes.'],['🐶😋','Er {isst} die Karotte!','Megeszi a répát!'],['⛄😱','Der Schneemann hat keine {Nase}!','A hóembernek nincs orra!']]},
+{t:'🌙 Klopf, klopf!',b:[['🌙🏠','Es ist {Nacht}.','Éjszaka van.'],['🐱😴','Die Katze {schläft}.','A macska alszik.'],['🚪✊','Klopf, klopf! {Wer} ist da?','Kopp, kopp! Ki az?'],['🐱😨','Die Katze hat {Angst}.','A macska fél.'],['🚪🐭','Es ist nur die {Maus}!','Csak az egér az!'],['🐱🧀🐭','Sie {essen} zusammen Käse.','Együtt esznek sajtot.']]},
+{t:'🎂 Omas Kuchen',b:[['👵🎂','Oma backt einen {Kuchen}.','Nagymama süteményt süt.'],['👵🌳','Oma geht in den {Garten}.','Nagymama kimegy a kertbe.'],['🐵🚪','Ein {Affe} kommt ins Haus.','Egy majom jön be a házba.'],['🐵🎂','Er {isst} den Kuchen!','Megeszi a süteményt!'],['👵❓','Oma fragt: „{Wo} ist mein Kuchen?“','Nagymama kérdezi: „Hol a süteményem?”'],['🐵🍌','Der Affe gibt Oma eine {Banane}.','A majom ad nagymamának egy banánt.']]}];
+const ge={i:0,s:0};
+function initGe(){
+  const c=$('#gechips');c.innerHTML='';GE.forEach((g,i)=>c.append(h('button',{class:'chip'+(ge.i===i?' on':''),onclick:()=>{ge.i=i;ge.s=0;initGe();}},g.t)));
+  c.append(h('span',{style:'width:18px'}));['1 · Lesen','2 · Mit Lücken','3 · Ganz allein!'].forEach((l,i)=>c.append(h('button',{class:'chip'+(ge.s===i?' on':''),onclick:()=>{ge.s=i;initGe();}},l)));
+  const st=stageOf('ge'),g=GE[ge.i];
+  st.append(h('div',{class:'story'},...g.b.map((b,i)=>{
+    const plain=b[1].replace(/[{}]/g,''),full=b[1].replace('{','<em>').replace('}','</em>');
+    const tx=h('div',{class:'tx',html:ge.s===0?full:ge.s===1?b[1].replace('{','<u>').replace('}','</u>'):'…'}),hu=h('div',{class:'hu'},b[2]);
+    if(ge.s===2)hu.style.visibility='hidden';let open=ge.s===0;
+    return h('button',{class:'sp',onclick:()=>{if(open){say(plain);return;}open=true;tx.innerHTML=full;hu.style.visibility='';addStar();}},h('span',{class:'n'},String(i+1)),h('div',{class:'em'},b[0]),tx,hu);})),
+   h('div',{class:'row'},h('span',{class:'say'},['🗣️ Lies die Geschichte laut! · Olvasd fel a mesét! (Klick = 🔊)','🗣️ Welches Wort fehlt? Sag den ganzen Satz! · Melyik szó hiányzik?','🗣️ Erzähl die Geschichte zu den Bildern! · Meséld el a képek alapján!'][ge.s]),
+    h('button',{class:'next',onclick:()=>{addStar(3);if(ge.s<2)ge.s++;else{ge.s=0;ge.i=(ge.i+1)%GE.length;}initGe();}},ge.s<2?'Geschafft! Nächste Stufe ➜':'Geschafft! Neue Geschichte ➜')));
+}
+/* Was ist im Sack? */
+const SQ=[['Ist es ein Tier?','Ja, es ist ein Tier.','Nein, kein Tier.','Állat?'],['Kann man es essen?','Ja, man kann es essen.','Nein, kann man nicht.','Meg lehet enni?'],['Ist es groß?','Ja, es ist groß.','Nein, es ist klein.','Nagy?'],['Kann es fliegen?','Ja, es kann fliegen.','Nein, kann es nicht.','Tud repülni?'],['Ist es rot?','Ja, es ist rot.','Nein, nicht rot.','Piros?'],['Hat es Räder?','Ja, es hat Räder.','Nein, keine Räder.','Van kereke?'],['Ist es kalt?','Ja, es ist kalt.','Nein, nicht kalt.','Hideg?']];
+const SO=[['🐭','die Maus','1000000'],['🐦','der Vogel','1001000'],['🐘','der Elefant','1010000'],['🍓','die Erdbeere','0100100'],['🍌','die Banane','0100000'],['🍦','das Eis','0100001'],['🚗','das Auto','0010110'],['🚌','der Bus','0010010'],['🚀','die Rakete','0011000'],['📖','das Buch','0000000'],['❄️','die Schneeflocke','0000001'],['🌳','der Baum','0010000']];
+const keinA=d=>d.replace(/^der |^das /,'kein ').replace(/^die /,'keine ');
+function initSack(){
+  const st=stageOf('sack'),x=pick(SO);let n=0,done=false;
+  const fb=h('div',{class:'fb'},h('span',{class:'say'},'🗣️ Frag auf Deutsch! Dann rate: „Ist es die Maus?“ · Kérdezz németül, aztán találd ki!'));
+  const ob=h('div',{class:'ob'},...shuffle(SO).map(o=>{const b=h('button',{class:'o'},h('span',{},o[0]),o[1]);b.onclick=()=>{if(done)return;if(o===x){done=true;b.classList.add('right');addStar(3);feedback(fb,true,`🎉 Ja! Es ist <b>${o[1]}</b>! (${n} ${n===1?'Frage':'Fragen'})`,`Ja! Es ist ${o[1]}!`);fb.append(h('button',{class:'next',onclick:initSack},'Neuer Sack ➜'));}else{b.classList.add('out');feedback(fb,false,`Nein, es ist <b>${keinA(o[1])}</b>. Frag weiter!`);}};return b;}));
+  const qs=h('div',{class:'sq'},h('div',{class:'row',style:'justify-content:flex-start'},h('span',{style:'font-size:46px'},'🎒'),h('div',{class:'q'},'Was ist im Sack?')),...SQ.map((q,i)=>{const b=h('button',{class:'tell'},h('span',{},q[0]+' ',h('span',{class:'hu',style:'font-size:14px'},q[3])));b.onclick=()=>{if(b.classList.contains('open'))return;n++;const y=x[2][i]==='1';b.classList.add('open');b.append(h('i',{},(y?'👍 ':'👎 ')+(y?q[1]:q[2])));};return b;}));
+  st.append(h('div',{class:'sack'},qs,ob),fb);
+}
+/* Wie viele? */
+const PLU=[['🐶','Hund','Hunde','kutya'],['🐱','Katze','Katzen','macska'],['🐭','Maus','Mäuse','egér'],['🐦','Vogel','Vögel','madár'],['🐟','Fisch','Fische','hal'],['🐰','Hase','Hasen','nyúl'],['🐸','Frosch','Frösche','béka'],['🐮','Kuh','Kühe','tehén'],['🐷','Schwein','Schweine','malac'],['⭐','Stern','Sterne','csillag'],['🍎','Apfel','Äpfel','alma'],['🌳','Baum','Bäume','fa'],['🚗','Auto','Autos','autó'],['⚽','Ball','Bälle','labda']];
+let lastP=null;
+function initViel(){
+  const st=stageOf('viel'),fb=h('div',{class:'fb'});let k;do{k=shuffle(PLU).slice(0,3);}while(k[0]===lastP);lastP=k[0];
+  const n=k.map(()=>2+Math.floor(Math.random()*5));const f=shuffle([...k.flatMap((x,i)=>Array(n[i]).fill(x[0])),...Array(18).fill('')].slice(0,18));
+  const x=k[0],m=n[0],s=(z,w)=>`Ich sehe ${ZW[z]} ${w}.`,Q=`Wie viele ${x[2]} siehst du?`,r=s(m,x[2]);
+  const w1=m===2?3:m-1,w2=m+1===w1?m+2:m+1;
+  st.append(h('div',{class:'field'},...f.map(e=>h('span',{},e))),h('div',{class:'row'},h('div',{class:'q'},Q),spk(Q)),h('div',{class:'hu'},`Hány ${x[3]} van a képen?`));
+  mc(st,'s2',[r,s(m,x[1]),s(w1,x[2]),s(w2,x[2])],r,c=>c,()=>feedback(fb,true,`${praise()} ein${/^(Katze|Maus|Kuh)$/.test(x[1])?'e':''} ${x[1]} – <b>${ZW[m]} ${x[2]}</b>. Und was siehst du noch?`,r,initViel),c=>feedback(fb,false,c===s(m,x[1])?`A szám jó! De több van belőle: 1 ${x[1]} – 2 <b>${x[2]}</b>`:'Hoppá! Számold meg még egyszer németül!'));
+  st.append(fb);
+}
+/* Quatsch-Maschine */
+const RW=[['🏴‍☠️','Der Pirat','a kalóz'],['👵','Die Oma','a nagymama'],['🐘','Der Elefant','az elefánt'],['👾','Das Monster','a szörny'],['👩‍🏫','Meine Lehrerin','a tanárnőm'],['🤖','Der Roboter','a robot'],['👸','Die Prinzessin','a hercegnő'],['⛄','Der Schneemann','a hóember'],['🐧','Der Pinguin','a pingvin']];
+const RV=[['💃','tanzt','táncol'],['😴','schläft','alszik'],['🧑‍🍳','kocht','főz'],['🎤','singt','énekel'],['😂','lacht','nevet'],['📖','liest','olvas'],['🍕','isst Pizza','pizzát eszik'],['🎻','spielt Geige','hegedül']];
+const RO=[['🛁','in der Badewanne','a fürdőkádban'],['🏠','auf dem Dach','a tetőn'],['🧊','im Kühlschrank','a hűtőben'],['🛏️','unter dem Bett','az ágy alatt'],['🎪','im Zirkus','a cirkuszban'],['🌙','auf dem Mond','a Holdon'],['🏫','in der Schule','az iskolában'],['🌳','auf dem Baum','a fán']];
+let spin=null;
+function initQua(){
+  clearInterval(spin);const st=stageOf('qua');let cur=[pick(RW),pick(RV),pick(RO)];
+  const R=['Wer?','Was macht …?','Wo?'].map((l,i)=>h('div',{class:'reel',style:'--c:'+['var(--blue)','var(--rose)','var(--petrol)'][i]},h('div',{class:'info'},l),h('div',{class:'em'},'❓'),h('div',{class:'w'},'…'),h('div',{class:'hu'},' ')));
+  const line=h('div',{class:'fb'}),act=h('div',{class:'row'});
+  const put=(i,x)=>{R[i].children[1].textContent=x[0];R[i].children[2].textContent=x[1];R[i].children[3].textContent=x[2];};
+  const go=()=>{clearInterval(spin);line.innerHTML='';act.innerHTML='';let t=0;const end=[pick(RW),pick(RV),pick(RO)],sets=[RW,RV,RO];
+    spin=setInterval(()=>{t++;[0,1,2].forEach(i=>{if(t<8+i*7)put(i,pick(sets[i]));else put(i,end[i]);});
+      if(t>=23){clearInterval(spin);cur=end;const f=`${cur[0][1]} ${cur[1][1]} ${cur[2][1]}.`;
+        line.append(h('span',{class:'say'},'🗣️ Lies den Satz laut! Und: Geht das – oder ist das Quatsch? · Lehetséges, vagy butaság?'));
+        const ans=a=>()=>{addStar();act.innerHTML='';line.className='fb ok';line.innerHTML='';line.append(h('span',{html:`${a} <b>${cur[0][1]} ${cur[1][1].split(' ')[0]} … Wo?</b> – ${cap(cur[2][1])}!`}),h('button',{class:'next',onclick:go},'🎰 Noch einmal!'));};
+        act.append(spk(f),h('button',{class:'opt',onclick:ans('👍 Das geht!')},'👍 Ja, das geht!'),h('button',{class:'opt',onclick:ans('🤪 So ein Quatsch!')},'🤪 Nein, so ein Quatsch!'));}
+    },70);};
+  act.append(h('button',{class:'next big',onclick:go},'🎰 Los!'));
+  st.append(h('div',{class:'reels'},...R),line,act);
+}
+/* Gegenteile */
+const GP=[['groß','klein','nagy','kicsi'],['heiß','kalt','forró','hideg'],['schnell','langsam','gyors','lassú'],['laut','leise','hangos','halk'],['lang','kurz','hosszú','rövid'],['hell','dunkel','világos','sötét'],['gut','schlecht','jó','rossz'],['voll','leer','tele','üres'],['sauber','schmutzig','tiszta','piszkos'],['nass','trocken','nedves','száraz'],['stark','schwach','erős','gyenge'],['links','rechts','balra','jobbra'],['oben','unten','fent','lent'],['müde','wach','fáradt','éber'],['traurig','glücklich','szomorú','boldog']];
+const gg={mode:'lern',iv:null,best:0};
+function stopAll(){clearInterval(gg.iv);clearInterval(spin);clearTimeout(timer);}
+function initGeg(){
+  clearInterval(gg.iv);const c=$('#gegchips');c.innerHTML='';[['lern','🃏 Lernen'],['blitz','⚡ Blitzrunde']].forEach(([k,l])=>c.append(h('button',{class:'chip'+(gg.mode===k?' on':''),onclick:()=>{gg.mode=k;initGeg();}},l)));
+  const st=stageOf('geg');
+  if(gg.mode==='lern'){st.append(h('div',{class:'gg'},...GP.map(p=>h('button',{onclick:()=>say(`${p[0]} – ${p[1]}`)},`${p[0]} ↔ ${p[1]}`,h('div',{class:'hu'},`${p[2]} ↔ ${p[3]}`)))),h('div',{class:'say'},'🗣️ Sag einen Satz: „Der Elefant ist groß. Die Maus ist klein.“ · Mondj egy mondatot!'));return;}
+  startScreen();
+  function startScreen(m){st.innerHTML='';if(m)st.append(h('div',{class:'q'},m));st.append(h('button',{class:'next big',onclick:run},'▶ Start!'),h('div',{class:'hu'},'60 másodperc: mondd ki az ellentétét!'),h('div',{class:'info'},`Rekord: ${gg.best}`));}
+  function run(){let t=60,s=0,last=null;st.innerHTML='';const bar=h('i'),sc=h('div',{class:'q',style:'font-size:20px'},'Punkte: 0'),box=h('div',{class:'stage'});st.append(h('div',{class:'tbar'},bar),sc,box);
+    gg.iv=setInterval(()=>{t--;bar.style.width=t/60*100+'%';if(t<=0){clearInterval(gg.iv);gg.best=Math.max(gg.best,s);startScreen(`⏰ Du hast ${s} Punkte!`);}},1000);
+    const nx=()=>{let p;do{p=pick(GP);}while(p===last);last=p;const k=Math.random()<.5?0:1,a=p[k],b=p[1-k];box.innerHTML='';box.append(h('div',{class:'line',style:'min-width:420px;flex:0 0 auto'},`${a} ↔ …?`));mc(box,'s3',[b,...shuffle(GP.filter(x=>x!==p)).slice(0,2).map(x=>x[Math.floor(Math.random()*2)])],b,x=>x,()=>{s++;sc.textContent='Punkte: '+s;nx();},()=>{});};nx();}
+}
+
+/* ---------- Menü ---------- */
+const GAMES=[
+{id:'frag',k:1,ico:'👣',de:'Wer? Was? Wo?',hu:'Ki? Mit? Hol?',ins:'Nézd meg a képet, és válaszolj a kérdésre – hangosan!',init:initFrag},
+{id:'puz',k:1,ico:'🧩',de:'Satz-Puzzle',hu:'Mondatkirakó',ins:'Rakd sorba a szavakat! Mondd ki, melyik szó jön!',init:initPuz},
+{id:'sit',k:1,ico:'🎭',de:'Was sagst du?',hu:'Mit mondasz?',ins:'Mit mondasz ebben a helyzetben? Játszd el!',init:initSit},
+{id:'int',k:1,ico:'🎤',de:'Frag mich!',hu:'Kérdezz-felelek',ins:'Interjú! Válaszolj egész mondattal, aztán te kérdezel.',init:initInt},
+{id:'tre',k:1,ico:'🔐',de:'Der Tresor',hu:'A széf',ins:'Válaszolj 5 kérdésre – és kinyílik a széf!',init:initTre},
+{id:'haus',ico:'🏠',de:'Mein Haus',hu:'Az én házam',ins:'Fesd ki a házat: mondd ki a mondatot! Aztán mesélj róla!',init:initHaus},
+{id:'diff',ico:'👀',de:'Was ist anders?',hu:'Mi a különbség?',ins:'Négy különbség van a két ház között. Mondd ki őket!',init:initDiff},
+{id:'ge',ico:'📖',de:'Bildergeschichte',hu:'Képes mese',ins:'Először olvasd, aztán meséld el – végül egyedül!',init:initGe},
+{id:'sack',ico:'🎒',de:'Was ist im Sack?',hu:'Mi van a zsákban?',ins:'Most te kérdezel! Találd ki, mi van a zsákban!',init:initSack},
+{id:'viel',ico:'🔢',de:'Wie viele?',hu:'Hány van?',ins:'Számold meg! Figyelj: ein Hund – zwei Hunde!',init:initViel},
+{id:'qua',ico:'🎰',de:'Quatsch-Maschine',hu:'Butasággép',ins:'Vicces mondatok! Olvasd fel hangosan!',init:initQua},
+{id:'geg',ico:'↔️',de:'Gegenteile',hu:'Ellentétek',ins:'nagy ↔ kicsi: tanuld meg, aztán jöhet a villámkör!',init:initGeg}];
+const INIT={menu:renderCase};const TC=['var(--petrol)','var(--lilac)','var(--blue)','var(--rose)'];
+function show(id){stopAll();try{speechSynthesis.cancel();}catch(e){}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));if(INIT[id])INIT[id]();}
+function addScreen(g){$('main').append(h('section',{class:'screen',id:g.id},h('div',{class:'gbar'},h('button',{class:'back',onclick:()=>show('menu')},'← Spiele'),h('div',{},h('div',{class:'gtitle'},`${g.ico} ${g.de} `,h('span',{class:'gsub'},'· '+g.hu)),h('div',{class:'ghu'},g.ins)),h('div',{class:'dots',id:g.id+'dots'})),h('div',{class:'chips',id:g.id+'chips'}),h('div',{class:'stage',id:g.id+'stage'})));INIT[g.id]=()=>g.init();}
+GAMES.forEach((g,i)=>{$('#menuGrid').append(h('button',{class:'tile',style:`--c:${g.k?'var(--gold)':TC[i%4]}`,onclick:()=>show(g.id)},g.k?h('span',{class:'clue','data-g':g.id}):null,h('div',{class:'ico'},g.ico),h('div',{class:'de'},g.de),h('div',{class:'hu'},g.hu)));addScreen(g);});
+addScreen({id:'fall',ico:'🕵️',de:'Die Detektivwand',hu:'A nyomozófal',ins:'Olvasd el a nyomokat! Melyik manó nem lehet az? Mondd ki a nevét!',init:initFall});
+$('#stars').textContent='⭐ '+S.stars;renderCase();
+</script>
+</body>
+</html>
